@@ -29,6 +29,7 @@ public class ConductorSaAdapter extends ListAdapter<ConductorSaAdapter.FilaDatos
     interface AlAccionar {
         void accionar(String id, String nombre, SuperadminConductoresViewModel.Accion accion, boolean valor);
     }
+    interface AlAbrir { void abrir(String id); }
 
     static final class FilaDatos {
         final String id;
@@ -56,10 +57,15 @@ public class ConductorSaAdapter extends ListAdapter<ConductorSaAdapter.FilaDatos
     }
 
     private final AlAccionar accion;
+    private final AlAbrir abrir;
     private List<TaxistaAdministrado> actuales = Collections.emptyList();
     private Set<String> pendientes = Collections.emptySet();
 
-    public ConductorSaAdapter(AlAccionar accion) { super(DIFF); this.accion = accion; }
+    public ConductorSaAdapter(AlAccionar accion, AlAbrir abrir) {
+        super(DIFF);
+        this.accion = accion;
+        this.abrir = abrir;
+    }
 
     public void mostrar(List<TaxistaAdministrado> taxistas) {
         actuales = new ArrayList<>(taxistas);
@@ -90,6 +96,9 @@ public class ConductorSaAdapter extends ListAdapter<ConductorSaAdapter.FilaDatos
         Fila(ItemConductorSaBinding binding) { super(binding.getRoot()); this.binding = binding; }
 
         void bind(FilaDatos datos) {
+            binding.getRoot().setOnClickListener(v -> {
+                if (!datos.guardando && !pendientes.contains(datos.id)) abrir.abrir(datos.id);
+            });
             binding.saConductorNombre.setText(datos.nombre.isEmpty()
                     ? itemView.getContext().getString(R.string.sa_taxistas_sin_nombre) : datos.nombre);
             binding.saConductorContacto.setText(datos.contacto);

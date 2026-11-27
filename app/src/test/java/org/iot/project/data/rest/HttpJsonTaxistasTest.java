@@ -125,6 +125,59 @@ public class HttpJsonTaxistasTest {
         assertFalse(error.esIncierto());
     }
 
+    @Test public void subeBinarioMultipartConBearerYElMismoIdentificadorSinRepetir() throws Exception {
+        AtomicInteger peticiones = new AtomicInteger();
+        AtomicReference<String> cuerpo = new AtomicReference<>(), tipo = new AtomicReference<>(), auth = new AtomicReference<>();
+        servidor.createContext("/api/hoteles/h-1/fotos", exchange -> {
+            peticiones.incrementAndGet();
+            auth.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            tipo.set(exchange.getRequestHeaders().getFirst("Content-Type"));
+            cuerpo.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.ISO_8859_1));
+            byte[] respuesta = "{\"hotelId\":\"h-1\"}".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(201, respuesta.length);
+            exchange.getResponseBody().write(respuesta); exchange.close();
+        });
+        String id = "12345678-1234-1234-1234-123456789012";
+        JsonObject respuesta = new HttpJsonTaxistas(base, true).subirFotoHotel("/api/hoteles/h-1/fotos", id,
+                new byte[]{(byte) 255, (byte) 216, (byte) 255, 0, 10, 13}, "sesion-demo");
+        assertEquals("h-1", respuesta.get("hotelId").getAsString());
+        assertEquals("Bearer sesion-demo", auth.get());
+        assertTrue(tipo.get().startsWith("multipart/form-data; boundary="));
+        assertTrue(cuerpo.get().contains("name=\"solicitudId\"\r\n\r\n" + id));
+        assertTrue(cuerpo.get().contains("name=\"archivo\"; filename=\"hotel.jpg\""));
+        assertTrue(cuerpo.get().contains("Content-Type: image/jpeg"));
+        assertEquals(1, peticiones.get());
+    }
+
+    @Test public void subidaNoSigueRedireccionNiReenviaCredenciales() throws Exception {
+        AtomicInteger siguiente = new AtomicInteger();
+        servidor.createContext("/redirigir-foto", exchange -> {
+            exchange.getRequestBody().readAllBytes();
+            exchange.getResponseHeaders().add("Location", base + "destino-foto");
+            exchange.sendResponseHeaders(302, -1); exchange.close();
+        });
+        servidor.createContext("/destino-foto", exchange -> {
+            siguiente.incrementAndGet(); exchange.sendResponseHeaders(200, -1); exchange.close();
+        });
+        ApiException fallo = assertThrows(ApiException.class, () -> new HttpJsonTaxistas(base, true)
+                .subirFotoHotel("redirigir-foto", "12345678-1234-1234-1234-123456789012",
+                        new byte[]{(byte) 255, (byte) 216, (byte) 255}, "sesion-demo"));
+        assertEquals(302, fallo.getStatus());
+        assertTrue(fallo.esIncierto());
+        assertEquals(0, siguiente.get());
+    }
+
+    @Test public void validaFotoYCredencialesAntesDeAbrirLaConexion() throws Exception {
+        HttpJsonTaxistas transporte = new HttpJsonTaxistas(base, true);
+        String id = "12345678-1234-1234-1234-123456789012";
+        ApiException fallo = assertThrows(ApiException.class,
+                () -> transporte.subirFotoHotel("/foto", id, new byte[]{1, 2, 3}, "sesion-demo"));
+        assertFalse(fallo.esIncierto());
+        assertEquals(400, fallo.getStatus());
+        assertEquals(401, assertThrows(ApiException.class, () -> transporte.subirFotoHotel("/foto", id,
+                new byte[]{(byte) 255, (byte) 216, (byte) 255}, "sesion\r\ninvalida")).getStatus());
+    }
+
     @Test public void rechazaSaltarAUnHostDistintoDesdeLaRuta() throws Exception {
         HttpJsonTaxistas http = new HttpJsonTaxistas(base, true);
         assertThrows(ApiException.class, () -> http.solicitar("GET", "https://example.com/api", null, "x"));

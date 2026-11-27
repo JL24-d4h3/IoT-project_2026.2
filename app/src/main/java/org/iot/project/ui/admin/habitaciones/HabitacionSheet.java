@@ -1,6 +1,8 @@
 package org.iot.project.ui.admin.habitaciones;
 
 import android.os.Bundle;
+import android.content.Intent;
+import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,6 +10,10 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -17,10 +23,15 @@ import com.google.android.material.textfield.TextInputLayout;
 import org.iot.project.R;
 import org.iot.project.core.UiState;
 import org.iot.project.core.ViewModelGrafo;
+import org.iot.project.core.SessionManager;
 import org.iot.project.databinding.SheetHabitacionBinding;
 import org.iot.project.models.Room;
+import org.iot.project.ui.admin.hotel.SelectorFotosHotelContract;
 
 import java.util.UUID;
+import java.util.List;
+import java.util.Collections;
+import java.util.Objects;
 
 /**
  * Registrar una habitación nueva o editar la que ya existe (§42, RF-014 a
@@ -49,11 +60,20 @@ public class HabitacionSheet extends BottomSheetDialogFragment {
 
     private SheetHabitacionBinding binding;
     private HabitacionesViewModel viewModel;
+    private FotosHabitacionViewModel fotosViewModel;
     private String nuevoId = UUID.randomUUID().toString();
     private String roomId;
     private String hotelId;
     private boolean preparada;
     private boolean restaurando;
+    private boolean selectorAbierto;
+    private int limiteSelector = 4;
+    private String selectorUsuario, selectorHotel, selectorHabitacion;
+    private final ActivityResultLauncher<PickVisualMediaRequest> seleccionarUna = registerForActivityResult(
+            new ActivityResultContracts.PickVisualMedia(), uri -> recibirFotos(uri == null
+                    ? Collections.emptyList() : Collections.singletonList(uri)));
+    private final ActivityResultLauncher<PickVisualMediaRequest> seleccionarVarias = registerForActivityResult(
+            new SelectorFotosHotelContract(() -> limiteSelector), this::recibirFotos);
 
     /** La habitación que se está editando, o {@code null} si es nueva. */
     @Nullable
@@ -77,13 +97,23 @@ public class HabitacionSheet extends BottomSheetDialogFragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (savedInstanceState != null) nuevoId = savedInstanceState.getString(CLAVE_NUEVO_ID, nuevoId);
+        if (savedInstanceState != null) {
+            nuevoId = savedInstanceState.getString(CLAVE_NUEVO_ID, nuevoId);
+            selectorAbierto = savedInstanceState.getBoolean("selectorAbierto");
+            selectorUsuario = savedInstanceState.getString("selectorUsuario");
+            selectorHotel = savedInstanceState.getString("selectorHotel");
+            selectorHabitacion = savedInstanceState.getString("selectorHabitacion");
+        }
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(CLAVE_NUEVO_ID, nuevoId);
+        outState.putBoolean("selectorAbierto", selectorAbierto);
+        outState.putString("selectorUsuario", selectorUsuario);
+        outState.putString("selectorHotel", selectorHotel);
+        outState.putString("selectorHabitacion", selectorHabitacion);
     }
 
     @Nullable
@@ -101,6 +131,8 @@ public class HabitacionSheet extends BottomSheetDialogFragment {
         // El ViewModel es el del grafo: la hoja no tiene lista propia, y lo que
         // tiene que recargarse al guardar es la de la pantalla que la abrió.
         viewModel = ViewModelGrafo.de(this, R.id.nav_hotel_admin, HabitacionesViewModel.class);
+        fotosViewModel = new ViewModelProvider(this).get(FotosHabitacionViewModel.class);
+        fotosViewModel.alPendientes(viewModel::bloquearPorFotos);
 
         binding.habitacionCerrar.setOnClickListener(v -> {
             if (!viewModel.estaGuardando()) {
@@ -109,6 +141,13 @@ public class HabitacionSheet extends BottomSheetDialogFragment {
             }
         });
         binding.habitacionGuardar.setOnClickListener(v -> guardar());
+        binding.habitacionFotosSeleccionar.setOnClickListener(v -> seleccionarFotos());
+        binding.habitacionFotosReintentar.setOnClickListener(v -> fotosViewModel.reintentar());
+        binding.habitacionFotosDescartar.setOnClickListener(v -> {
+            fotosViewModel.descartar();
+            avisar(getString(R.string.habitacion_fotos_descartar_aviso));
+            viewModel.recargar();
+        });
 
         restaurando = savedInstanceState != null;
         preparada = false;
@@ -123,6 +162,16 @@ public class HabitacionSheet extends BottomSheetDialogFragment {
         });
         viewModel.getGuardado().observe(getViewLifecycleOwner(), this::pintarGuardado);
         viewModel.getOcupado().observe(getViewLifecycleOwner(), ocupado -> pintarEspera());
+        fotosViewModel.getEstado().observe(getViewLifecycleOwner(), this::pintarFotos);
+        fotosViewModel.getHabitacion().observe(getViewLifecycleOwner(), habitacion -> {
+            if (habitacion != null && Objects.equals(roomId, habitacion.getId()) && hotelVigente()) {
+                enEdicion = habitacion;
+                viewModel.actualizarDesdeFoto(habitacion);
+                binding.habitacionFotosGaleria.setFotos(habitacion.getFotos());
+                binding.habitacionFotosGaleria.setVisibility(habitacion.getFotos().isEmpty() ? View.GONE : View.VISIBLE);
+            }
+            pintarEspera();
+        });
         viewModel.cargar();
     }
 
@@ -163,6 +212,7 @@ public class HabitacionSheet extends BottomSheetDialogFragment {
                 getString(R.string.admin_habitacion_editar, enEdicion.getNumero()));
         if (!preparada && !restaurando) escribir(enEdicion);
         preparada = true;
+        fotosViewModel.preparar(enEdicion);
     }
 
     /** Vuelca la habitación en los controles. */
@@ -333,8 +383,16 @@ public class HabitacionSheet extends BottomSheetDialogFragment {
                 binding.habitacionError.setVisibility(View.GONE);
                 break;
             case SUCCESS:
-                dismiss();
+                Room datos = estado.getData();
+                if (datos == null) break;
+                roomId = datos.getId();
+                // La misma hoja pasa de alta a edición; una rotación conserva este ID.
+                requireArguments().putString(ARG_ROOM_ID, roomId);
+                enEdicion = datos;
+                preparada = true;
+                fotosViewModel.preparar(datos);
                 viewModel.limpiarGuardado();
+                avisar(getString(R.string.habitacion_fotos_guardada));
                 break;
             case EMPTY:
             case ERROR:
@@ -353,7 +411,8 @@ public class HabitacionSheet extends BottomSheetDialogFragment {
         binding.habitacionCerrar.setEnabled(!guardando);
         binding.habitacionGuardar.setEnabled(preparada && hotelVigente() && (roomId == null
                 ? viewModel.puedeCrear() : viewModel.puedeGuardar()));
-        binding.habitacionGuardar.setText(guardando ? R.string.admin_habitacion_guardando
+        UiState<Room> estadoGuardado = viewModel.getGuardado().getValue();
+        binding.habitacionGuardar.setText(estadoGuardado != null && estadoGuardado.isLoading() ? R.string.admin_habitacion_guardando
                 : roomId == null ? R.string.admin_habitaciones_crear : R.string.accion_guardar);
         boolean editable = preparada && hotelVigente() && !bloqueado;
         binding.habitacionNumeroCampo.setEnabled(editable);
@@ -363,6 +422,10 @@ public class HabitacionSheet extends BottomSheetDialogFragment {
         binding.habitacionAreaCampo.setEnabled(editable);
         binding.habitacionPisoCampo.setEnabled(editable);
         binding.habitacionPrecioCampo.setEnabled(editable);
+        binding.habitacionFotosResumen.setText(roomId == null ? getString(R.string.habitacion_fotos_primero)
+                : getString(R.string.habitacion_fotos_cantidad, enEdicion == null ? 0 : enEdicion.getFotos().size()));
+        binding.habitacionFotosSeleccionar.setEnabled(roomId != null && preparada && hotelVigente()
+                && !bloqueado && !selectorAbierto && !fotosViewModel.pendientes() && fotosViewModel.disponibles() > 0);
         if (roomId == null && viewModel.puedeGuardar() && !viewModel.puedeCrear()) {
             avisar(getString(R.string.admin_habitaciones_limite));
         }
@@ -376,6 +439,51 @@ public class HabitacionSheet extends BottomSheetDialogFragment {
 
     private boolean hotelVigente() {
         return hotelId != null && hotelId.equals(viewModel.getHotelId());
+    }
+
+    private void seleccionarFotos() {
+        if (selectorAbierto || roomId == null || !hotelVigente() || !viewModel.puedeGuardar()
+                || fotosViewModel.pendientes()) return;
+        limiteSelector = fotosViewModel.disponibles();
+        if (limiteSelector < 1) return;
+        selectorUsuario = SessionManager.getUsuarioId(); selectorHotel = hotelId; selectorHabitacion = roomId;
+        selectorAbierto = true;
+        pintarEspera();
+        PickVisualMediaRequest pedido = new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build();
+        try {
+            if (limiteSelector == 1) seleccionarUna.launch(pedido); else seleccionarVarias.launch(pedido);
+        } catch (RuntimeException error) {
+            selectorAbierto = false; pintarEspera(); avisar(getString(R.string.habitacion_fotos_error_seleccion));
+        }
+    }
+
+    private void recibirFotos(List<Uri> imagenes) {
+        selectorAbierto = false;
+        if (binding == null || fotosViewModel == null) return;
+        if (imagenes == null || imagenes.isEmpty()) { pintarEspera(); return; }
+        if (!Objects.equals(selectorUsuario, SessionManager.getUsuarioId()) || !Objects.equals(selectorHotel, hotelId)
+                || !Objects.equals(selectorHabitacion, roomId) || !hotelVigente()) {
+            avisar(getString(R.string.habitacion_fotos_sesion)); pintarEspera(); return;
+        }
+        for (Uri uri : imagenes) if (uri != null) try {
+            requireContext().getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (RuntimeException temporal) { /* Photo Picker también puede conceder acceso temporal. */ }
+        if (!fotosViewModel.subir(imagenes)) avisar(getString(R.string.habitacion_fotos_error_seleccion));
+        pintarEspera();
+    }
+
+    private void pintarFotos(ColaFotosHabitacion.Estado estado) {
+        binding.habitacionFotosProgreso.setVisibility(estado.enviando ? View.VISIBLE : View.GONE);
+        binding.habitacionFotosProgreso.setMax(Math.max(1, estado.total));
+        binding.habitacionFotosProgreso.setProgress(estado.confirmadas);
+        binding.habitacionFotosEstado.setVisibility(estado.total > 0 ? View.VISIBLE : View.GONE);
+        binding.habitacionFotosEstado.setText(estado.error != null ? estado.error
+                : getString(R.string.habitacion_fotos_progreso, estado.confirmadas, estado.total));
+        boolean pendiente = estado.pendientes() && !estado.enviando;
+        binding.habitacionFotosReintentar.setVisibility(pendiente ? View.VISIBLE : View.GONE);
+        binding.habitacionFotosDescartar.setVisibility(pendiente ? View.VISIBLE : View.GONE);
+        pintarEspera();
     }
 
     private void avisar(@Nullable String mensaje) {

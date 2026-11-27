@@ -160,6 +160,15 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content" />
 
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/taxi_cancelar_solicitud"
+                                style="@style/Widget.App.Button.Destructive"
+                                android:layout_width="match_parent"
+                                android:layout_height="@dimen/button_height"
+                                android:layout_marginTop="@dimen/space_base"
+                                android:text="@string/taxi_cancelacion_accion"
+                                android:visibility="gone" />
+
                             <!-- El QR del cliente (RF-101). Aparece solo desde
                                  EN CAMINO: antes de que el conductor llegue no
                                  hay nada que enseñarle. -->

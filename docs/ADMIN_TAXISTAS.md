@@ -16,6 +16,10 @@ El listado devuelve un array y cada escritura devuelve el taxista confirmado. In
 
 ## Configuración del backend
 
+El código actualizado de la página y API está en `web/` del proyecto. La guía
+[Firebase Admin](../web/FIREBASE_ADMIN.md) incluye carga desde `.env`, permisos,
+diagnóstico de la credencial y cancelación autenticada de solicitudes.
+
 Android envía automáticamente el ID token de su sesión Firebase en `Authorization: Bearer …`. No utiliza la contraseña del panel web ni el JWT del taxista para administrar cuentas. El servidor verifica el token y comprueba que su UID esté en la lista de superadministradores autorizados.
 
 Configura estas variables en el proceso que inicia **gestion-taxistas** (terminal o configuración de ejecución del IDE):

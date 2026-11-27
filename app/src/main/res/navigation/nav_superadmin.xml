@@ -99,4 +99,18 @@
         android:label="@string/sa_titulo_alta_hotel"
         tools:layout="@layout/fragment_superadmin_alta_hotel" />
 
+    <fragment
+        android:id="@+id/superadminAltaAdministradorFragment"
+        android:name="org.iot.project.ui.superadmin.administradores.AltaAdministradorFragment"
+        android:label="@string/sa_admin_alta_titulo"
+        tools:layout="@layout/fragment_superadmin_alta_administrador" />
+
+    <fragment
+        android:id="@+id/superadminConductorFragment"
+        android:name="org.iot.project.ui.superadmin.conductores.SuperadminConductorFragment"
+        android:label="@string/nav_conductores"
+        tools:layout="@layout/fragment_superadmin_conductor">
+        <argument android:name="conductorId" app:argType="string" />
+    </fragment>
+
 </navigation>

@@ -15,18 +15,22 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 
 import org.iot.project.R;
+import org.iot.project.core.SessionManager;
 import org.iot.project.core.UiState;
 import org.iot.project.core.ViewModelGrafo;
 import org.iot.project.databinding.SheetHotelBinding;
 import org.iot.project.models.Hotel;
+import org.iot.project.models.Role;
+import org.iot.project.ui.common.ubicacion.UbicacionHotelSheet;
 
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Formulario de los datos del hotel (§42, RF-010).
  *
  * <p>Recibe lo que hay que editar por argumentos y no busca el hotel en el
- * ViewModel: los cinco datos son cadenas y números, que sí caben en un
+ * ViewModel: los datos son cadenas y números, que sí caben en un
  * paquete, y así la hoja se puede abrir con lo que hay en pantalla sin
  * depender de que el hotel esté cargado en un sitio concreto.
  *
@@ -43,11 +47,19 @@ public class HotelSheet extends BottomSheetDialogFragment {
     private static final String ARG_NOMBRE = "nombre";
     private static final String ARG_DESCRIPCION = "descripcion";
     private static final String ARG_DIRECCION = "direccion";
+    private static final String ARG_CIUDAD = "ciudad";
+    private static final String ARG_DISTRITO = "distrito";
+    private static final String ARG_HOTEL_ID = "hotelId";
+    private static final String ARG_USUARIO = "usuarioId";
     private static final String ARG_LATITUD = "latitud";
     private static final String ARG_LONGITUD = "longitud";
 
     private SheetHotelBinding binding;
     private HotelDatosViewModel viewModel;
+    private double latitudElegida = Double.NaN;
+    private double longitudElegida = Double.NaN;
+    private String hotelFormulario;
+    private String usuarioFormulario;
 
     /** La hoja, con los datos que hay que editar. */
     @NonNull
@@ -57,6 +69,10 @@ public class HotelSheet extends BottomSheetDialogFragment {
         argumentos.putString(ARG_NOMBRE, hotel.getNombre());
         argumentos.putString(ARG_DESCRIPCION, hotel.getDescripcion());
         argumentos.putString(ARG_DIRECCION, hotel.getDireccion());
+        argumentos.putString(ARG_CIUDAD, hotel.getCiudad());
+        argumentos.putString(ARG_DISTRITO, hotel.getDistrito());
+        argumentos.putString(ARG_HOTEL_ID, hotel.getId());
+        argumentos.putString(ARG_USUARIO, SessionManager.getUsuarioId());
         argumentos.putDouble(ARG_LATITUD, hotel.getLatitud());
         argumentos.putDouble(ARG_LONGITUD, hotel.getLongitud());
         hoja.setArguments(argumentos);
@@ -84,8 +100,11 @@ public class HotelSheet extends BottomSheetDialogFragment {
             }
         });
         binding.hotelGuardar.setOnClickListener(v -> guardar());
+        binding.hotelUbicacionMapa.setOnClickListener(v -> abrirMapa());
 
-        rellenar();
+        rellenar(savedInstanceState);
+        getChildFragmentManager().setFragmentResultListener(UbicacionHotelSheet.RESULTADO,
+                getViewLifecycleOwner(), (clave, resultado) -> recibirUbicacion(resultado));
 
         // La hoja recreada conserva LOADING y tambien un resultado ya recibido.
         viewModel.getGuardado().observe(getViewLifecycleOwner(), this::pintar);
@@ -99,26 +118,87 @@ public class HotelSheet extends BottomSheetDialogFragment {
     }
 
     /** Pone en los campos lo que el hotel tiene ahora. */
-    private void rellenar() {
-        Bundle argumentos = getArguments();
-        if (argumentos == null) {
+    private void rellenar(@Nullable Bundle estado) {
+        Bundle datos = estado != null ? estado : getArguments();
+        if (datos == null) {
             return;
         }
-        binding.hotelNombre.setText(argumentos.getString(ARG_NOMBRE, ""));
-        binding.hotelDescripcion.setText(argumentos.getString(ARG_DESCRIPCION, ""));
-        binding.hotelDireccion.setText(argumentos.getString(ARG_DIRECCION, ""));
-
-        // Las coordenadas se escriben con cuatro decimales, que es lo que la
-        // pantalla enseña: si aquí salieran los quince que guarda un double, el
-        // administrador que solo venía a cambiar el nombre vería las
-        // coordenadas cambiar de aspecto sin haberlas tocado.
-        binding.hotelLatitud.setText(numero(argumentos.getDouble(ARG_LATITUD)));
-        binding.hotelLongitud.setText(numero(argumentos.getDouble(ARG_LONGITUD)));
+        hotelFormulario = datos.getString(ARG_HOTEL_ID, viewModel.getHotelId());
+        usuarioFormulario = datos.getString(ARG_USUARIO, SessionManager.getUsuarioId());
+        binding.hotelNombre.setText(datos.getString(ARG_NOMBRE, ""));
+        binding.hotelDescripcion.setText(datos.getString(ARG_DESCRIPCION, ""));
+        binding.hotelDireccion.setText(datos.getString(ARG_DIRECCION, ""));
+        binding.hotelCiudad.setText(datos.getString(ARG_CIUDAD, ""));
+        binding.hotelDistrito.setText(datos.getString(ARG_DISTRITO, ""));
+        latitudElegida = datos.getDouble(ARG_LATITUD, Double.NaN);
+        longitudElegida = datos.getDouble(ARG_LONGITUD, Double.NaN);
+        pintarCoordenadas();
     }
 
     @NonNull
     private static String numero(double valor) {
-        return String.format(Locale.getDefault(), "%.4f", valor);
+        return String.format(Locale.getDefault(), "%.6f", valor);
+    }
+
+    private void pintarCoordenadas() {
+        boolean hay = coordenadasValidas(latitudElegida, longitudElegida);
+        binding.hotelLatitud.setText(hay ? numero(latitudElegida) : "");
+        binding.hotelLongitud.setText(hay ? numero(longitudElegida) : "");
+    }
+
+    private void abrirMapa() {
+        if (!mismoHotel() || !viewModel.puedeModificar()
+                || getChildFragmentManager().isStateSaved()
+                || getChildFragmentManager().findFragmentByTag(UbicacionHotelSheet.TAG) != null) return;
+        java.util.List<String> partes = new java.util.ArrayList<>();
+        for (String parte : new String[]{texto(binding.hotelDireccion), texto(binding.hotelDistrito),
+                texto(binding.hotelCiudad)}) if (!parte.isEmpty()) partes.add(parte);
+        String consulta = String.join(", ", partes);
+        UbicacionHotelSheet.nueva(latitudElegida, longitudElegida, consulta)
+                .show(getChildFragmentManager(), UbicacionHotelSheet.TAG);
+    }
+
+    private void recibirUbicacion(@NonNull Bundle resultado) {
+        if (binding == null || !mismoHotel() || viewModel.estaEscribiendo()) return;
+        double latitud = resultado.getDouble(UbicacionHotelSheet.LATITUD, Double.NaN);
+        double longitud = resultado.getDouble(UbicacionHotelSheet.LONGITUD, Double.NaN);
+        if (!coordenadasValidas(latitud, longitud)) {
+            avisar(getString(R.string.admin_ubicacion_seleccion_requerida));
+            return;
+        }
+        latitudElegida = latitud;
+        longitudElegida = longitud;
+        pintarCoordenadas();
+        binding.hotelLatitudCampo.setError(null);
+        binding.hotelLongitudCampo.setError(null);
+        completarSiExiste(binding.hotelDireccion, resultado.getString(UbicacionHotelSheet.DIRECCION));
+        completarSiExiste(binding.hotelCiudad, resultado.getString(UbicacionHotelSheet.CIUDAD));
+        completarSiExiste(binding.hotelDistrito, resultado.getString(UbicacionHotelSheet.DISTRITO));
+    }
+
+    private static void completarSiExiste(EditText campo, @Nullable String valor) {
+        if (valor != null && !valor.trim().isEmpty()) campo.setText(valor.trim());
+    }
+
+    private boolean mismoHotel() {
+        return viewModel != null && hotelFormulario != null
+                && hotelFormulario.equals(viewModel.getHotelId())
+                && Objects.equals(usuarioFormulario, SessionManager.getUsuarioId())
+                && SessionManager.getRolActivo() == Role.ADMIN_HOTEL;
+    }
+
+    private static boolean coordenadasValidas(double latitud, double longitud) {
+        return Double.isFinite(latitud) && Double.isFinite(longitud)
+                && latitud >= -90d && latitud <= 90d && longitud >= -180d && longitud <= 180d
+                && (latitud != 0d || longitud != 0d);
+    }
+
+    private static String texto(EditText campo) {
+        return contenido(campo).trim();
+    }
+
+    private static String contenido(EditText campo) {
+        return campo.getText() == null ? "" : campo.getText().toString();
     }
 
     // ------------------------------------------------------------------ Guardar
@@ -128,14 +208,15 @@ public class HotelSheet extends BottomSheetDialogFragment {
      *
      * <p>Se leen los campos todos antes de decidir, para que los errores salgan
      * de una vez en vez de uno por intento. Lo que se comprueba aquí es lo que
-     * se puede comprobar mirando un campo: que no esté vacío y que sea un
-     * número. Que el nombre y la dirección sean obligatorios de verdad, y que
-     * las coordenadas caigan dentro del mundo, lo decide el repositorio.
+     * se puede comprobar mirando el formulario: textos obligatorios y punto
+     * confirmado. El repositorio valida también los datos y las coordenadas.
      */
     private void guardar() {
-        if (!viewModel.puedeModificar()) return;
+        if (!mismoHotel() || !viewModel.puedeModificar()) return;
         binding.hotelNombreCampo.setError(null);
         binding.hotelDireccionCampo.setError(null);
+        binding.hotelCiudadCampo.setError(null);
+        binding.hotelDistritoCampo.setError(null);
         binding.hotelLatitudCampo.setError(null);
         binding.hotelLongitudCampo.setError(null);
 
@@ -143,16 +224,24 @@ public class HotelSheet extends BottomSheetDialogFragment {
                 R.string.admin_hotel_nombre_obligatorio);
         String direccion = requerido(binding.hotelDireccion, binding.hotelDireccionCampo,
                 R.string.admin_hotel_direccion_obligatoria);
-        Double latitud = coordenada(binding.hotelLatitud, binding.hotelLatitudCampo, -90d, 90d);
-        Double longitud = coordenada(binding.hotelLongitud, binding.hotelLongitudCampo, -180d, 180d);
+        String ciudad = requerido(binding.hotelCiudad, binding.hotelCiudadCampo,
+                R.string.admin_ubicacion_ciudad_requerida);
+        String distrito = requerido(binding.hotelDistrito, binding.hotelDistritoCampo,
+                R.string.admin_ubicacion_distrito_requerido);
+        boolean ubicada = coordenadasValidas(latitudElegida, longitudElegida);
+        if (!ubicada) {
+            String error = getString(R.string.admin_ubicacion_seleccion_requerida);
+            binding.hotelLatitudCampo.setError(error);
+            binding.hotelLongitudCampo.setError(error);
+        }
 
-        if (nombre == null || direccion == null || latitud == null || longitud == null) {
+        if (nombre == null || direccion == null || ciudad == null || distrito == null || !ubicada) {
             return;
         }
         CharSequence descripcion = binding.hotelDescripcion.getText();
         viewModel.guardarDatos(nombre,
                 descripcion != null ? descripcion.toString().trim() : "",
-                direccion, latitud, longitud);
+                direccion, ciudad, distrito, latitudElegida, longitudElegida);
     }
 
     /** El texto de un campo obligatorio, o {@code null} si está vacío. */
@@ -166,36 +255,6 @@ public class HotelSheet extends BottomSheetDialogFragment {
             return null;
         }
         return valor;
-    }
-
-    /**
-     * Una coordenada, obligatoria y dentro de su rango.
-     *
-     * <p>El rango se comprueba también en el repositorio, que es donde vive la
-     * regla; aquí está para que el error salga en el campo que lo causó en vez
-     * de en un aviso al pie de la hoja. La coma se acepta como separador
-     * decimal porque es lo que ofrece el teclado en español.
-     */
-    @Nullable
-    private Double coordenada(@NonNull EditText campo, @NonNull TextInputLayout marco,
-                              double minimo, double maximo) {
-        CharSequence contenido = campo.getText();
-        String valor = contenido != null ? contenido.toString().trim() : "";
-        if (valor.isEmpty()) {
-            marco.setError(getString(R.string.admin_hotel_ubicacion_obligatoria));
-            return null;
-        }
-        try {
-            double numero = Double.parseDouble(valor.replace(',', '.'));
-            if (!Double.isFinite(numero) || numero < minimo || numero > maximo) {
-                marco.setError(getString(R.string.admin_hotel_coordenada_rango));
-                return null;
-            }
-            return numero;
-        } catch (NumberFormatException e) {
-            marco.setError(getString(R.string.admin_hotel_coordenada_invalida));
-            return null;
-        }
     }
 
     // ------------------------------------------------------------------ Estado
@@ -228,10 +287,13 @@ public class HotelSheet extends BottomSheetDialogFragment {
         boolean bloqueado = Boolean.TRUE.equals(viewModel.getOcupado().getValue());
         setCancelable(!bloqueado);
         binding.hotelCerrar.setEnabled(!bloqueado);
-        binding.hotelGuardar.setEnabled(viewModel.puedeModificar());
+        binding.hotelGuardar.setEnabled(mismoHotel() && viewModel.puedeModificar());
+        binding.hotelUbicacionMapa.setEnabled(mismoHotel() && viewModel.puedeModificar());
         binding.hotelNombreCampo.setEnabled(!bloqueado);
         binding.hotelDescripcionCampo.setEnabled(!bloqueado);
         binding.hotelDireccionCampo.setEnabled(!bloqueado);
+        binding.hotelCiudadCampo.setEnabled(!bloqueado);
+        binding.hotelDistritoCampo.setEnabled(!bloqueado);
         binding.hotelLatitudCampo.setEnabled(!bloqueado);
         binding.hotelLongitudCampo.setEnabled(!bloqueado);
         if (getDialog() instanceof BottomSheetDialog) {
@@ -246,6 +308,22 @@ public class HotelSheet extends BottomSheetDialogFragment {
             return;
         }
         Snackbar.make(binding.getRoot(), mensaje, Snackbar.LENGTH_LONG).show();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle estado) {
+        super.onSaveInstanceState(estado);
+        estado.putString(ARG_HOTEL_ID, hotelFormulario);
+        estado.putString(ARG_USUARIO, usuarioFormulario);
+        estado.putDouble(ARG_LATITUD, latitudElegida);
+        estado.putDouble(ARG_LONGITUD, longitudElegida);
+        if (binding != null) {
+            estado.putString(ARG_NOMBRE, contenido(binding.hotelNombre));
+            estado.putString(ARG_DESCRIPCION, contenido(binding.hotelDescripcion));
+            estado.putString(ARG_DIRECCION, contenido(binding.hotelDireccion));
+            estado.putString(ARG_CIUDAD, contenido(binding.hotelCiudad));
+            estado.putString(ARG_DISTRITO, contenido(binding.hotelDistrito));
+        }
     }
 
     @Override

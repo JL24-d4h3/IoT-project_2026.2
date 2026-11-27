@@ -20,6 +20,13 @@ public interface AccesoRepository {
     void registrar(@NonNull User borrador, @NonNull String contrasena,
                    @NonNull ResultCallback<Cuenta> callback);
 
+    /** Alta completa: la fotografía se confirma antes de habilitar el acceso. */
+    default void registrarConFoto(@NonNull User borrador, @NonNull String contrasena,
+                                  @NonNull android.net.Uri foto, @NonNull String solicitudId,
+                                  @NonNull ResultCallback<Cuenta> callback) {
+        callback.onError("El registro con fotografía no está disponible en este proveedor.");
+    }
+
     /**
      * Recuperacion de contrasena.
      *

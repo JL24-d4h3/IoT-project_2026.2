@@ -18,6 +18,8 @@ application-local.*
 *.pem
 *.key
 *.ppk
+*adminsdk*.json
+application_default_credentials.json
 *.p12
 *.pfx
 *.jks

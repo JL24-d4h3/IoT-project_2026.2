@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import com.google.android.material.snackbar.Snackbar;
 
 import org.iot.project.R;
 import org.iot.project.core.UiState;
@@ -47,6 +48,8 @@ import java.util.Collections;
  */
 public class SuperadminHomeFragment extends Fragment {
 
+    public static final String CLAVE_ADMINISTRADOR_REGISTRADO = "administradorRegistrado";
+
     private FragmentSuperadminHomeBinding binding;
     private SuperadminHomeViewModel viewModel;
     private BitacoraAdapter ultimos;
@@ -65,7 +68,18 @@ public class SuperadminHomeFragment extends Fragment {
         InsetUtils.applyTopPadding(binding.saHeader);
 
         binding.saHeader.setTitulo(R.string.sa_titulo_inicio);
+        viewModel = new ViewModelProvider(this).get(SuperadminHomeViewModel.class);
         binding.saInicioCrearHotel.setOnClickListener(v -> crearHotel());
+        binding.saInicioCrearAdministrador.setOnClickListener(v -> crearAdministrador());
+        androidx.navigation.NavBackStackEntry entrada = Navigation.findNavController(vista).getCurrentBackStackEntry();
+        if (entrada != null) entrada.getSavedStateHandle().<String>getLiveData(CLAVE_ADMINISTRADOR_REGISTRADO)
+                .observe(getViewLifecycleOwner(), nombre -> {
+                    if (nombre == null) return;
+                    entrada.getSavedStateHandle().remove(CLAVE_ADMINISTRADOR_REGISTRADO);
+                    Snackbar.make(binding.getRoot(), getString(R.string.sa_admin_alta_exito, nombre),
+                            Snackbar.LENGTH_LONG).show();
+                    viewModel.reintentar();
+                });
 
         // Esta cabecera no lleva accion: el cerrar sesion vive en el perfil,
         // con los otros roles, y no hace falta tenerlo dos veces. Antes estaba
@@ -82,7 +96,6 @@ public class SuperadminHomeFragment extends Fragment {
                 v -> irA(R.id.superadminHotelesFragment));
         binding.saVerAuditoria.setOnClickListener(v -> irA(R.id.superadminBitacoraFragment));
 
-        viewModel = new ViewModelProvider(this).get(SuperadminHomeViewModel.class);
         viewModel.getContenido().observe(getViewLifecycleOwner(), this::pintar);
         SessionManager.sesion().observe(getViewLifecycleOwner(), cuenta -> viewModel.iniciar());
     }
@@ -97,6 +110,7 @@ public class SuperadminHomeFragment extends Fragment {
     public void onResume() {
         super.onResume();
         binding.saInicioCrearHotel.setEnabled(true);
+        binding.saInicioCrearAdministrador.setEnabled(true);
     }
 
     @Override
@@ -225,6 +239,14 @@ public class SuperadminHomeFragment extends Fragment {
         // La lista queda debajo del alta para recibir el hotel creado y refrescarse.
         controlador.navigate(R.id.superadminHotelesFragment);
         controlador.navigate(R.id.superadminAltaHotelFragment);
+    }
+
+    private void crearAdministrador() {
+        NavController nav = Navigation.findNavController(requireView());
+        if (SessionManager.getRolActivo() != Role.SUPERADMIN || nav.getCurrentDestination() == null
+                || nav.getCurrentDestination().getId() != R.id.superadminHomeFragment) return;
+        binding.saInicioCrearAdministrador.setEnabled(false);
+        nav.navigate(R.id.superadminAltaAdministradorFragment);
     }
 
     @Override

@@ -139,8 +139,30 @@ public class TaxiViewModelSeleccionTest {
         assertEquals(2, estado.anteriores.size());
     }
 
+    @Test
+    public void canceladoSeConservaEnHistorialSinOcultarUnViajeActivo() {
+        TaxiService cancelado = servicio("21", TaxiStatus.CANCELADO, 23, 10);
+        TaxiService activo = servicio("22", TaxiStatus.SOLICITADO, 22, 10);
+        TaxiViewModel.Estado estado = TaxiViewModel.separarServicios(Arrays.asList(cancelado, activo), null);
+        assertSame(activo, estado.activo);
+        assertSame(activo, estado.principal);
+        assertTrue(estado.anteriores.contains(cancelado));
+        assertTrue(estado.pendientesEnvio.isEmpty());
+    }
+
+    @Test
+    public void ultimaCancelacionSePuedeConsultarSinPresentarlaComoServicioActivo() {
+        TaxiService cancelado = servicio("23", TaxiStatus.CANCELADO, 23, 10);
+        TaxiViewModel.Estado estado = TaxiViewModel.separarServicios(Collections.singletonList(cancelado), null);
+        assertNull(estado.activo);
+        assertSame(cancelado, estado.principal);
+        assertEquals(Collections.singletonList(cancelado), estado.anteriores);
+        assertTrue(estado.pendientesEnvio.isEmpty());
+    }
+
     private static TaxiService servicio(String id, TaxiStatus estado, int dia, int hora) {
-        Driver conductor = estado == TaxiStatus.SOLICITADO ? null : new Driver("3", "Ana", "Pérez");
+        Driver conductor = estado == TaxiStatus.SOLICITADO || estado == TaxiStatus.CANCELADO
+                ? null : new Driver("3", "Ana", "Pérez");
         return new TaxiService("taxi-local-" + id, "", "reserva-" + id, "cliente-prueba")
                 .withApiId(id)
                 .withProgramacion(LocalDate.of(2026, 10, dia), LocalTime.of(hora, 0), false)

@@ -597,6 +597,7 @@ public final class FirebaseTaxiRepository implements TaxiRepository {
                 case EN_CAMINO: mensaje = "El conductor de tu traslado va en camino al punto de recojo."; break;
                 case EN_TRASLADO: mensaje = "Tu traslado a " + taxi.getDestino() + " está en curso."; break;
                 case FINALIZADO: mensaje = "Tu traslado terminó. Ya puedes calificar el servicio en Taxi."; break;
+                case CANCELADO: mensaje = "Cancelaste tu solicitud de taxi antes de la asignación de un conductor."; break;
                 default: return false;
             }
             exigirSesion(acceso);

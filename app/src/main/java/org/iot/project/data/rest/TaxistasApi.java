@@ -42,6 +42,10 @@ public final class TaxistasApi {
         return respuesta.getAsJsonArray();
     }
 
+    public JsonObject subirFotoHotel(String ruta, String solicitudId, byte[] imagen, String token) throws ApiException {
+        return transporte().subirFotoHotel(ruta, solicitudId, imagen, token);
+    }
+
     public static <T> void ejecutar(Trabajo<T> trabajo, ResultCallback<T> callback) {
         INSTANCIA.trabajadores.execute(() -> {
             try {

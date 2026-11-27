@@ -371,6 +371,26 @@ public class MockGestionHotelRepository extends MockRepository
     }
 
     @Override
+    public void actualizarDatos(@NonNull String hotelId, @NonNull String nombre,
+                                @NonNull String descripcion, @NonNull String direccion,
+                                @NonNull String ciudad, @NonNull String distrito,
+                                double latitud, double longitud,
+                                @NonNull ResultCallback<Hotel> callback) {
+        ejecutar(callback, () -> {
+            Hotel hotel = exigirHotel(hotelId);
+            java.util.Map<String, Object> datos = org.iot.project.data.firebase.HotelFirebase
+                    .actualizacionDatos(nombre, descripcion, direccion, ciudad, distrito, latitud, longitud);
+            hotel.setNombre((String) datos.get("nombre"));
+            hotel.setDescripcion((String) datos.get("descripcion"));
+            hotel.setDireccion((String) datos.get("direccion"));
+            hotel.setLocalidad((String) datos.get("ciudad"), (String) datos.get("distrito"));
+            hotel.setUbicacion(latitud, longitud);
+            registrar("Actualizó los datos y ubicación del " + hotel.getNombre() + ".");
+            return hotel;
+        });
+    }
+
+    @Override
     public void agregarFoto(@NonNull String hotelId, @NonNull String url,
                             @NonNull ResultCallback<Hotel> callback) {
         ejecutar(callback, () -> {

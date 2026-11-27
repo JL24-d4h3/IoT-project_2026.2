@@ -270,7 +270,83 @@
                             style="@style/TextAppearance.App.H3"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/sa_ventas_titulo" />
+                            android:text="@string/sa_reporte_titulo" />
+
+                        <com.google.android.material.button.MaterialButtonToggleGroup
+                            android:id="@+id/sa_ficha_reporte_periodo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_base"
+                            app:checkedButton="@id/sa_ficha_reporte_mes"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/sa_ficha_reporte_dia"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:minHeight="@dimen/touch_target_min"
+                                android:text="@string/admin_reportes_diario" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/sa_ficha_reporte_mes"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:minHeight="@dimen/touch_target_min"
+                                android:text="@string/admin_reportes_mensual" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/sa_ficha_reporte_anio"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:minHeight="@dimen/touch_target_min"
+                                android:text="@string/admin_reportes_anual" />
+                        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/sa_ficha_reporte_carga"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_base"
+                            android:indeterminate="true"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/sa_ficha_reporte_monto"
+                            style="@style/TextAppearance.App.PriceLarge"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_base"
+                            tools:text="S/ 12,480" />
+
+                        <TextView
+                            android:id="@+id/sa_ficha_reporte_total"
+                            style="@style/TextAppearance.App.Body"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            tools:text="12 reservas en total" />
+
+                        <TextView
+                            android:id="@+id/sa_ficha_reporte_estados"
+                            style="@style/TextAppearance.App.BodySecondary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            tools:text="Pendientes: 2 · Confirmadas: 3" />
+
+                        <TextView
+                            style="@style/TextAppearance.App.Caption"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:text="@string/sa_reporte_criterio" />
 
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/sa_ficha_ventas"
@@ -290,6 +366,15 @@
                             android:text="@string/sa_ventas_vacio"
                             android:visibility="gone"
                             tools:visibility="visible" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/sa_ficha_reporte_actualizar"
+                            style="@style/Widget.App.Button.Secondary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_base"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:text="@string/sa_reporte_actualizar" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

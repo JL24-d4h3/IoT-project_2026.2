@@ -79,6 +79,15 @@ public class ServicioTaxiRestController {
     // Escritura
     // ------------------------------------------------------------------
 
+    @PutMapping("/{id}/cancelar")
+    @SecurityRequirement(name = "firebaseClienteAuth")
+    @Operation(summary = "Cancelar la propia solicitud antes de asignarla",
+            description = "Requiere el ID token Firebase del cliente propietario. Solo SOLICITADO; "
+                    + "devuelve CANCELADO. Si otro taxista ya acepto, responde 409 sin cancelar.")
+    public ServicioResponse cancelar(@PathVariable Long id) {
+        return mapper.aDetalle(servicioService.cancelar(id, seguridadUtils.clienteFirebaseAutenticadoUid()));
+    }
+
     @PostMapping(consumes = "application/json")
     @Operation(summary = "Crear un servicio",
             description = "Nace en estado SOLICITADO. Esta es la unica respuesta que "

@@ -58,6 +58,16 @@ public final class HotelFirebase {
         return datos;
     }
 
+    /** La dirección, localidad y coordenadas se confirman juntas; no cambia asignación ni permisos. */
+    public static Map<String, Object> actualizacionDatos(String nombre, String descripcion,
+                                                        String direccion, String ciudad, String distrito,
+                                                        double latitud, double longitud) {
+        Map<String, Object> datos = actualizacionDatos(nombre, descripcion, direccion, latitud, longitud);
+        datos.put("ciudad", obligatorio(ciudad, 120, "Indica la ciudad del hotel."));
+        datos.put("distrito", obligatorio(distrito, 120, "Indica el distrito del hotel."));
+        return datos;
+    }
+
     public static List<String> fotosHotel(List<String> fotos) {
         return fotosValidas(fotos, MAX_FOTOS, "El hotel");
     }

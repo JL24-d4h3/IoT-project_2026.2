@@ -1,6 +1,8 @@
 package org.iot.project.ui.superadmin.hoteles;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,6 +26,7 @@ import org.iot.project.models.Role;
 import org.iot.project.utils.InsetUtils;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Hoteles de la plataforma (RF-007, RF-008).
@@ -73,7 +76,24 @@ public class SuperadminHotelesFragment extends Fragment {
         binding.saHotelesLista.setAdapter(adaptador);
 
         viewModel = new ViewModelProvider(this).get(SuperadminHotelesViewModel.class);
+        binding.saHotelesFiltros.check(viewModel.isSoloSinPublicar()
+                ? R.id.sa_filtro_sin_publicar : R.id.sa_filtro_todos);
         viewModel.getContenido().observe(getViewLifecycleOwner(), this::pintar);
+        viewModel.getConsulta().observe(getViewLifecycleOwner(), consulta -> {
+            if (!Objects.equals(binding.saHotelesBuscar.getText().toString(), consulta)) {
+                binding.saHotelesBuscar.setText(consulta);
+                binding.saHotelesBuscar.setSelection(binding.saHotelesBuscar.length());
+            }
+            binding.saHotelesFiltros.check(viewModel.isSoloSinPublicar()
+                    ? R.id.sa_filtro_sin_publicar : R.id.sa_filtro_todos);
+        });
+        binding.saHotelesBuscar.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence texto, int inicio, int cantidad, int despues) { }
+            @Override public void onTextChanged(CharSequence texto, int inicio, int antes, int cantidad) {
+                viewModel.buscar(texto.toString());
+            }
+            @Override public void afterTextChanged(Editable texto) { }
+        });
 
         // Despues de tener el ViewModel: el grupo puede anunciar el chip que ya
         // venia marcado en cuanto se registra el oyente.
@@ -81,8 +101,17 @@ public class SuperadminHotelesFragment extends Fragment {
                 viewModel.filtrar(!marcados.isEmpty()
                         && marcados.get(0) == R.id.sa_filtro_sin_publicar));
 
-        viewModel.cargar();
         avisarDelAlta();
+    }
+
+    @Override public void onStart() {
+        super.onStart();
+        viewModel.iniciar();
+    }
+
+    @Override public void onStop() {
+        viewModel.suspender();
+        super.onStop();
     }
 
     @Override
@@ -154,6 +183,7 @@ public class SuperadminHotelesFragment extends Fragment {
                 adaptador.submitList(estado.requireData());
                 break;
             case EMPTY:
+                adaptador.submitList(java.util.Collections.emptyList());
                 mostrar(true, false, false);
                 binding.saHotelesLista.setVisibility(View.GONE);
                 binding.saHotelesVacio.setVisibility(View.VISIBLE);
@@ -177,10 +207,10 @@ public class SuperadminHotelesFragment extends Fragment {
     private void pintarVacio() {
         boolean soloSinPublicar = viewModel.isSoloSinPublicar();
         binding.saHotelesVacio.conIcono(R.drawable.ic_service_business)
-                .conTitulo(soloSinPublicar
+                .conTitulo(viewModel.tieneBusqueda() ? R.string.sa_busqueda_sin_resultados : soloSinPublicar
                         ? R.string.sa_hoteles_vacio_titulo
                         : R.string.sa_hoteles_nadie_titulo)
-                .conMensaje(soloSinPublicar
+                .conMensaje(viewModel.tieneBusqueda() ? R.string.sa_busqueda_hoteles_sin_resultados : soloSinPublicar
                         ? R.string.sa_hoteles_vacio_mensaje
                         : R.string.sa_hoteles_nadie_mensaje);
     }

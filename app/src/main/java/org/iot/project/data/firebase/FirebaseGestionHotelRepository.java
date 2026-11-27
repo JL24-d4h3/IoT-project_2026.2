@@ -326,6 +326,24 @@ public final class FirebaseGestionHotelRepository implements GestionHotelReposit
     }
 
     @Override
+    public void actualizarDatos(@NonNull String hotelId, @NonNull String nombre,
+                               @NonNull String descripcion, @NonNull String direccion,
+                               @NonNull String ciudad, @NonNull String distrito,
+                               double latitud, double longitud,
+                               @NonNull ResultCallback<Hotel> callback) {
+        final Map<String, Object> datos;
+        try {
+            datos = HotelFirebase.actualizacionDatos(nombre, descripcion, direccion, ciudad, distrito,
+                    latitud, longitud);
+        } catch (IllegalArgumentException error) {
+            callback.onError(mensaje(error));
+            return;
+        }
+        modificar(hotelId, "ACTUALIZAR_HOTEL", "Actualizó los datos y ubicación",
+                (original, hotel) -> new HashMap<>(datos), callback);
+    }
+
+    @Override
     public void cambiarPublicacion(@NonNull String hotelId, boolean publicado,
                                    @NonNull ResultCallback<Hotel> callback) {
         modificar(hotelId, publicado ? "PUBLICAR_HOTEL" : "RETIRAR_HOTEL",

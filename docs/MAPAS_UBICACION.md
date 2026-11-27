@@ -1,5 +1,18 @@
 # Google Maps y ubicación del taxista
 
+El alta y la edición de ubicación de hoteles disponen también de un selector con mapa y
+búsqueda de ciudades/direcciones. Su funcionamiento y las cuotas se describen en
+[UBICACION_HOTEL.md](UBICACION_HOTEL.md).
+
+En la ficha de un hotel, el cliente ve **Ubicación del hotel** antes de
+**Qué hay cerca**. El mapa usa la latitud y longitud guardadas en Firestore y
+muestra un marcador con el nombre y la dirección del alojamiento. Permite
+desplazarse y cambiar el zoom sin pedir permiso GPS. Utiliza la misma clave y
+dependencia de Google Maps ya configuradas en Android; no requiere cambios en
+la API web ni en las reglas de Firestore. Si no puede cargar el mapa, informa
+del problema y mantiene visible la dirección. La cámara se conserva al recrear
+la vista del mismo hotel y se centra de nuevo al cambiar de hotel o coordenadas.
+
 El cliente ve Google Maps en **Taxi** y el administrador en **Reservas → Detalle → Taxi de la reserva**. Ambos consultan el punto de recojo y la última posición del conductor recibida de la API web, incluidos los desplazamientos durante `EN_CAMINO` y `EN_TRASLADO`. La pantalla indica la antigüedad del reporte. Antes del traslado, la distancia mostrada al cliente es geográfica, en línea recta al recojo; durante el traslado no se presenta esa distancia como progreso del viaje. No se calculan rutas por calles ni tiempos de llegada.
 
 ## Estados compartidos

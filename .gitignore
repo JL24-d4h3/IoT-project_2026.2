@@ -30,8 +30,12 @@ GoogleService-Info.plist
 .env.*
 !.env.example
 *firebase-adminsdk*.json
+*adminsdk*.json
+*firebase-admin*.json
 *service-account*.json
+*service_account*.json
 *serviceAccount*.json
+application_default_credentials.json
 *.jks
 *.keystore
 *.p12
@@ -39,17 +43,21 @@ GoogleService-Info.plist
 *.key
 *.ppk
 *.pfx
-*.env
-*firebase-admin*.json
 credentials/
 uploads/
 target/
-*.patch
 
 # Notas y datos locales; no forman parte del codigo compartido
 /RECUPERACION.md
 /docs/memory/
 /docs/views_prompt.txt
+/tools/firebase/perfiles-iniciales.json
+
+# Exclusiones de publicación
+*.env
+*.patch
 /docs/project_detail.txt
 /docs/plan/
-/tools/firebase/perfiles-iniciales.json
+*.zip
+*.class
+*.bak

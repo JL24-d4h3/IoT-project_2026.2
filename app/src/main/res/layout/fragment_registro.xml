@@ -75,6 +75,60 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/registro_tipo_documento_campo"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:hint="@string/registro_tipo_documento"
+                app:endIconMode="dropdown_menu">
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/registro_tipo_documento"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none"
+                    android:importantForAutofill="no"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/registro_numero_documento_campo"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:hint="@string/registro_numero_documento">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/registro_numero_documento"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="textCapCharacters"
+                    android:maxLength="30"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/registro_nacimiento_campo"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:hint="@string/registro_nacimiento"
+                app:endIconMode="custom"
+                app:endIconDrawable="@drawable/ic_calendar"
+                app:endIconContentDescription="@string/registro_elegir_nacimiento">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/registro_nacimiento"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="false"
+                    android:inputType="none"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/registro_correo_campo"
                 style="@style/Widget.App.TextInput"
                 android:layout_width="match_parent"
@@ -97,7 +151,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
-                android:hint="@string/registro_telefono_opcional">
+                android:hint="@string/registro_telefono">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/registro_telefono"
@@ -107,6 +161,57 @@
                     android:inputType="phone"
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/registro_domicilio_campo"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:hint="@string/registro_domicilio">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/registro_domicilio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPostalAddress|textCapSentences"
+                    android:maxLength="300"
+                    android:maxLines="3" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/TextAppearance.App.H3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/registro_foto" />
+            <ImageView
+                android:id="@+id/registro_foto"
+                android:layout_width="@dimen/avatar_lg"
+                android:layout_height="@dimen/avatar_lg"
+                android:layout_marginTop="@dimen/space_sm"
+                android:contentDescription="@string/registro_foto"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_person" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/registro_foto_seleccionar"
+                style="@style/Widget.App.Button.Text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/registro_foto_seleccionar" />
+            <TextView
+                android:id="@+id/registro_foto_error"
+                style="@style/TextAppearance.App.BodySecondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/registro_foto_error"
+                android:textColor="@color/colorOnErrorContainer"
+                android:visibility="gone" />
+            <TextView
+                style="@style/TextAppearance.App.BodySecondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/registro_foto_ayuda" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/registro_contrasena_campo"
@@ -119,6 +224,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/registro_contrasena"
+                    android:saveEnabled="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:imeOptions="actionNext"
@@ -137,6 +243,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/registro_contrasena_repetir"
+                    android:saveEnabled="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:imeOptions="actionDone"
@@ -181,6 +288,14 @@
                 android:layout_height="@dimen/button_height"
                 android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/registro_crear" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/registro_progreso"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:indeterminate="true"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:layout_width="match_parent"

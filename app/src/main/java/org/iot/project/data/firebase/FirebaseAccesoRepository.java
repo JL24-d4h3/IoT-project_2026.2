@@ -1,6 +1,7 @@
 package org.iot.project.data.firebase;
 
 import android.content.Context;
+import android.net.Uri;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -12,6 +13,7 @@ import androidx.credentials.exceptions.ClearCredentialException;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.UserInfo;
@@ -22,6 +24,8 @@ import com.google.firebase.firestore.Source;
 
 import org.iot.project.core.ResultCallback;
 import org.iot.project.data.repository.AccesoRepository;
+import org.iot.project.data.repository.FotosClienteRepository;
+import org.iot.project.data.rest.FotosClienteApiRepository;
 import org.iot.project.models.Cuenta;
 import org.iot.project.models.Role;
 import org.iot.project.models.User;
@@ -29,9 +33,17 @@ import org.iot.project.models.User;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 /** Credenciales en Auth y perfil/rol en usuarios/{uid}; nunca consulta mocks. */
 public final class FirebaseAccesoRepository implements AccesoRepository {
+
+    private final FotosClienteRepository fotosCliente;
+    public FirebaseAccesoRepository() { this.fotosCliente = null; }
+    /** Permite verificar Auth/Firestore locales sin subir fotografías reales. */
+    public FirebaseAccesoRepository(FotosClienteRepository fotosCliente) {
+        this.fotosCliente = java.util.Objects.requireNonNull(fotosCliente);
+    }
 
     // Los callbacks de una operacion anterior no pueden restaurar otra sesion.
     private volatile int operacion;
@@ -136,6 +148,127 @@ public final class FirebaseAccesoRepository implements AccesoRepository {
                             });
                 })
                 .addOnFailureListener(error -> fallar(solicitud, error, callback));
+    }
+
+    @Override
+    public void registrarConFoto(@NonNull User borrador, @NonNull String contrasena,
+                                 @NonNull Uri foto, @NonNull String solicitudId,
+                                 @NonNull ResultCallback<Cuenta> callback) {
+        final Map<String, Object> perfil;
+        String correo = normalizar(borrador.getEmail());
+        try {
+            if (contrasena == null || contrasena.length() < 8 || foto == null || !"content".equals(foto.getScheme())
+                    || foto.getAuthority() == null || solicitudId == null
+                    || !UUID.fromString(solicitudId).toString().equals(solicitudId)) {
+                throw new IllegalArgumentException("Completa una contraseña de al menos ocho caracteres y selecciona tu fotografía.");
+            }
+            perfil = PerfilFirebase.nuevoClienteRegistro(borrador, correo, solicitudId);
+        } catch (IllegalArgumentException error) {
+            callback.onError(FirebaseErrores.mensaje(error)); return;
+        }
+        int solicitud = comenzar(callback);
+        if (solicitud < 0) return;
+        try {
+            auth().setLanguageCode("es");
+            auth().createUserWithEmailAndPassword(correo, contrasena).addOnSuccessListener(resultado -> {
+                FirebaseUser usuario = resultado.getUser();
+                if (comprobar(solicitud, usuario, callback)) prepararPerfilRegistro(solicitud, usuario, perfil, foto, solicitudId, callback);
+            }).addOnFailureListener(error -> {
+                if (solicitud != operacion) { cancelar(callback); return; }
+                if (!(error instanceof FirebaseAuthUserCollisionException)) { fallar(solicitud, error, callback); return; }
+                // La contraseña prueba la propiedad del UID. Sólo se retoman perfiles pendientes.
+                auth().signInWithEmailAndPassword(correo, contrasena).addOnSuccessListener(resultado -> {
+                    FirebaseUser usuario = resultado.getUser();
+                    if (comprobar(solicitud, usuario, callback)) prepararPerfilRegistro(solicitud, usuario, perfil, foto, solicitudId, callback);
+                }).addOnFailureListener(fallo -> terminarConError(solicitud,
+                        "No pudimos retomar el registro. Comprueba la contraseña o inicia sesión si tu cuenta ya estaba completa.", callback));
+            });
+        } catch (RuntimeException error) { fallar(solicitud, error, callback); }
+    }
+
+    private void prepararPerfilRegistro(int solicitud, FirebaseUser usuario, Map<String, Object> perfil,
+                                       Uri foto, String solicitudId, ResultCallback<Cuenta> callback) {
+        DocumentReference referencia = db().collection("usuarios").document(usuario.getUid());
+        db().runTransaction(transaccion -> {
+            exigirVigencia(solicitud, usuario);
+            var existente = transaccion.get(referencia);
+            Map<String, Object> anterior = existente.getData();
+            if (existente.exists()) {
+                if (!"CLIENTE".equals(anterior.get("rol")) || !Boolean.TRUE.equals(anterior.get("activo"))) {
+                    throw new IllegalArgumentException("Esta cuenta ya está registrada. Inicia sesión con su acceso habitual.");
+                }
+                if (!Boolean.FALSE.equals(anterior.get("registroCompleto"))) {
+                    // Sólo confirma el mismo envío cuya respuesta pudo perderse; no edita el perfil completo.
+                    if (Boolean.TRUE.equals(anterior.get("registroCompleto"))
+                            && solicitudId.equals(anterior.get("solicitudRegistroFoto"))) return false;
+                    throw new IllegalArgumentException("Esta cuenta ya está registrada. Inicia sesión para continuar.");
+                }
+            }
+            Map<String, Object> datos = new HashMap<>(perfil);
+            datos.put("email", usuario.getEmail());
+            datos.put("actualizadoEn", FieldValue.serverTimestamp());
+            if (!existente.exists()) datos.put("creadoEn", FieldValue.serverTimestamp());
+            exigirVigencia(solicitud, usuario);
+            if (existente.exists()) transaccion.update(referencia, datos);
+            else transaccion.set(referencia, datos);
+            return true;
+        }).addOnSuccessListener(necesitaFoto -> {
+            if (!comprobar(solicitud, usuario, callback)) return;
+            if (!necesitaFoto) {
+                confirmarRegistro(solicitud, usuario, solicitudId, null, callback);
+                return;
+            }
+            FotosClienteRepository fotos = fotosCliente != null ? fotosCliente
+                    : new FotosClienteApiRepository(FirebaseApp.getInstance().getApplicationContext());
+            try {
+                fotos.subir(usuario.getUid(), solicitudId, foto, new ResultCallback<String>() {
+                    @Override public void onExito(@NonNull String url) {
+                        confirmarRegistro(solicitud, usuario, solicitudId, url, callback);
+                    }
+                    @Override public void onError(@NonNull String mensaje) {
+                        terminarConError(solicitud, "Tu cuenta se guardó, pero la fotografía está pendiente de confirmar. "
+                                + "Reintenta con el mismo correo y contraseña. " + mensaje, callback);
+                    }
+                });
+            } catch (RuntimeException error) { falloRegistroPendiente(solicitud, error, callback); }
+        }).addOnFailureListener(error -> falloRegistroPendiente(solicitud, error, callback));
+    }
+
+    private void confirmarRegistro(int solicitud, FirebaseUser usuario, String solicitudId, String url,
+                                   ResultCallback<Cuenta> callback) {
+        if (!comprobar(solicitud, usuario, callback)) return;
+        db().collection("usuarios").document(usuario.getUid()).get(Source.SERVER).addOnSuccessListener(documento -> {
+            if (!comprobar(solicitud, usuario, callback)) return;
+            try {
+                Map<String, Object> datos = documento.getData();
+                Object foto = datos == null ? null : datos.get("fotoUrl");
+                if (datos == null || !Boolean.TRUE.equals(datos.get("registroCompleto"))
+                        || !solicitudId.equals(datos.get("solicitudRegistroFoto")) || !(foto instanceof String)
+                        || (url != null && !url.equals(foto))) throw new IllegalArgumentException(
+                                "No pudimos confirmar la foto del perfil. Reintenta el registro.");
+                java.net.URI uri = java.net.URI.create((String) foto);
+                if (!"https".equalsIgnoreCase(uri.getScheme()) || !"res.cloudinary.com".equalsIgnoreCase(uri.getHost())
+                        || uri.getUserInfo() != null || uri.getFragment() != null) throw new IllegalArgumentException(
+                                "El servidor no confirmó una fotografía válida. Reintenta el registro.");
+                Cuenta cuenta = PerfilFirebase.cuenta(usuario.getUid(), usuario.getEmail(), datos);
+                if (cuenta.getRol() != Role.CLIENTE) throw new IllegalArgumentException("El perfil de registro no es válido.");
+                autenticando = false;
+                cerrarSesion();
+                callback.onExito(cuenta);
+            } catch (IllegalArgumentException error) { fallar(solicitud, error, callback); }
+        }).addOnFailureListener(error -> falloRegistroPendiente(solicitud, error, callback));
+    }
+
+    private void falloRegistroPendiente(int solicitud, Exception error, ResultCallback<Cuenta> callback) {
+        Throwable causa = error;
+        for (int nivel = 0; causa != null && nivel < 10; nivel++, causa = causa.getCause()) {
+            if (causa instanceof IllegalArgumentException && causa.getMessage() != null) {
+                terminarConError(solicitud, causa.getMessage(), callback);
+                return;
+            }
+        }
+        terminarConError(solicitud, "No pudimos completar el registro. Reintenta con el mismo correo y contraseña. "
+                + FirebaseErrores.mensaje(error), callback);
     }
 
     @Override

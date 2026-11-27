@@ -2,7 +2,7 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    style="@style/Widget.App.Card"
+    style="@style/Widget.App.Card.Interactive"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/space_sm">
@@ -75,6 +75,14 @@
                 android:paddingBottom="@dimen/space_xs"
                 tools:text="Cuenta activa" />
         </LinearLayout>
+
+        <TextView
+            style="@style/TextAppearance.App.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:textColor="@color/colorPrimary"
+            android:text="@string/sa_conductor_ver_informacion" />
 
         <TextView
             android:id="@+id/sa_conductor_nota"

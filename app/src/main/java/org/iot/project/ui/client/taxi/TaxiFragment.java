@@ -19,6 +19,7 @@ import com.google.android.material.datepicker.CompositeDateValidator;
 import com.google.android.material.datepicker.DateValidatorPointBackward;
 import com.google.android.material.datepicker.DateValidatorPointForward;
 import com.google.android.material.datepicker.MaterialDatePicker;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
@@ -130,6 +131,7 @@ public class TaxiFragment extends Fragment {
         binding.taxiIrReservas.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.bookingsFragment));
         binding.taxiQr.setOnClickListener(v -> mostrarQr());
+        binding.taxiCancelarSolicitud.setOnClickListener(v -> confirmarCancelacion());
         binding.taxiVerActivo.setOnClickListener(v -> viewModel.mostrarServicioActivo());
         binding.taxiConfirmar.setOnClickListener(v -> confirmar());
         binding.taxiCancelar.setOnClickListener(v -> cerrarFormulario());
@@ -157,6 +159,7 @@ public class TaxiFragment extends Fragment {
         viewModel.getReservas().observe(getViewLifecycleOwner(), this::pintarReservas);
         viewModel.getHotelElegido().observe(getViewLifecycleOwner(), this::pintarHotel);
         viewModel.getSolicitud().observe(getViewLifecycleOwner(), this::pintarSolicitud);
+        viewModel.getCancelacion().observe(getViewLifecycleOwner(), this::pintarCancelacion);
         binding.taxiFormulario.setVisibility(viewModel.isFormularioAbierto() ? View.VISIBLE : View.GONE);
     }
 
@@ -223,7 +226,8 @@ public class TaxiFragment extends Fragment {
 
         if (estado.tienePrincipal()) {
             TaxiService principal = estado.principal;
-            binding.taxiServicioTitulo.setText(principal.getEstado().isFinished()
+            binding.taxiServicioTitulo.setText(principal.getEstado() == TaxiStatus.CANCELADO
+                    ? R.string.taxi_cancelacion_titulo : principal.getEstado().isFinished()
                     ? R.string.taxi_flujo_finalizado_titulo : R.string.taxi_activo_titulo);
             binding.taxiVerActivo.setVisibility(hayActivo && !estado.activo.getId().equals(principal.getId())
                     ? View.VISIBLE : View.GONE);
@@ -315,6 +319,9 @@ public class TaxiFragment extends Fragment {
 
         // RF-101: el QR solo cuando el conductor ya llego a recoger.
         binding.taxiQr.setVisibility(servicio.getApiId() != null && servicio.debeMostrarQr() ? View.VISIBLE : View.GONE);
+        binding.taxiCancelarSolicitud.setVisibility(servicio.getApiId() != null
+                && servicio.getEstado() == TaxiStatus.SOLICITADO ? View.VISIBLE : View.GONE);
+        binding.taxiCancelarSolicitud.setEnabled(!viewModel.isCancelando());
 
         pintarConductor(servicio);
         pintarMapa(servicio);
@@ -334,7 +341,7 @@ public class TaxiFragment extends Fragment {
     /** El cliente sigue el reporte real durante la recogida y el traslado. */
     private void pintarMapa(@NonNull TaxiService servicio) {
         TaxiStatus estado = servicio.getEstado();
-        boolean mostrar = servicio.hasRecojo();
+        boolean mostrar = servicio.hasRecojo() && estado != TaxiStatus.CANCELADO;
         binding.taxiTarjetaMapa.setVisibility(mostrar ? View.VISIBLE : View.GONE);
         if (!mostrar) {
             binding.taxiMapa.limpiarConductor();
@@ -712,6 +719,32 @@ public class TaxiFragment extends Fragment {
     private void avisar(@NonNull String mensaje) {
         binding.taxiFormError.setText(mensaje);
         binding.taxiFormError.setVisibility(View.VISIBLE);
+    }
+
+    private void confirmarCancelacion() {
+        UiState<TaxiViewModel.Estado> estado = viewModel.getContenido().getValue();
+        TaxiService principal = estado == null || estado.getData() == null ? null : estado.getData().principal;
+        if (principal == null || principal.getApiId() == null
+                || principal.getEstado() != TaxiStatus.SOLICITADO || viewModel.isCancelando()) return;
+        String taxiId = principal.getId();
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.taxi_cancelacion_confirmar_titulo)
+                .setMessage(R.string.taxi_cancelacion_confirmar_mensaje)
+                .setNegativeButton(R.string.taxi_cancelacion_conservar, null)
+                .setPositiveButton(R.string.taxi_cancelacion_accion, (dialogo, boton) -> viewModel.cancelar(taxiId))
+                .show();
+    }
+
+    private void pintarCancelacion(@Nullable UiState<TaxiService> estado) {
+        binding.taxiCancelarSolicitud.setEnabled(!viewModel.isCancelando());
+        binding.taxiCancelarSolicitud.setText(viewModel.isCancelando()
+                ? R.string.taxi_cancelacion_guardando : R.string.taxi_cancelacion_accion);
+        if (estado == null || estado.isLoading()) return;
+        if (estado.isSuccess()) Snackbar.make(binding.getRoot(), R.string.taxi_cancelacion_guardada,
+                Snackbar.LENGTH_LONG).show();
+        else if (estado.isError()) Snackbar.make(binding.getRoot(), estado.getMessage(),
+                Snackbar.LENGTH_LONG).show();
+        viewModel.consumirCancelacion();
     }
 
     private void mostrarQr() {

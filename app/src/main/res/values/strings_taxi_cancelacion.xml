@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taxi_cancelacion_accion">Cancelar solicitud de taxi</string>
+    <string name="taxi_cancelacion_confirmar_titulo">¿Cancelar tu solicitud?</string>
+    <string name="taxi_cancelacion_confirmar_mensaje">Puedes cancelar mientras ningún taxista haya aceptado. Tu reserva de hotel se conserva.</string>
+    <string name="taxi_cancelacion_conservar">Conservar solicitud</string>
+    <string name="taxi_cancelacion_guardando">Cancelando…</string>
+    <string name="taxi_cancelacion_guardada">Solicitud de taxi cancelada.</string>
+    <string name="taxi_cancelacion_titulo">Solicitud cancelada</string>
+    <string name="taxi_cancelacion_nota">La solicitud se canceló antes de asignar un conductor.</string>
+</resources>

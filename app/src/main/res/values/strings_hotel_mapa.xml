@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hotel_mapa_titulo">Ubicación del hotel</string>
+    <string name="hotel_mapa_descripcion">Mapa de la ubicación del hotel.</string>
+    <string name="hotel_mapa_descripcion_hotel">Mapa de la ubicación de %1$s.</string>
+    <string name="hotel_mapa_cargando">Cargando mapa…</string>
+    <string name="hotel_mapa_sin_ubicacion">El hotel todavía no tiene una ubicación disponible.</string>
+    <string name="hotel_mapa_sin_configurar">El mapa todavía no está disponible.</string>
+    <string name="hotel_mapa_no_disponible">No pudimos abrir el mapa en este dispositivo.</string>
+    <string name="hotel_mapa_error_carga">No pudimos cargar el mapa. Revisa tu conexión e inténtalo de nuevo.</string>
+</resources>

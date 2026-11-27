@@ -42,6 +42,13 @@
                         android:text="@string/valorar_titulo" />
 
                     <TextView
+                        android:id="@+id/valorar_hotel"
+                        style="@style/TextAppearance.App.H2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm" />
+
+                    <TextView
                         style="@style/TextAppearance.App.Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -118,6 +125,7 @@
                             android:layout_height="wrap_content"
                             android:gravity="top|start"
                             android:inputType="textCapSentences|textMultiLine"
+                            android:maxLength="2000"
                             android:maxLines="6"
                             android:minLines="3" />
                     </com.google.android.material.textfield.TextInputLayout>

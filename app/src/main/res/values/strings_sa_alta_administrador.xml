@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sa_registrar_administrador">Registrar administrador de hotel</string>
+    <string name="sa_admin_alta_titulo">Nuevo administrador</string>
+    <string name="sa_admin_alta_ayuda">Crea su cuenta de acceso. Después podrás asignarla desde la ficha del hotel.</string>
+    <string name="sa_admin_alta_nombres">Nombres</string>
+    <string name="sa_admin_alta_apellidos">Apellidos</string>
+    <string name="sa_admin_alta_email">Correo electrónico</string>
+    <string name="sa_admin_alta_telefono">Teléfono (opcional)</string>
+    <string name="sa_admin_alta_contrasena">Contraseña (8 a 128 caracteres)</string>
+    <string name="sa_admin_alta_confirmacion">Repetir contraseña</string>
+    <string name="sa_admin_alta_guardar">Crear cuenta de administrador</string>
+    <string name="sa_admin_alta_guardando">Creando cuenta…</string>
+    <string name="sa_admin_alta_error_reintento">Si se interrumpe la conexión, reintenta con los mismos datos para comprobar y completar el registro.</string>
+    <string name="sa_admin_alta_exito">Administrador registrado: %1$s. Ya puedes asignarlo a un hotel.</string>
+</resources>

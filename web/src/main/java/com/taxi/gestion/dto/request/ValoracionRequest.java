@@ -26,7 +26,8 @@ public class ValoracionRequest {
     private String comentario;
 
     @Schema(description = "Servicio al que corresponde la valoracion. "
-            + "Si se envia, debe estar FINALIZADO y sin valoracion previa.",
+            + "Debe estar FINALIZADO. Repetir la misma puntuacion recupera la valoracion existente; "
+            + "no permite reemplazarla por otra puntuacion.",
             example = "17")
     private Long servicioId;
 }

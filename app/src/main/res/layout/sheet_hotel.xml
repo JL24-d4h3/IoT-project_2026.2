@@ -2,17 +2,9 @@
 <!--
     Editar los datos del hotel (§42, RF-010).
 
-    La ubicación va en dos campos y no en un mapa que se arrastra: la
-    aplicación no tiene mapas —el del taxi es un esquema— y un mapa de mentira
-    del que no se pudieran sacar coordenadas sería peor que dos casillas.
-
-    Latitud y longitud van juntas en un renglón porque son un solo dato dicho
-    en dos cifras: separarlas invitaría a rellenar una y olvidar la otra, y el
-    error de "indica la ubicación" saldría entonces al guardar, lejos del
-    campo que falta.
-
-    Los decimales son negativos en todo el Perú, así que los campos aceptan
-    signo; sin él, escribir la latitud de Lima sería imposible.
+    La ubicación se confirma en el mapa. Ciudad, distrito y dirección siguen
+    siendo editables para revisar resultados incompletos del buscador.
+    Las coordenadas muestran el punto elegido sin modificar su precisión.
 -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -110,9 +102,57 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textCapSentences"
+                    android:maxLength="240"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/hotel_ciudad_campo"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_base"
+                android:hint="@string/admin_ubicacion_ciudad">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/hotel_ciudad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapWords"
                     android:maxLength="120"
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/hotel_distrito_campo"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_base"
+                android:hint="@string/admin_ubicacion_distrito">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/hotel_distrito"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapWords"
+                    android:maxLength="120"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hotel_ubicacion_mapa"
+                style="@style/Widget.App.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/button_height"
+                android:layout_marginTop="@dimen/space_base"
+                android:text="@string/admin_ubicacion_elegir_mapa" />
+
+            <TextView
+                style="@style/TextAppearance.App.BodySecondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/admin_ubicacion_ayuda_revision" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -133,8 +173,11 @@
                         android:id="@+id/hotel_latitud"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="numberDecimal|numberSigned"
-                        android:maxLength="10"
+                        android:inputType="none"
+                        android:focusable="false"
+                        android:cursorVisible="false"
+                        android:longClickable="false"
+                        android:saveEnabled="false"
                         android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -151,8 +194,11 @@
                         android:id="@+id/hotel_longitud"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="numberDecimal|numberSigned"
-                        android:maxLength="10"
+                        android:inputType="none"
+                        android:focusable="false"
+                        android:cursorVisible="false"
+                        android:longClickable="false"
+                        android:saveEnabled="false"
                         android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>

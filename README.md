@@ -1,42 +1,56 @@
-# Reservas de hoteles y servicios de taxi
+# Estadía — aplicación Android
 
-Aplicación Android en Java con Firebase para hoteles, habitaciones, reservas, chat y perfiles. La carpeta [web/](web/) contiene la página de registro y administración de taxistas y su API REST, construidas con Spring Boot, Thymeleaf y MySQL.
+Aplicación de reservas de hoteles con perfiles de cliente, administrador de
+hotel, superadministrador y conductor. Proyecto Android en Java con Firebase
+Authentication y Cloud Firestore.
 
-## Estructura
+## Configuración local
 
-- `app/`: aplicación Android y pruebas.
-- `gradle/`, `gradlew*` y archivos Gradle: construcción de Android.
-- `web/`: fuentes Java, vistas web, pruebas Maven y esquema MySQL sin datos.
-- `tools/`: herramientas de desarrollo y pruebas con Firebase Emulator.
-- `docs/`: configuración técnica y contratos de integración.
+1. Abrir el proyecto en Android Studio y configurar el SDK solicitado por Gradle.
+2. Descargar el archivo de configuración de la aplicación Android desde el
+   proyecto Firebase correspondiente y guardarlo en `app/google-services.json`.
+   Este archivo es local, está ignorado por Git y es necesario para compilar.
+3. Sincronizar Gradle y ejecutar la aplicación. Usar un JDK compatible con la
+   versión del Android Gradle Plugin, por ejemplo el incluido con Android Studio.
 
-## Preparar Android
+No subir claves, cuentas de servicio, archivos de firma ni configuraciones
+personales. `tools/firebase/perfiles-ejemplo.json` contiene únicamente datos
+ficticios para documentar la estructura de los perfiles.
 
-1. Abrir la raíz en Android Studio e instalar el SDK solicitado por Gradle. La app requiere Android 14 o posterior.
-2. Registrar `org.iot.project` en tu proyecto Firebase y colocar tu archivo privado `google-services.json` en `app/`.
-3. Copiar `local.properties.example` a `local.properties` y configurar el SDK, la URL de tu API y Maps.
-4. Habilitar los proveedores Firebase necesarios. Para Google, registrar las huellas del certificado y descargar la configuración OAuth actualizada; consultar [ACCESO_GOOGLE.md](docs/ACCESO_GOOGLE.md).
-5. Sincronizar Gradle y ejecutar la app.
+## Código y verificación
 
-En PowerShell:
+- `app/src/main/`: código y recursos de la aplicación.
+- `app/src/test/` y `app/src/androidTest/`: pruebas unitarias y de interfaz.
+- `web/`: página y API Spring Boot de taxistas, con sus pruebas y esquema MySQL.
+- `tools/`: utilidades de desarrollo y pruebas locales de Firebase.
+- `docs/`: requisitos y documentación técnica.
 
-```powershell
-.\gradlew.bat :app:assembleDebug
-.\gradlew.bat :app:testDebugUnitTest
-```
+Las pruebas Android con Firebase local se describen en
+[`ANDROID_TESTS.md`](tools/firebase/rules-tests/ANDROID_TESTS.md).
+Usar proyectos de demostración y emuladores para las pruebas de integración.
 
-La URL se configura mediante `taxistas.api.baseUrl`, la variable `TAXISTAS_API_BASE_URL` o `-PtaxistasApiBaseUrl`. Usar la raíz HTTPS, por ejemplo `https://api.example.com/`, sin añadir `/api/`. El transporte rechaza redirecciones; configurar la dirección final. Debug admite el servidor local del emulador y release exige HTTPS.
+La conexión con el backend web de taxistas en localhost se configura siguiendo
+[`API_TAXISTAS_LOCAL.md`](docs/API_TAXISTAS_LOCAL.md).
+La clave local de Google Maps y el seguimiento GPS se configuran en
+[`MAPAS_UBICACION.md`](docs/MAPAS_UBICACION.md).
+El selector de ubicación para crear o editar hoteles se describe en
+[`UBICACION_HOTEL.md`](docs/UBICACION_HOTEL.md).
+Las imágenes del hotel se seleccionan desde el dispositivo y se suben a Cloudinary
+mediante la API autenticada: [`FOTOS_HOTEL.md`](docs/FOTOS_HOTEL.md).
+Cada habitación admite hasta cuatro imágenes del dispositivo:
+[`FOTOS_HABITACION.md`](docs/FOTOS_HABITACION.md).
+Las valoraciones de clientes se vinculan con la reserva y el hotel:
+[`RESENAS_HOTELES.md`](docs/RESENAS_HOTELES.md).
+La generación del QR y el escaneo para cerrar un traslado se describen en
+[`QR_TAXI.md`](docs/QR_TAXI.md).
 
-## Preparar la web y API
+La aprobación y activación de taxistas desde el superadministrador requiere la
+configuración del backend descrita en [`ADMIN_TAXISTAS.md`](docs/ADMIN_TAXISTAS.md).
+Las credenciales del servidor y la cancelación autenticada se describen en
+[`FIREBASE_ADMIN.md`](web/FIREBASE_ADMIN.md).
+Los buscadores, el registro de administradores, las fichas de conductores y los reportes
+por hotel se describen en [`SUPERADMIN_GESTION.md`](docs/SUPERADMIN_GESTION.md).
 
-Seguir [web/README.md](web/README.md). La web y la API son el mismo servidor Java 17, con MySQL y variables privadas para el panel, JWT y el almacenamiento de fotos.
-
-Los taxistas se registran en la web y acceden desde Android con la opción **Taxista**. Sus cuentas SQL y JWT son independientes de las cuentas Firebase. La administración REST desde el superadministrador Android requiere configurar Firebase Admin y los UID autorizados en el servidor.
-
-El contrato vigente está en [COMPATIBILIDAD_API.md](docs/COMPATIBILIDAD_API.md).
-
-## Configuración privada
-
-Firebase, `.env`, `local.properties`, `secrets.properties`, claves SSH, archivos de firma, fotos subidas y resultados de compilación se mantienen fuera de Git. Las plantillas `.example` contienen campos sin credenciales. Las claves del servidor permanecen en el backend.
-
-Las pruebas Firebase usan el proyecto ficticio `demo-iot-hoteles` y credenciales de prueba sin acceso a proyectos reales. Para una demostración pública, usar datos ficticios: la API conserva consultas y operaciones de pasajeros sin autenticación; su autorización debe completarse antes de trabajar con viajes y datos personales reales.
+El acceso con Google se configura siguiendo [`ACCESO_GOOGLE.md`](docs/ACCESO_GOOGLE.md).
+El formulario de registro completo y su foto en Cloudinary se describen en
+[`REGISTRO_CLIENTE.md`](docs/REGISTRO_CLIENTE.md).

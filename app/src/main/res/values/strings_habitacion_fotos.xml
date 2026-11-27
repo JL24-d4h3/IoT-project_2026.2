@@ -1,0 +1,13 @@
+<resources>
+    <string name="habitacion_fotos_titulo">Fotografías de la habitación</string>
+    <string name="habitacion_fotos_primero">Primero guarda la habitación. Después podrás seleccionar hasta 4 fotos del dispositivo.</string>
+    <string name="habitacion_fotos_cantidad">%1$d de 4 fotos · Se guardan en Cloudinary</string>
+    <string name="habitacion_fotos_seleccionar">Seleccionar fotos del dispositivo</string>
+    <string name="habitacion_fotos_guardada">Habitación guardada. Ya puedes añadir sus fotos o cerrar esta ventana.</string>
+    <string name="habitacion_fotos_progreso">Fotos confirmadas: %1$d de %2$d</string>
+    <string name="habitacion_fotos_reintentar">Reintentar fotos pendientes</string>
+    <string name="habitacion_fotos_descartar">Descartar pendientes y actualizar</string>
+    <string name="habitacion_fotos_descartar_aviso">Una foto pendiente podría haberse guardado. Actualiza la habitación antes de volver a seleccionarla.</string>
+    <string name="habitacion_fotos_error_seleccion">No se aceptó la selección. Comprueba que la habitación esté guardada y selecciona como máximo las fotos disponibles.</string>
+    <string name="habitacion_fotos_sesion">Tu cuenta o la asignación del hotel cambió. Vuelve a abrir la habitación.</string>
+</resources>

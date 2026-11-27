@@ -21,7 +21,6 @@ import org.iot.project.models.TaxistaAdministrado;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -63,6 +62,7 @@ public class SuperadminConductoresViewModel extends ViewModel {
     private boolean datosRecibidos;
     private boolean cargando;
     private boolean soloPendientes;
+    private String busqueda = "";
 
     public SuperadminConductoresViewModel() {
         this(ServiceLocator.taxistasAdmin(), new SesionAdmin() {
@@ -90,6 +90,14 @@ public class SuperadminConductoresViewModel extends ViewModel {
     public LiveData<Boolean> getLeyendo() { return leyendo; }
     public LiveData<Set<String>> getPendientes() { return pendientes; }
     public boolean isSoloPendientes() { return soloPendientes; }
+    public String getBusqueda() { return busqueda; }
+    public boolean tieneBusqueda() { return !org.iot.project.utils.BusquedaTexto.normalizar(busqueda).isEmpty(); }
+
+    public void buscar(@NonNull String texto) {
+        if (Objects.equals(busqueda, texto)) return;
+        busqueda = texto;
+        if (datosRecibidos) publicar();
+    }
 
     public void iniciar() {
         visible = true;
@@ -115,6 +123,7 @@ public class SuperadminConductoresViewModel extends ViewModel {
         uid = actual;
         todos = Collections.emptyList();
         datosRecibidos = false;
+        busqueda = "";
         cambiando.clear();
         publicarPendientes();
         cambio.setValue(null);
@@ -161,22 +170,16 @@ public class SuperadminConductoresViewModel extends ViewModel {
     }
 
     private void publicar() {
-        List<TaxistaAdministrado> visibles = new ArrayList<>();
-        for (TaxistaAdministrado taxista : todos) {
-            if (!soloPendientes || !taxista.isHabilitado()) visibles.add(taxista);
-        }
-        visibles.sort(Comparator.comparing(TaxistaAdministrado::isHabilitado)
-                .thenComparing(t -> t.getPerfil().getNombreCompleto(), String.CASE_INSENSITIVE_ORDER)
-                .thenComparing(TaxistaAdministrado::getId));
+        List<TaxistaAdministrado> visibles = ConsultaConductores.filtrar(todos, busqueda, soloPendientes);
         contenido.setValue(visibles.isEmpty() ? UiState.empty() : UiState.success(visibles));
     }
 
     public boolean puedeCambiar(@NonNull String taxistaId) {
         if (!visible || uid == null || !vigente(uid, contexto) || cambiando.contains(taxistaId)) return false;
-        return buscar(taxistaId) != null;
+        return buscarPorId(taxistaId) != null;
     }
 
-    @Nullable private TaxistaAdministrado buscar(String id) {
+    @Nullable private TaxistaAdministrado buscarPorId(String id) {
         for (TaxistaAdministrado taxista : todos) if (id.equals(taxista.getId())) return taxista;
         return null;
     }
@@ -191,7 +194,7 @@ public class SuperadminConductoresViewModel extends ViewModel {
 
     private void cambiar(String id, boolean valor, Accion accion) {
         if (!puedeCambiar(id)) return;
-        TaxistaAdministrado anterior = buscar(id);
+        TaxistaAdministrado anterior = buscarPorId(id);
         if (anterior == null || (accion == Accion.HABILITACION
                 ? anterior.isHabilitado() : anterior.isCuentaActiva()) == valor) return;
         final String cuenta = uid;

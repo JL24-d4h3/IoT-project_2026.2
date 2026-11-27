@@ -10,8 +10,8 @@
     las habitaciones y los servicios necesitan a alguien que conozca el hotel, y
     ese es su administrador: pedirlos aquí sería inventárselos.
 
-    Los dos campos de coordenadas van juntos porque se copian juntos de un mapa,
-    y sin ellas el hotel no se puede situar en el plano del traslado (RF-084).
+    El selector de mapa confirma las coordenadas; los dos campos solo muestran
+    el punto elegido para situar el hotel en el plano del traslado (RF-084).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -155,7 +155,16 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
-                        android:text="@string/sa_alta_ayuda_coordenadas" />
+                        android:text="@string/sa_ubicacion_mapa_ayuda" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/sa_alta_mapa"
+                        style="@style/Widget.App.Button.Secondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/button_height"
+                        android:layout_marginTop="@dimen/space_base"
+                        android:text="@string/sa_ubicacion_mapa_elegir" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -175,7 +184,12 @@
                                 android:id="@+id/sa_alta_latitud"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:inputType="numberDecimal|numberSigned"
+                                android:inputType="none"
+                                android:focusable="false"
+                                android:cursorVisible="false"
+                                android:longClickable="false"
+                                android:importantForAutofill="no"
+                                android:saveEnabled="false"
                                 android:maxLines="1" />
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -192,10 +206,25 @@
                                 android:id="@+id/sa_alta_longitud"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:inputType="numberDecimal|numberSigned"
+                                android:inputType="none"
+                                android:focusable="false"
+                                android:cursorVisible="false"
+                                android:longClickable="false"
+                                android:importantForAutofill="no"
+                                android:saveEnabled="false"
                                 android:maxLines="1" />
                         </com.google.android.material.textfield.TextInputLayout>
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/sa_alta_mapa_error"
+                        style="@style/TextAppearance.App.BodySecondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:textColor="@color/colorError"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

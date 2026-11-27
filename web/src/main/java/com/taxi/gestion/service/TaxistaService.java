@@ -304,8 +304,18 @@ public class TaxistaService {
                 throw new ConflictoEstadoException(
                         "Solo se puede valorar un servicio FINALIZADO");
             }
-            if (valoracionRepository.existsByServicioId(servicio.getId())) {
-                throw new ConflictoEstadoException("Ese servicio ya fue valorado");
+            var existente = valoracionRepository.findByServicioId(servicio.getId());
+            if (existente.isPresent()) {
+                Valoracion valoracion = existente.get();
+                if (!taxistaId.equals(valoracion.getTaxista().getId())
+                        || !req.getPuntuacion().equals(valoracion.getPuntuacion())) {
+                    throw new ConflictoEstadoException("Ese servicio ya fue valorado con otra puntuacion");
+                }
+                // El POST pudo confirmarse antes de perder la conexion o cerrar Android.
+                // Repetir la misma puntuacion recupera el resultado sin sumar otra vez.
+                return new ValoracionResponse(valoracion.getId(), taxistaId,
+                        valoracion.getPuntuacion(), taxista.getValoracionPromedio(),
+                        taxista.getTotalValoraciones());
             }
         }
 

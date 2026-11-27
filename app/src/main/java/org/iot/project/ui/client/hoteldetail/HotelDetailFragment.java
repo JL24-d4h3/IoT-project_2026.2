@@ -60,6 +60,7 @@ public class HotelDetailFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View vista, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(vista, savedInstanceState);
+        binding.detalleMapa.onCreate(savedInstanceState);
         InsetUtils.applyTopPadding(binding.header);
 
         viewModel = new ViewModelProvider(this).get(HotelDetailViewModel.class);
@@ -80,15 +81,41 @@ public class HotelDetailFragment extends Fragment {
     }
 
     @Override
+    public void onStart() {
+        super.onStart();
+        if (binding != null) binding.detalleMapa.onStart();
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
+        if (binding != null) binding.detalleMapa.onResume();
         if (hotelId != null) viewModel.cargar(hotelId);
     }
 
     @Override
     public void onPause() {
         viewModel.suspender();
+        if (binding != null) binding.detalleMapa.onPause();
         super.onPause();
+    }
+
+    @Override
+    public void onStop() {
+        if (binding != null) binding.detalleMapa.onStop();
+        super.onStop();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle estado) {
+        if (binding != null) binding.detalleMapa.onSaveInstanceState(estado);
+        super.onSaveInstanceState(estado);
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        if (binding != null) binding.detalleMapa.onLowMemory();
     }
 
     private void prepararHeader() {
@@ -132,6 +159,7 @@ public class HotelDetailFragment extends Fragment {
                 mostrarHotel(estado.requireData());
                 break;
             default:
+                binding.detalleMapa.limpiar();
                 binding.detalleEsqueleto.setVisibility(View.GONE);
                 binding.detalleContenido.setVisibility(View.GONE);
                 binding.detalleError.setVisibility(View.VISIBLE);
@@ -162,6 +190,9 @@ public class HotelDetailFragment extends Fragment {
                         : descripcion);
 
         binding.detalleGaleria.setFotos(hotel.getFotos());
+        binding.detalleMapaDireccion.setText(getString(R.string.detalle_ubicacion,
+                hotel.getDistrito(), hotel.getCiudad(), hotel.getDireccion()));
+        binding.detalleMapa.mostrarHotel(hotel);
         pintarServicios(hotel.getServicios());
         pintarLugaresCercanos(hotel.getLugaresCercanos());
     }
@@ -294,9 +325,10 @@ public class HotelDetailFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        super.onDestroyView();
+        binding.detalleMapa.onDestroy();
         binding.detalleHabitaciones.setAdapter(null);
         binding.detalleResenas.setAdapter(null);
+        super.onDestroyView();
         binding = null;
     }
 }

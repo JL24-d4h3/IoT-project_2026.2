@@ -203,7 +203,7 @@ public class AdminTaxiReservaViewModel extends ViewModel {
         }
         if (elegido == null) {
             for (TaxiService servicio : confirmados) {
-                if (!servicio.getEstado().isFinished()) { elegido = servicio; break; }
+                if (servicio.getEstado().isActive()) { elegido = servicio; break; }
             }
         }
         if (elegido == null && !confirmados.isEmpty()) elegido = confirmados.get(0);

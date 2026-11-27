@@ -64,6 +64,7 @@ public class TaxiViewModel extends ViewModel {
     private final MutableLiveData<UiState<List<Booking>>> reservas = new MutableLiveData<>();
     private final MutableLiveData<UiState<Hotel>> hotelElegido = new MutableLiveData<>();
     private final MutableLiveData<UiState<TaxiService>> solicitud = new MutableLiveData<>();
+    private final MutableLiveData<UiState<TaxiService>> cancelacion = new MutableLiveData<>();
     private final List<Booking> todasLasReservas = new ArrayList<>();
     private final Set<String> reservasConTaxi = new HashSet<>();
     @Nullable private Booking reserva;
@@ -78,6 +79,7 @@ public class TaxiViewModel extends ViewModel {
     @Nullable private String solicitudPendienteId;
     @Nullable private String servicioEnfocadoId;
     private final Set<String> valorando = new HashSet<>();
+    @Nullable private String cancelandoId;
 
     public TaxiViewModel(@NonNull SavedStateHandle guardado) {
         this.guardado = guardado;
@@ -87,6 +89,8 @@ public class TaxiViewModel extends ViewModel {
     public LiveData<UiState<List<Booking>>> getReservas() { return reservas; }
     public LiveData<UiState<Hotel>> getHotelElegido() { return hotelElegido; }
     public LiveData<UiState<TaxiService>> getSolicitud() { return solicitud; }
+    public LiveData<UiState<TaxiService>> getCancelacion() { return cancelacion; }
+    public boolean isCancelando() { return cancelandoId != null; }
     @Nullable public Booking getReservaElegida() { return reserva; }
     public boolean isEnviando() { return enviando; }
     @Nullable public String getSolicitudPendienteId() { return solicitudPendienteId; }
@@ -111,6 +115,8 @@ public class TaxiViewModel extends ViewModel {
             enviando = false;
             solicitudPendienteId = null;
             valorando.clear();
+            cancelandoId = null;
+            cancelacion.setValue(null);
             todasLasReservas.clear();
             reservasConTaxi.clear();
             contenido.setValue(UiState.loading());
@@ -247,7 +253,7 @@ public class TaxiViewModel extends ViewModel {
         TaxiService enfocado = null;
         for (TaxiService taxi : datos) {
             if (taxi.getApiId() == null) continue;
-            if (taxi.getEstado().isFinished()
+            if (!taxi.getEstado().isActive()
                     && (terminado == null || compararHorario(taxi, terminado) > 0)) terminado = taxi;
             if (taxi.getId().equals(enfocadoId)) enfocado = taxi;
             if (!taxi.getEstado().isActive() || taxi.getApiId() == null) continue;
@@ -411,6 +417,32 @@ public class TaxiViewModel extends ViewModel {
             }
         });
     }
+
+    public void cancelar(@NonNull String taxiId) {
+        if (cuentaId == null || isCancelando()) return;
+        String uid = cuentaId;
+        long version = generacion;
+        cancelandoId = taxiId;
+        cancelacion.setValue(UiState.loading());
+        ServiceLocator.taxis().cancelar(taxiId, new ResultCallback<TaxiService>() {
+            @Override public void onExito(@NonNull TaxiService dato) {
+                if (!vigente(uid, version)) return;
+                cancelandoId = null;
+                fijarEnfoque(dato.getId());
+                publicarCon(dato);
+                cancelacion.setValue(UiState.success(dato));
+            }
+            @Override public void onError(@NonNull String mensaje) {
+                if (!vigente(uid, version)) return;
+                cancelandoId = null;
+                cancelacion.setValue(UiState.error(mensaje));
+                // Refresca si un conductor aceptó mientras se mostraba el diálogo.
+                if (visible) reintentar();
+            }
+        });
+    }
+
+    public void consumirCancelacion() { if (!isCancelando()) cancelacion.setValue(null); }
 
     public void valorar(@NonNull String taxiId, float rating,
                         @NonNull ResultCallback<TaxiService> callback) {

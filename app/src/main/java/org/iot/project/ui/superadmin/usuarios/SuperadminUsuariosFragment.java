@@ -1,6 +1,8 @@
 package org.iot.project.ui.superadmin.usuarios;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -75,6 +77,20 @@ public class SuperadminUsuariosFragment extends Fragment {
             binding.saUsuariosAvisoTexto.setText(mensaje);
         });
         binding.saUsuariosReintentar.setOnClickListener(v -> viewModel.reintentar());
+        viewModel.getConsulta().observe(getViewLifecycleOwner(), consulta -> {
+            if (!Objects.equals(binding.saUsuariosBuscar.getText().toString(), consulta)) {
+                binding.saUsuariosBuscar.setText(consulta);
+                binding.saUsuariosBuscar.setSelection(binding.saUsuariosBuscar.length());
+            }
+            binding.saUsuariosFiltros.check(chipDe(viewModel.getFiltro()));
+        });
+        binding.saUsuariosBuscar.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence texto, int inicio, int cantidad, int despues) { }
+            @Override public void onTextChanged(CharSequence texto, int inicio, int antes, int cantidad) {
+                viewModel.buscar(texto.toString());
+            }
+            @Override public void afterTextChanged(Editable texto) { }
+        });
 
         // Despues de tener el ViewModel: el grupo puede anunciar el chip que ya
         // venia marcado en cuanto se registra el oyente.
@@ -177,8 +193,11 @@ public class SuperadminUsuariosFragment extends Fragment {
                 binding.saUsuariosLista.setVisibility(View.GONE);
                 binding.saUsuariosVacio.setVisibility(View.VISIBLE);
                 binding.saUsuariosVacio.conIcono(R.drawable.ic_person_group)
-                        .conTitulo(R.string.sa_usuarios_vacio_titulo)
-                        .conMensaje(R.string.sa_usuarios_vacio_mensaje);
+                        .conTitulo(viewModel.tieneBusqueda() ? R.string.sa_busqueda_sin_resultados
+                                : R.string.sa_usuarios_vacio_titulo)
+                        .conMensaje(viewModel.tieneBusqueda() ? R.string.sa_busqueda_usuarios_sin_resultados
+                                : viewModel.getFiltro() != null ? R.string.sa_busqueda_usuarios_rol_vacio
+                                : R.string.sa_usuarios_vacio_mensaje);
                 break;
             case ERROR:
             default:

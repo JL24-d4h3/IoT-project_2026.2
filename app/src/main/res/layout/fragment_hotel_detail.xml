@@ -173,6 +173,34 @@
                         tools:visibility="visible" />
                 </LinearLayout>
 
+                <LinearLayout
+                    android:id="@+id/detalle_mapa_seccion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/screen_margin">
+
+                    <TextView
+                        style="@style/TextAppearance.App.H2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/hotel_mapa_titulo" />
+
+                    <TextView
+                        android:id="@+id/detalle_mapa_direccion"
+                        style="@style/TextAppearance.App.BodySecondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        tools:text="Av. Principal 123, Miraflores, Lima" />
+
+                    <org.iot.project.ui.components.HotelLocationMapView
+                        android:id="@+id/detalle_mapa"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/hotel_location_map_height"
+                        android:layout_marginTop="@dimen/space_sm" />
+                </LinearLayout>
+
                 <!-- Qué hay cerca -->
                 <LinearLayout
                     android:id="@+id/detalle_cerca_seccion"

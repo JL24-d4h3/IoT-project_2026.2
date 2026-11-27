@@ -7,9 +7,14 @@ import androidx.lifecycle.ViewModel;
 
 import org.iot.project.core.ResultCallback;
 import org.iot.project.core.ServiceLocator;
+import org.iot.project.core.SessionManager;
 import org.iot.project.core.UiState;
 import org.iot.project.models.Booking;
 import org.iot.project.models.Review;
+import org.iot.project.models.BookingStatus;
+import org.iot.project.models.Role;
+
+import java.util.Objects;
 
 /**
  * Estado de la valoración de una estadía (RF-080, §22).
@@ -23,6 +28,9 @@ public class ReviewViewModel extends ViewModel {
     private final MutableLiveData<UiState<Review>> envio = new MutableLiveData<>();
 
     private String bookingId;
+    private String uid;
+    private long generacion;
+    private boolean enviando;
 
     public LiveData<UiState<Booking>> getReserva() {
         return reserva;
@@ -33,7 +41,8 @@ public class ReviewViewModel extends ViewModel {
     }
 
     public void cargar(@NonNull String bookingId) {
-        if (bookingId.equals(this.bookingId) && reserva.getValue() != null
+        if (bookingId.equals(this.bookingId) && Objects.equals(uid, SessionManager.getUsuarioId())
+                && reserva.getValue() != null
                 && reserva.getValue().isSuccess()) {
             return;
         }
@@ -42,43 +51,75 @@ public class ReviewViewModel extends ViewModel {
     }
 
     public void recargar() {
-        if (bookingId == null) {
+        if (bookingId == null || enviando) {
+            return;
+        }
+        uid = SessionManager.getUsuarioId();
+        long solicitud = ++generacion;
+        String cuenta = uid;
+        if (cuenta == null || SessionManager.getRolActivo() != Role.CLIENTE) {
+            reserva.setValue(UiState.error("Inicia sesión como cliente para valorar tu estadía."));
             return;
         }
         reserva.setValue(UiState.loading());
         ServiceLocator.reservas().obtener(bookingId, new ResultCallback<Booking>() {
             @Override
             public void onExito(@NonNull Booking datos) {
+                if (!vigente(cuenta, solicitud)) return;
+                if (!cuenta.equals(datos.getClienteId()) || datos.getEstado() != BookingStatus.FINALIZADA) {
+                    reserva.setValue(UiState.error("Solo puedes valorar una estadía tuya que haya finalizado."));
+                    return;
+                }
                 reserva.setValue(UiState.success(datos));
             }
 
             @Override
             public void onError(@NonNull String mensaje) {
-                reserva.setValue(UiState.error(mensaje));
+                if (vigente(cuenta, solicitud)) reserva.setValue(UiState.error(mensaje));
             }
         });
     }
 
     public void valorar(float rating, @NonNull String comentario) {
-        if (bookingId == null) {
+        UiState<Booking> actual = reserva.getValue();
+        if (bookingId == null || enviando || actual == null || !actual.isSuccess()
+                || !Objects.equals(uid, SessionManager.getUsuarioId())
+                || SessionManager.getRolActivo() != Role.CLIENTE) {
             return;
         }
+        enviando = true;
+        String cuenta = uid;
+        long solicitud = generacion;
         envio.setValue(UiState.loading());
         ServiceLocator.reservas().valorar(bookingId, rating, comentario,
                 new ResultCallback<Review>() {
                     @Override
                     public void onExito(@NonNull Review datos) {
+                        if (!vigente(cuenta, solicitud)) return;
+                        enviando = false;
                         envio.setValue(UiState.success(datos));
                     }
 
                     @Override
                     public void onError(@NonNull String mensaje) {
+                        if (!vigente(cuenta, solicitud)) return;
+                        enviando = false;
                         envio.setValue(UiState.error(mensaje));
                     }
                 });
     }
 
     public void limpiarEnvio() {
-        envio.setValue(null);
+        if (!enviando) envio.setValue(null);
+    }
+
+    private boolean vigente(String cuenta, long solicitud) {
+        return solicitud == generacion && Objects.equals(uid, cuenta)
+                && cuenta.equals(SessionManager.getUsuarioId()) && SessionManager.getRolActivo() == Role.CLIENTE;
+    }
+
+    @Override protected void onCleared() {
+        generacion++;
+        super.onCleared();
     }
 }

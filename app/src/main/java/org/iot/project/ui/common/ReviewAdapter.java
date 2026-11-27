@@ -17,6 +17,7 @@ import org.iot.project.models.Review;
 import org.iot.project.utils.DateFormatter;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  * Lista de reseñas, compartida por la ficha del hotel y el historial de
@@ -38,7 +39,10 @@ public class ReviewAdapter extends ListAdapter<Review, ReviewAdapter.ReviewViewH
                 @Override
                 public boolean areContentsTheSame(@NonNull Review anterior, @NonNull Review nueva) {
                     return anterior.getRating() == nueva.getRating()
-                            && anterior.getComentario().equals(nueva.getComentario());
+                            && anterior.getComentario().equals(nueva.getComentario())
+                            && anterior.getAutorNombre().equals(nueva.getAutorNombre())
+                            && Objects.equals(anterior.getAutorFotoUrl(), nueva.getAutorFotoUrl())
+                            && anterior.getFecha().equals(nueva.getFecha());
                 }
             };
 
@@ -91,6 +95,7 @@ public class ReviewAdapter extends ListAdapter<Review, ReviewAdapter.ReviewViewH
             } else {
                 // Sin foto se cae al icono neutro: un hueco vacío parece un
                 // error de carga.
+                Glide.with(binding.reviewAvatar).clear(binding.reviewAvatar);
                 binding.reviewAvatar.setImageResource(R.drawable.ic_person);
             }
         }

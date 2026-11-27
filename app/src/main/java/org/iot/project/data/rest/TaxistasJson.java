@@ -113,8 +113,9 @@ public final class TaxistasJson {
                 if (placa != null) conductor.withVehiculo(new Vehicle(placa));
             }
         }
-        if (estado != TaxiStatus.SOLICITADO && conductor == null) throw invalido("taxistaId");
-        if (estado == TaxiStatus.SOLICITADO && conductor != null) throw invalido("estado/taxistaId");
+        boolean sinAsignar = estado == TaxiStatus.SOLICITADO || estado == TaxiStatus.CANCELADO;
+        if (!sinAsignar && conductor == null) throw invalido("taxistaId");
+        if (sinAsignar && conductor != null) throw invalido("estado/taxistaId");
         float rating = contexto == null ? 0f : contexto.getRatingCliente();
         servicio.withEstadoPersistido(estado, conductor, rating);
         // ServicioResponse no contiene posición del conductor. Solo se conserva un reporte real
@@ -127,6 +128,16 @@ public final class TaxistasJson {
                     contexto.getUltimaActualizacionUbicacion());
         }
         return servicio;
+    }
+
+    /** No se presenta éxito local mientras el servidor no confirme CANCELADO para ese ID. */
+    public static TaxiService cancelacion(JsonObject respuesta, TaxiService contexto) {
+        if (contexto == null || contexto.getApiId() == null) throw invalido("servicio de la cancelación");
+        TaxiService taxi = servicio(respuesta, contexto);
+        if (taxi.getEstado() != TaxiStatus.CANCELADO) {
+            throw new IllegalArgumentException("El sistema de taxis no confirmó la cancelación.");
+        }
+        return taxi;
     }
 
     public static JsonObject solicitud(TaxiService servicio, String nombre, String telefono) {

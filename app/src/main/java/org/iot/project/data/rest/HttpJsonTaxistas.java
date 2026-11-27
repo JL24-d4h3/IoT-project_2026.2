@@ -10,6 +10,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 /** Transporte JSON sin reintentos de escritura ni redirecciones de credenciales. */
 public final class HttpJsonTaxistas {
@@ -115,6 +116,81 @@ public final class HttpJsonTaxistas {
             }
             return salida.toString(StandardCharsets.UTF_8.name());
         }
+    }
+
+    /** Una foto JPEG por petición, sin seguir redirecciones ni repetir un envío ambiguo. */
+    public JsonObject subirFotoHotel(String ruta, String solicitudId, byte[] imagen, String token)
+            throws ApiException {
+        HttpURLConnection conexion = null;
+        boolean envioIniciado = false;
+        try {
+            if (ruta == null || ruta.contains("..") || ruta.contains(":") || ruta.startsWith("//")
+                    || ruta.contains("?") || ruta.contains("#") || solicitudId == null
+                    || !solicitudId.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"))
+                throw new ApiException(400, "La solicitud de foto no es válida.", false);
+            if (imagen == null || imagen.length < 3 || imagen.length > 5 * 1024 * 1024
+                    || (imagen[0] & 255) != 255 || (imagen[1] & 255) != 216 || (imagen[2] & 255) != 255)
+                throw new ApiException(400, "Selecciona una imagen válida de hasta 5 MB.", false);
+            if (token == null || token.isBlank() || token.length() > 16384 || token.contains("\r") || token.contains("\n"))
+                throw new ApiException(401, "Inicia sesión de nuevo para subir las fotografías.", false);
+            URI relativa = URI.create(ruta.startsWith("/") ? ruta.substring(1) : ruta);
+            if (relativa.isAbsolute() || relativa.getRawAuthority() != null)
+                throw new ApiException(400, "La ruta de subida no es válida.", false);
+            String limite = "hotel-" + UUID.randomUUID();
+            byte[] inicio = ("--" + limite + "\r\nContent-Disposition: form-data; name=\"solicitudId\"\r\n\r\n"
+                    + solicitudId + "\r\n--" + limite
+                    + "\r\nContent-Disposition: form-data; name=\"archivo\"; filename=\"hotel.jpg\"\r\n"
+                    + "Content-Type: image/jpeg\r\n\r\n").getBytes(StandardCharsets.UTF_8);
+            byte[] finalizacion = ("\r\n--" + limite + "--\r\n").getBytes(StandardCharsets.UTF_8);
+            conexion = (HttpURLConnection) base.resolve(relativa).toURL().openConnection();
+            conexion.setRequestMethod("POST");
+            conexion.setConnectTimeout(8000);
+            conexion.setReadTimeout(60000);
+            conexion.setInstanceFollowRedirects(false);
+            conexion.setRequestProperty("Authorization", "Bearer " + token);
+            conexion.setRequestProperty("Accept", "application/json");
+            conexion.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + limite);
+            conexion.setDoOutput(true);
+            conexion.setFixedLengthStreamingMode(inicio.length + imagen.length + finalizacion.length);
+            try (java.io.OutputStream salida = conexion.getOutputStream()) {
+                envioIniciado = true;
+                salida.write(inicio); salida.write(imagen); salida.write(finalizacion);
+            }
+            int status = conexion.getResponseCode();
+            if (status >= 300 && status < 400)
+                throw new ApiException(status, "La subida fue redirigida. Revisa la URL de la API antes de reintentar.", true);
+            String contenido = leer(status >= 400 ? conexion.getErrorStream() : conexion.getInputStream());
+            JsonElement respuesta = null;
+            try { if (!contenido.isBlank()) respuesta = JsonParser.parseString(contenido); }
+            catch (RuntimeException invalido) { /* El estado HTTP se traduce sin mostrar contenido ajeno. */ }
+            if (status < 200 || status >= 300) throw new ApiException(status, mensajeFoto(status, respuesta));
+            if (respuesta == null || !respuesta.isJsonObject())
+                throw new ApiException(0, "No se confirmó la subida. Reintenta la misma fotografía para comprobarla.", true);
+            return respuesta.getAsJsonObject();
+        } catch (ApiException fallo) { throw fallo; }
+        catch (IOException fallo) {
+            throw new ApiException(0, "No pudimos confirmar la subida. Revisa la conexión y reintenta las fotos pendientes.", envioIniciado);
+        } catch (IllegalArgumentException fallo) {
+            throw new ApiException(400, "La solicitud de fotografía no es válida.", false);
+        } finally { if (conexion != null) conexion.disconnect(); }
+    }
+
+    private static String mensajeFoto(int status, JsonElement json) {
+        if (status < 500 && json != null && json.isJsonObject()) {
+            JsonElement campo = json.getAsJsonObject().get("mensaje");
+            if (campo != null && campo.isJsonPrimitive() && campo.getAsJsonPrimitive().isString()) {
+                String texto = campo.getAsString().trim();
+                if (!texto.isEmpty() && texto.length() <= 500) return texto;
+            }
+        }
+        return switch (status) {
+            case 400, 413, 415 -> "La imagen no es válida o supera el tamaño permitido.";
+            case 401 -> "Tu sesión venció. Inicia sesión de nuevo para subir fotos.";
+            case 403 -> "Tu cuenta no tiene permiso para subir fotos a este hotel.";
+            case 404 -> "No encontramos el hotel para asociar la fotografía.";
+            case 409 -> "El hotel o la fotografía cambió. Actualiza la galería antes de continuar.";
+            default -> "No se confirmó la subida. Reintenta la misma fotografía cuando se restablezca la conexión.";
+        };
     }
 
     private static String mensaje(int status, JsonElement json) {

@@ -22,7 +22,10 @@ import org.iot.project.R;
 import org.iot.project.core.UiState;
 import org.iot.project.databinding.FragmentSuperadminAltaHotelBinding;
 import org.iot.project.models.Hotel;
+import org.iot.project.ui.common.ubicacion.UbicacionHotelSheet;
 import org.iot.project.utils.InsetUtils;
+
+import java.util.Locale;
 
 /**
  * Registrar un hotel (RF-007).
@@ -69,8 +72,12 @@ public class AltaHotelFragment extends Fragment {
         requireActivity().getOnBackPressedDispatcher()
                 .addCallback(getViewLifecycleOwner(), bloqueoRetroceso);
         viewModel.getAlta().observe(getViewLifecycleOwner(), this::pintar);
+        viewModel.getUbicacion().observe(getViewLifecycleOwner(), this::pintarUbicacion);
+        getChildFragmentManager().setFragmentResultListener(UbicacionHotelSheet.RESULTADO,
+                getViewLifecycleOwner(), (clave, resultado) -> recibirUbicacion(resultado));
 
         binding.saAltaGuardar.setOnClickListener(v -> guardar());
+        binding.saAltaMapa.setOnClickListener(v -> abrirMapa());
     }
 
     // ----------------------------------------------------------------- Guardar
@@ -102,28 +109,16 @@ public class AltaHotelFragment extends Fragment {
                 R.string.sa_alta_distrito_obligatorio);
         String direccion = texto(binding.saAltaDireccionCampo, binding.saAltaDireccion,
                 R.string.sa_alta_direccion_obligatoria);
-        Double latitud = coordenada(binding.saAltaLatitudCampo, binding.saAltaLatitud,
-                R.string.sa_alta_latitud_obligatoria);
-        Double longitud = coordenada(binding.saAltaLongitudCampo, binding.saAltaLongitud,
-                R.string.sa_alta_longitud_obligatoria);
+        AltaHotelViewModel.Ubicacion punto = viewModel.getUbicacion().getValue();
+        if (punto == null) {
+            binding.saAltaMapaError.setText(R.string.sa_ubicacion_mapa_obligatoria);
+            binding.saAltaMapaError.setVisibility(View.VISIBLE);
+        }
 
-        if (nombre == null || ciudad == null || distrito == null || direccion == null
-                || latitud == null || longitud == null) {
+        if (nombre == null || ciudad == null || distrito == null || direccion == null || punto == null) {
             return;
         }
-        boolean coordenadasValidas = true;
-        if (Math.abs(latitud) > 90d) {
-            binding.saAltaLatitudCampo.setError(getString(R.string.sa_alta_latitud_fuera_rango));
-            coordenadasValidas = false;
-        }
-        if (Math.abs(longitud) > 180d) {
-            binding.saAltaLongitudCampo.setError(getString(R.string.sa_alta_longitud_fuera_rango));
-            coordenadasValidas = false;
-        }
-        if (!coordenadasValidas) {
-            return;
-        }
-        viewModel.registrar(nombre, ciudad, distrito, direccion, latitud, longitud);
+        viewModel.registrar(nombre, ciudad, distrito, direccion, punto.latitud, punto.longitud);
     }
 
     private void limpiarErrores() {
@@ -133,6 +128,7 @@ public class AltaHotelFragment extends Fragment {
         binding.saAltaDireccionCampo.setError(null);
         binding.saAltaLatitudCampo.setError(null);
         binding.saAltaLongitudCampo.setError(null);
+        binding.saAltaMapaError.setVisibility(View.GONE);
     }
 
     // ------------------------------------------------------ Lectura de campos
@@ -150,34 +146,44 @@ public class AltaHotelFragment extends Fragment {
         return valor;
     }
 
-    /**
-     * Una coordenada obligatoria.
-     *
-     * <p>Se admite el signo y la coma decimal: medio pais esta al sur del
-     * ecuador, y la coma es lo que ofrece el teclado en español. Que las dos
-     * coordenadas no sean (0, 0) lo comprueba el repositorio, que es donde vive
-     * esa regla y donde se puede decir por que.
-     */
-    @Nullable
-    private Double coordenada(@NonNull TextInputLayout campo, @NonNull TextInputEditText entrada,
-                              @StringRes int errorVacio) {
-        CharSequence contenido = entrada.getText();
-        String valor = contenido != null ? contenido.toString().trim() : "";
-        if (valor.isEmpty()) {
-            campo.setError(getString(errorVacio));
-            return null;
-        }
-        try {
-            double coordenada = Double.parseDouble(valor.replace(',', '.'));
-            if (!Double.isFinite(coordenada)) {
-                campo.setError(getString(R.string.sa_alta_coordenada_invalida));
-                return null;
-            }
-            return coordenada;
-        } catch (NumberFormatException e) {
-            campo.setError(getString(R.string.sa_alta_coordenada_invalida));
-            return null;
-        }
+    private void abrirMapa() {
+        if (viewModel.estaCargando() || getChildFragmentManager().isStateSaved()
+                || getChildFragmentManager().findFragmentByTag(UbicacionHotelSheet.TAG) != null) return;
+        AltaHotelViewModel.Ubicacion punto = viewModel.getUbicacion().getValue();
+        StringBuilder consulta = new StringBuilder();
+        agregarConsulta(consulta, binding.saAltaDireccion);
+        agregarConsulta(consulta, binding.saAltaDistrito);
+        agregarConsulta(consulta, binding.saAltaCiudad);
+        UbicacionHotelSheet.nueva(punto == null ? Double.NaN : punto.latitud,
+                punto == null ? Double.NaN : punto.longitud, consulta.toString())
+                .showNow(getChildFragmentManager(), UbicacionHotelSheet.TAG);
+    }
+
+    private void recibirUbicacion(@NonNull Bundle resultado) {
+        if (!viewModel.elegirUbicacion(resultado.getDouble(UbicacionHotelSheet.LATITUD, Double.NaN),
+                resultado.getDouble(UbicacionHotelSheet.LONGITUD, Double.NaN))) return;
+        completarSiHayDato(binding.saAltaDireccion, resultado.getString(UbicacionHotelSheet.DIRECCION));
+        completarSiHayDato(binding.saAltaCiudad, resultado.getString(UbicacionHotelSheet.CIUDAD));
+        completarSiHayDato(binding.saAltaDistrito, resultado.getString(UbicacionHotelSheet.DISTRITO));
+        limpiarErrores();
+    }
+
+    private void pintarUbicacion(@Nullable AltaHotelViewModel.Ubicacion punto) {
+        binding.saAltaLatitud.setText(punto == null ? "" : String.format(Locale.ROOT, "%.7f", punto.latitud));
+        binding.saAltaLongitud.setText(punto == null ? "" : String.format(Locale.ROOT, "%.7f", punto.longitud));
+        if (punto != null) binding.saAltaMapaError.setVisibility(View.GONE);
+    }
+
+    private static void agregarConsulta(StringBuilder consulta, TextInputEditText campo) {
+        String texto = campo.getText() == null ? "" : campo.getText().toString().trim();
+        if (texto.isEmpty()) return;
+        if (consulta.length() > 0) consulta.append(", ");
+        consulta.append(texto);
+    }
+
+    private static void completarSiHayDato(TextInputEditText campo, @Nullable String texto) {
+        // El punto manual puede no tener una dirección: conserva lo escrito para revisarlo.
+        if (texto != null && !texto.trim().isEmpty()) campo.setText(texto.trim());
     }
 
     // ------------------------------------------------------------------ Estado
@@ -247,6 +253,7 @@ public class AltaHotelFragment extends Fragment {
         binding.saAltaDireccionCampo.setEnabled(habilitado);
         binding.saAltaLatitudCampo.setEnabled(habilitado);
         binding.saAltaLongitudCampo.setEnabled(habilitado);
+        binding.saAltaMapa.setEnabled(habilitado);
         binding.saHeader.getBotonVolver().setEnabled(habilitado);
     }
 

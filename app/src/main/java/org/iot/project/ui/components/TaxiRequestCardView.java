@@ -187,6 +187,7 @@ public class TaxiRequestCardView extends MaterialCardView {
         int texto;
         switch (estadoServicio) {
             case SOLICITADO:
+            case CANCELADO:
                 fondo = R.drawable.bg_badge_warning;
                 texto = R.color.colorOnWarningContainer;
                 break;

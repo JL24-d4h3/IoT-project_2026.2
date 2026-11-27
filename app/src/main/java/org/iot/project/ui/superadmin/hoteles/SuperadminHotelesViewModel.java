@@ -4,17 +4,23 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 
 import org.iot.project.core.ResultCallback;
 import org.iot.project.core.ServiceLocator;
+import org.iot.project.core.SessionManager;
 import org.iot.project.core.UiState;
+import org.iot.project.models.Cuenta;
 import org.iot.project.models.Hotel;
+import org.iot.project.models.Role;
 import org.iot.project.models.User;
+import org.iot.project.utils.BusquedaTexto;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Hoteles de la plataforma (RF-007, RF-008).
@@ -61,6 +67,8 @@ public class SuperadminHotelesViewModel extends ViewModel {
     private boolean soloSinPublicar;
 
     private final MutableLiveData<UiState<List<FilaHotel>>> contenido = new MutableLiveData<>();
+    private final MutableLiveData<String> consulta = new MutableLiveData<>("");
+    private final Observer<Cuenta> sesion = cuenta -> revisarSesion();
 
     private List<Hotel> hoteles = Collections.emptyList();
     private List<User> administradores = Collections.emptyList();
@@ -69,9 +77,46 @@ public class SuperadminHotelesViewModel extends ViewModel {
     private int recibidas;
     private boolean fallo;
     private boolean cargando;
+    private boolean visible;
+    @Nullable private String uid;
+
+    public SuperadminHotelesViewModel() {
+        SessionManager.sesion().observeForever(sesion);
+    }
 
     public LiveData<UiState<List<FilaHotel>>> getContenido() {
         return contenido;
+    }
+
+    public LiveData<String> getConsulta() { return consulta; }
+
+    public boolean tieneBusqueda() { return !BusquedaTexto.normalizar(consulta.getValue()).isEmpty(); }
+
+    public void iniciar() {
+        visible = true;
+        revisarSesion();
+        cargar();
+    }
+
+    public void suspender() {
+        visible = false;
+        tanda++;
+        cargando = false;
+    }
+
+    private void revisarSesion() {
+        String actual = SessionManager.getRolActivo() == Role.SUPERADMIN
+                ? SessionManager.getIdentidadId() : null;
+        if (Objects.equals(uid, actual)) return;
+        tanda++;
+        uid = actual;
+        cargando = false;
+        hoteles = Collections.emptyList();
+        administradores = Collections.emptyList();
+        soloSinPublicar = false;
+        contenido.setValue(UiState.loading());
+        consulta.setValue("");
+        if (visible) cargar();
     }
 
     /**
@@ -86,11 +131,15 @@ public class SuperadminHotelesViewModel extends ViewModel {
     }
 
     public void cargar() {
-        if (cargando) {
+        if (!visible || cargando) {
+            return;
+        }
+        if (uid == null) {
+            contenido.setValue(UiState.error("Inicia sesión como superadministrador."));
             return;
         }
         UiState<List<FilaHotel>> actual = contenido.getValue();
-        if (actual != null && actual.isSuccess()) {
+        if (actual != null && (actual.isSuccess() || actual.isEmpty())) {
             return;
         }
         cargando = true;
@@ -117,6 +166,7 @@ public class SuperadminHotelesViewModel extends ViewModel {
      * que el usuario dejo puesto.
      */
     public void refrescarEnSilencio() {
+        if (!visible || cargando || uid == null) return;
         UiState<List<FilaHotel>> actual = contenido.getValue();
         if (actual == null || !(actual.isSuccess() || actual.isEmpty())) {
             return;
@@ -127,13 +177,16 @@ public class SuperadminHotelesViewModel extends ViewModel {
 
     /** Un alta propia invalida incluso una consulta que hubiera empezado antes. */
     public void refrescarTrasAlta() {
-        cargando = true;
         contenido.setValue(UiState.loading());
-        pedir();
+        if (visible && uid != null) {
+            cargando = true;
+            pedir();
+        }
     }
 
     private void pedir() {
         int mia = ++tanda;
+        final String cuenta = uid;
         recibidas = 0;
         fallo = false;
         hoteles = Collections.emptyList();
@@ -142,7 +195,7 @@ public class SuperadminHotelesViewModel extends ViewModel {
         ServiceLocator.superadmin().hoteles(new ResultCallback<List<Hotel>>() {
             @Override
             public void onExito(@NonNull List<Hotel> datos) {
-                if (mia != tanda) {
+                if (!vigente(mia, cuenta)) {
                     return;
                 }
                 hoteles = datos;
@@ -151,7 +204,7 @@ public class SuperadminHotelesViewModel extends ViewModel {
 
             @Override
             public void onError(@NonNull String mensaje) {
-                if (mia == tanda) {
+                if (vigente(mia, cuenta)) {
                     fallar(mensaje);
                 }
             }
@@ -160,7 +213,7 @@ public class SuperadminHotelesViewModel extends ViewModel {
         ServiceLocator.superadmin().administradores(new ResultCallback<List<User>>() {
             @Override
             public void onExito(@NonNull List<User> datos) {
-                if (mia != tanda) {
+                if (!vigente(mia, cuenta)) {
                     return;
                 }
                 administradores = datos;
@@ -169,7 +222,7 @@ public class SuperadminHotelesViewModel extends ViewModel {
 
             @Override
             public void onError(@NonNull String mensaje) {
-                if (mia == tanda) {
+                if (vigente(mia, cuenta)) {
                     fallar(mensaje);
                 }
             }
@@ -198,15 +251,33 @@ public class SuperadminHotelesViewModel extends ViewModel {
         }
     }
 
-    private void publicar() {
+    public void buscar(@Nullable String texto) {
+        String nueva = texto == null ? "" : texto;
+        if (Objects.equals(consulta.getValue(), nueva)) return;
+        consulta.setValue(nueva);
+        UiState<List<FilaHotel>> actual = contenido.getValue();
+        if (!cargando && actual != null && (actual.isSuccess() || actual.isEmpty())) publicar();
+    }
+
+    static List<FilaHotel> seleccionar(@NonNull List<Hotel> hoteles,
+                                      @NonNull List<User> administradores,
+                                      boolean soloSinPublicar, @Nullable String consulta) {
         List<FilaHotel> visibles = new ArrayList<>();
         for (Hotel hotel : hoteles) {
-            if (!soloSinPublicar || !hotel.isPublicado()) {
-                visibles.add(new FilaHotel(hotel,
-                        Administradores.nombreDe(hotel, administradores),
-                        Administradores.sinAsignar(hotel)));
+            String administrador = Administradores.nombreDe(hotel, administradores);
+            if ((!soloSinPublicar || !hotel.isPublicado())
+                    && BusquedaTexto.coincide(consulta, hotel.getNombre(), hotel.getCiudad(),
+                    hotel.getDistrito(), hotel.getDireccion(), hotel.getId(), administrador,
+                    hotel.getAdministradorId())) {
+                visibles.add(new FilaHotel(hotel, administrador, Administradores.sinAsignar(hotel)));
             }
         }
+        return visibles;
+    }
+
+    private void publicar() {
+        List<FilaHotel> visibles = seleccionar(hoteles, administradores, soloSinPublicar,
+                consulta.getValue());
         contenido.setValue(visibles.isEmpty()
                 ? UiState.<List<FilaHotel>>empty()
                 : UiState.success(visibles));
@@ -219,5 +290,16 @@ public class SuperadminHotelesViewModel extends ViewModel {
         fallo = true;
         cargando = false;
         contenido.setValue(UiState.error(mensaje));
+    }
+
+    private boolean vigente(int solicitud, @Nullable String cuenta) {
+        return visible && solicitud == tanda && cuenta != null && cuenta.equals(uid)
+                && cuenta.equals(SessionManager.getIdentidadId())
+                && SessionManager.getRolActivo() == Role.SUPERADMIN;
+    }
+
+    @Override protected void onCleared() {
+        suspender();
+        SessionManager.sesion().removeObserver(sesion);
     }
 }

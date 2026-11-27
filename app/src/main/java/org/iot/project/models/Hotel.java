@@ -70,6 +70,11 @@ public class Hotel {
         return distrito;
     }
 
+    public void setLocalidad(String ciudad, String distrito) {
+        this.ciudad = ciudad;
+        this.distrito = distrito;
+    }
+
     public String getDireccion() {
         return direccion;
     }

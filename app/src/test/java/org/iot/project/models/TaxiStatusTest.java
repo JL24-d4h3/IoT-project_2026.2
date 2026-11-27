@@ -70,4 +70,30 @@ public class TaxiStatusTest {
         assertTrue(TaxiStatus.EN_TRASLADO.isActive());
         assertFalse(TaxiStatus.FINALIZADO.isActive());
     }
+
+    @Test
+    public void cancelacionSoloAntesDeAsignarYEsTerminalSinQrNiValoracion() {
+        assertTrue(TaxiStatus.SOLICITADO.canTransitionTo(TaxiStatus.CANCELADO));
+        for (TaxiStatus estado : TaxiStatus.values()) {
+            if (estado != TaxiStatus.SOLICITADO) assertFalse(estado.canTransitionTo(TaxiStatus.CANCELADO));
+            assertFalse(TaxiStatus.CANCELADO.canTransitionTo(estado));
+        }
+        assertEquals(TaxiStatus.CANCELADO, TaxiStatus.CANCELADO.next());
+        assertFalse(TaxiStatus.FINALIZADO.canTransitionTo(TaxiStatus.CANCELADO));
+        assertFalse(TaxiStatus.CANCELADO.isActive());
+        assertFalse(TaxiStatus.CANCELADO.isFinished());
+        assertFalse(TaxiStatus.CANCELADO.allowsQrDisplay());
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void conductorNoPuedeUsarElAvanceParaCancelar() {
+        new TaxiService("id", "qr", "reserva", "cliente").avanzarPorConductor(TaxiStatus.CANCELADO);
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void noSePuedeValorarUnaSolicitudCancelada() {
+        TaxiService taxi = new TaxiService("id", "qr", "reserva", "cliente");
+        taxi.avanzarA(TaxiStatus.CANCELADO);
+        taxi.valorar(10f);
+    }
 }

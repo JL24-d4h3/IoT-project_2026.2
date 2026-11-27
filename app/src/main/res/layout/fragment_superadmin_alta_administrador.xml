@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/colorBackground">
+    <org.iot.project.ui.components.AppHeaderView android:id="@+id/sa_admin_header"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@color/colorSurface" />
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="@dimen/screen_margin">
+            <TextView style="@style/TextAppearance.App.BodySecondary"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/sa_admin_alta_ayuda" />
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/sa_admin_nombres_campo"
+                style="@style/Widget.App.TextInput" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_base"
+                android:hint="@string/sa_admin_alta_nombres">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/sa_admin_nombres"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="textCapWords" android:maxLength="100" android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/sa_admin_apellidos_campo"
+                style="@style/Widget.App.TextInput" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_base"
+                android:hint="@string/sa_admin_alta_apellidos">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/sa_admin_apellidos"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="textCapWords" android:maxLength="100" android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/sa_admin_email_campo"
+                style="@style/Widget.App.TextInput" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_base"
+                android:hint="@string/sa_admin_alta_email">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/sa_admin_email"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="textEmailAddress" android:maxLength="254" android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/sa_admin_telefono_campo"
+                style="@style/Widget.App.TextInput" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_base"
+                android:hint="@string/sa_admin_alta_telefono">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/sa_admin_telefono"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="phone" android:maxLength="30" android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/sa_admin_contrasena_campo"
+                style="@style/Widget.App.TextInput" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_base"
+                android:hint="@string/sa_admin_alta_contrasena" app:endIconMode="password_toggle">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/sa_admin_contrasena"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="textPassword" android:maxLength="128" android:maxLines="1"
+                    android:saveEnabled="false" android:importantForAutofill="no" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/sa_admin_confirmacion_campo"
+                style="@style/Widget.App.TextInput" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_base"
+                android:hint="@string/sa_admin_alta_confirmacion" app:endIconMode="password_toggle">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/sa_admin_confirmacion"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="textPassword" android:maxLength="128" android:maxLines="1"
+                    android:saveEnabled="false" android:importantForAutofill="no" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <TextView android:id="@+id/sa_admin_error" style="@style/TextAppearance.App.BodySecondary"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_base" android:textColor="@color/colorError"
+                android:accessibilityLiveRegion="polite" android:visibility="gone" />
+            <ProgressBar android:id="@+id/sa_admin_progreso" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/space_base" android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/sa_admin_guardar"
+                style="@style/Widget.App.Button.Primary" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="@dimen/button_height"
+                android:layout_marginTop="@dimen/space_base" android:text="@string/sa_admin_alta_guardar" />
+            <TextView style="@style/TextAppearance.App.BodySecondary"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm" android:text="@string/sa_admin_alta_error_reintento" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ubicacion_hotel_titulo">Ubicación del hotel</string>
+    <string name="ubicacion_hotel_busqueda">Ciudad o dirección</string>
+    <string name="ubicacion_hotel_buscar">Buscar</string>
+    <string name="ubicacion_hotel_ejemplo">Por ejemplo: Miraflores, Lima, Perú</string>
+    <string name="ubicacion_hotel_instruccion">Busca un lugar y elige un resultado, o toca el mapa. Arrastra el marcador para precisar la entrada del hotel.</string>
+    <string name="ubicacion_hotel_resultados">Elige un resultado y ajusta el punto en el mapa.</string>
+    <string name="ubicacion_hotel_sin_resultados">No encontramos resultados. Añade la ciudad o el país, o elige el punto en el mapa.</string>
+    <string name="ubicacion_hotel_buscando">Buscando lugares…</string>
+    <string name="ubicacion_hotel_resolviendo">Buscando la dirección del punto…</string>
+    <string name="ubicacion_hotel_seleccion_pendiente">Selecciona el punto exacto del hotel.</string>
+    <string name="ubicacion_hotel_coordenadas">Latitud: %1$.7f · Longitud: %2$.7f</string>
+    <string name="ubicacion_hotel_confirmar">Usar esta ubicación</string>
+    <string name="ubicacion_hotel_mapa">Mapa para elegir la ubicación del hotel</string>
+    <string name="ubicacion_hotel_marcador">Ubicación elegida</string>
+    <string name="ubicacion_hotel_sin_clave">Configura la clave de Maps SDK for Android para ver el mapa. La búsqueda de direcciones sigue disponible.</string>
+    <string name="ubicacion_hotel_mapa_error">No se pudo cargar el mapa. Revisa la conexión y la configuración de Google Maps.</string>
+    <string name="ubicacion_hotel_mapa_cargando">Cargando mapa…</string>
+</resources>

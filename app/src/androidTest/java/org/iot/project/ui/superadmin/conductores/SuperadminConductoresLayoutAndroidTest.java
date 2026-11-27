@@ -33,7 +33,7 @@ public final class SuperadminConductoresLayoutAndroidTest {
             ItemConductorSaBinding binding = ItemConductorSaBinding.inflate(LayoutInflater.from(contexto));
             List<String> acciones = new ArrayList<>();
             ConductorSaAdapter adaptador = new ConductorSaAdapter((id, nombre, accion, valor) ->
-                    acciones.add(id + ":" + accion.name() + ":" + valor));
+                    acciones.add(id + ":" + accion.name() + ":" + valor), id -> { });
             ConductorSaAdapter.Fila fila = adaptador.new Fila(binding);
 
             for (boolean aprobado : new boolean[] { false, true }) {
@@ -74,7 +74,7 @@ public final class SuperadminConductoresLayoutAndroidTest {
             Context contexto = contexto();
             LayoutInflater inflador = LayoutInflater.from(contexto);
             ItemConductorSaBinding filaBinding = ItemConductorSaBinding.inflate(inflador);
-            ConductorSaAdapter adaptador = new ConductorSaAdapter((id, nombre, accion, valor) -> { });
+            ConductorSaAdapter adaptador = new ConductorSaAdapter((id, nombre, accion, valor) -> { }, id -> { });
             ConductorSaAdapter.Fila fila = adaptador.new Fila(filaBinding);
             fila.bind(new ConductorSaAdapter.FilaDatos(taxista(true, false), true));
             assertFalse(filaBinding.saConductorAccion.isEnabled());
@@ -91,10 +91,34 @@ public final class SuperadminConductoresLayoutAndroidTest {
             assertNotNull(pantalla.saConductoresLista);
             assertNotNull(pantalla.saConductoresFiltros);
             assertNotNull(pantalla.saConductoresAviso);
+            assertNotNull(pantalla.saConductoresBuscar);
             assertEquals(contexto.getString(R.string.sa_taxistas_actualizar),
                     pantalla.saConductoresActualizar.getText().toString());
             assertEquals(contexto.getString(R.string.sa_taxistas_filtro_sin_aprobar),
                     pantalla.saFiltroSoloPendientes.getText().toString());
+        });
+    }
+
+    @Test public void pulsarCardAbreDetalleSinAprobarYBotonesNoAbrenDetalle() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            ItemConductorSaBinding binding = ItemConductorSaBinding.inflate(LayoutInflater.from(contexto()));
+            List<String> aperturas = new ArrayList<>();
+            List<String> acciones = new ArrayList<>();
+            ConductorSaAdapter adaptador = new ConductorSaAdapter(
+                    (id, nombre, accion, valor) -> acciones.add(id), aperturas::add);
+            ConductorSaAdapter.Fila fila = adaptador.new Fila(binding);
+            fila.bind(new ConductorSaAdapter.FilaDatos(taxista(false, true), false));
+            binding.getRoot().performClick();
+            assertEquals(1, aperturas.size());
+            assertEquals("7", aperturas.get(0));
+            assertTrue(acciones.isEmpty());
+            binding.saConductorAccion.performClick();
+            binding.saConductorCuentaAccion.performClick();
+            assertEquals(2, acciones.size());
+            assertEquals(1, aperturas.size());
+            fila.bind(new ConductorSaAdapter.FilaDatos(taxista(false, true), true));
+            binding.getRoot().performClick();
+            assertEquals(1, aperturas.size());
         });
     }
 

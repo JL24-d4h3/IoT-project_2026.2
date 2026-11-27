@@ -589,6 +589,63 @@ public final class TaxiApiRepository implements TaxiRepository {
     }
 
     @Override
+    public void cancelar(@NonNull String taxiId, @NonNull ResultCallback<TaxiService> callback) {
+        AccesoCliente acceso = cliente(SessionManager.getUsuarioId(), callback);
+        if (acceso == null) return;
+        // La lectura comprueba propiedad y reconcilia una cancelación cuya respuesta se perdió.
+        obtener(taxiId, new ResultCallback<TaxiService>() {
+            @Override public void onExito(@NonNull TaxiService taxi) {
+                if (!clienteVigente(acceso, callback)) return;
+                if (taxi.getEstado() == TaxiStatus.CANCELADO) {
+                    callback.onExito(taxi);
+                    return;
+                }
+                if (taxi.getApiId() == null || taxi.getEstado() != TaxiStatus.SOLICITADO) {
+                    callback.onError("Solo puedes cancelar una solicitud confirmada que todavía no tenga taxista asignado.");
+                    return;
+                }
+                FirebaseUser usuario = FirebaseAuth.getInstance().getCurrentUser();
+                if (usuario == null) { clienteVigente(acceso, callback); return; }
+                usuario.getIdToken(false).addOnCompleteListener(resultado -> {
+                    if (!clienteVigente(acceso, callback)) return;
+                    String token = resultado.isSuccessful() && resultado.getResult() != null
+                            ? resultado.getResult().getToken() : null;
+                    if (token == null || token.isBlank() || token.length() > 16384
+                            || token.contains("\r") || token.contains("\n")) {
+                        callback.onError("No pudimos verificar tu sesión. Revisa la conexión para cancelar el taxi.");
+                        return;
+                    }
+                    TaxistasApi.ejecutar(() -> {
+                        exigirCliente(acceso);
+                        JsonObject respuesta = api().objeto("PUT", "/api/servicios/" + taxi.getApiId()
+                                + "/cancelar", null, token);
+                        return TaxistasJson.cancelacion(respuesta, taxi);
+                    }, new ResultCallback<TaxiService>() {
+                        @Override public void onExito(@NonNull TaxiService cancelado) {
+                            if (!clienteVigente(acceso, callback)) return;
+                            locales.sincronizarDesdeApi(cancelado, new ResultCallback<TaxiService>() {
+                                @Override public void onExito(@NonNull TaxiService guardado) {
+                                    if (clienteVigente(acceso, callback)) callback.onExito(guardado);
+                                }
+                                @Override public void onError(@NonNull String mensaje) {
+                                    if (clienteVigente(acceso, callback)) callback.onError(
+                                            "El taxi se canceló en el servidor. Actualiza el historial para sincronizarlo con tu reserva.");
+                                }
+                            });
+                        }
+                        @Override public void onError(@NonNull String mensaje) {
+                            if (clienteVigente(acceso, callback)) callback.onError(mensaje);
+                        }
+                    });
+                });
+            }
+            @Override public void onError(@NonNull String mensaje) {
+                if (clienteVigente(acceso, callback)) callback.onError(mensaje);
+            }
+        });
+    }
+
+    @Override
     public void calificar(@NonNull String taxiId, float rating,
                           @NonNull ResultCallback<TaxiService> callback) {
         AccesoCliente acceso = cliente(SessionManager.getUsuarioId(), callback);

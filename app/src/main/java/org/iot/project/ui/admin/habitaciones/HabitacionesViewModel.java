@@ -14,6 +14,7 @@ import org.iot.project.data.firebase.HotelFirebase;
 import org.iot.project.models.Room;
 
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Objects;
 
 /**
@@ -44,6 +45,7 @@ public class HabitacionesViewModel extends ViewModel {
     private final MutableLiveData<Room> creada = new MutableLiveData<>();
     private boolean cargando;
     private boolean escribiendo;
+    private boolean fotosPendientes;
     private String hotelCargado;
     private String cuentaCargada;
     private long solicitud;
@@ -66,11 +68,28 @@ public class HabitacionesViewModel extends ViewModel {
 
     public void consumirCreada() { creada.setValue(null); }
 
-    public boolean estaGuardando() { return escribiendo; }
+    public boolean estaGuardando() { return escribiendo || fotosPendientes; }
+
+    void bloquearPorFotos(boolean pendientes) {
+        fotosPendientes = pendientes;
+        ocupado.setValue(cargando || escribiendo || fotosPendientes);
+    }
+
+    /** El backend ya guardó estas fotos; no se vuelve a escribir el array desde Android. */
+    void actualizarDesdeFoto(@NonNull Room room) {
+        if (!mismaSesion(cuentaCargada, room.getHotelId())) return;
+        UiState<List<Room>> actual = habitaciones.getValue();
+        if (actual == null || actual.getData() == null) return;
+        List<Room> lista = new ArrayList<>(actual.getData());
+        for (int i = 0; i < lista.size(); i++) if (room.getId().equals(lista.get(i).getId())) {
+            if (lista.get(i) == room) return;
+            lista.set(i, room); habitaciones.setValue(UiState.success(lista)); return;
+        }
+    }
 
     public boolean puedeGuardar() {
         UiState<List<Room>> actual = habitaciones.getValue();
-        return !cargando && !escribiendo && hotelCargado != null
+        return !cargando && !escribiendo && !fotosPendientes && hotelCargado != null
                 && mismaSesion(cuentaCargada, hotelCargado)
                 && actual != null && (actual.isSuccess() || actual.isEmpty());
     }
@@ -102,7 +121,7 @@ public class HabitacionesViewModel extends ViewModel {
     }
 
     public void recargar() {
-        if (cargando || escribiendo) return;
+        if (cargando || escribiendo || fotosPendientes) return;
         String hotelId = getHotelId();
         if (hotelId == null) {
             habitaciones.setValue(UiState.<List<Room>>error(

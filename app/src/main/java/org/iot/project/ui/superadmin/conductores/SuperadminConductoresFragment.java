@@ -1,6 +1,8 @@
 package org.iot.project.ui.superadmin.conductores;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -43,10 +46,18 @@ public class SuperadminConductoresFragment extends Fragment {
         super.onViewCreated(vista, savedInstanceState);
         InsetUtils.applyTopPadding(binding.saHeader);
         binding.saHeader.setTitulo(R.string.nav_conductores);
-        adaptador = new ConductorSaAdapter(this::confirmar);
+        adaptador = new ConductorSaAdapter(this::confirmar, this::abrirConductor);
         binding.saConductoresLista.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.saConductoresLista.setAdapter(adaptador);
         viewModel = new ViewModelProvider(this).get(SuperadminConductoresViewModel.class);
+        binding.saConductoresBuscar.setText(viewModel.getBusqueda());
+        binding.saConductoresBuscar.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence texto, int inicio, int cantidad, int despues) { }
+            @Override public void onTextChanged(CharSequence texto, int inicio, int antes, int cantidad) {
+                viewModel.buscar(texto.toString());
+            }
+            @Override public void afterTextChanged(Editable texto) { }
+        });
         binding.saConductoresFiltros.check(viewModel.isSoloPendientes()
                 ? R.id.sa_filtro_solo_pendientes : R.id.sa_filtro_todos);
         viewModel.getContenido().observe(getViewLifecycleOwner(), this::pintar);
@@ -75,6 +86,13 @@ public class SuperadminConductoresFragment extends Fragment {
         viewModel.detener();
         cerrarConfirmacion();
         super.onStop();
+    }
+
+    private void abrirConductor(String id) {
+        if (!viewModel.puedeCambiar(id)) return;
+        Bundle argumentos = new Bundle();
+        argumentos.putString(SuperadminConductorFragment.ARG_CONDUCTOR_ID, id);
+        Navigation.findNavController(binding.getRoot()).navigate(R.id.superadminConductorFragment, argumentos);
     }
 
     private void confirmar(String id, String nombre, SuperadminConductoresViewModel.Accion accion,
@@ -107,6 +125,9 @@ public class SuperadminConductoresFragment extends Fragment {
     }
 
     private void pintar(@NonNull UiState<List<TaxistaAdministrado>> estado) {
+        if (!Objects.equals(binding.saConductoresBuscar.getText().toString(), viewModel.getBusqueda())) {
+            binding.saConductoresBuscar.setText(viewModel.getBusqueda());
+        }
         switch (estado.getStatus()) {
             case LOADING:
                 cerrarConfirmacion();
@@ -125,9 +146,11 @@ public class SuperadminConductoresFragment extends Fragment {
                 binding.saConductoresLista.setVisibility(View.GONE);
                 binding.saConductoresVacio.setVisibility(View.VISIBLE);
                 binding.saConductoresVacio.conIcono(R.drawable.ic_taxi)
-                        .conTitulo(viewModel.isSoloPendientes()
+                        .conTitulo(viewModel.tieneBusqueda() ? R.string.sa_conductores_busqueda_vacia_titulo
+                                : viewModel.isSoloPendientes()
                                 ? R.string.sa_taxistas_sin_aprobar_titulo : R.string.sa_conductores_nadie_titulo)
-                        .conMensaje(viewModel.isSoloPendientes()
+                        .conMensaje(viewModel.tieneBusqueda() ? R.string.sa_conductores_busqueda_vacia_mensaje
+                                : viewModel.isSoloPendientes()
                                 ? R.string.sa_taxistas_sin_aprobar_vacio : R.string.sa_conductores_nadie_mensaje);
                 break;
             case ERROR:

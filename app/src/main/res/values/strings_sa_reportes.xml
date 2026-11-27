@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sa_reporte_titulo">Reservas y ventas del hotel</string>
+    <string name="sa_reporte_actualizar">Actualizar reporte</string>
+    <string name="sa_reporte_cargando">Consultando las reservas del hotel…</string>
+    <string name="sa_reporte_total">%1$d reservas en total</string>
+    <string name="sa_reporte_estados">Pendientes: %1$d · Confirmadas: %2$d\nActivas: %3$d · Finalizadas: %4$d · Canceladas: %5$d</string>
+    <string name="sa_reporte_criterio">Las ventas incluyen reservas confirmadas, activas y finalizadas, con sus servicios y cargos contratados. Se agrupan por fecha de entrada; no representan cobros registrados. Pendientes y canceladas aparecen en el resumen, sin sumar ventas.</string>
+    <string name="sa_reporte_sin_ventas">Este hotel no tiene reservas confirmadas, activas o finalizadas que sumar en las ventas.</string>
+</resources>

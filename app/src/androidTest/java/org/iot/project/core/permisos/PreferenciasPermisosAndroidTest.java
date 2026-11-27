@@ -64,6 +64,35 @@ public final class PreferenciasPermisosAndroidTest {
         assertEquals(Estado.DENEGADO, reabiertos.sincronizar(Permiso.CAMARA, false));
     }
 
+    @Test public void primeraSolicitudAutomaticaNoSeRepiteAlReabrirOCambiarCuenta() {
+        assertTrue(permisos.registrarPrimeraSolicitud(Permiso.NOTIFICACIONES));
+
+        // El almacén no recibe un UID: el logout/login no crea otro historial.
+        PreferenciasPermisos siguienteSesion = nuevaInstancia();
+        assertFalse(siguienteSesion.registrarPrimeraSolicitud(Permiso.NOTIFICACIONES));
+        assertFalse(permisos.registrarPrimeraSolicitud(Permiso.NOTIFICACIONES));
+        assertEquals(Estado.DENEGADO, siguienteSesion.getEstado(Permiso.NOTIFICACIONES));
+        assertFalse(siguienteSesion.fueSolicitado(Permiso.CAMARA));
+    }
+
+    @Test public void rechazarORevocarNoVuelveAHabilitarLaSolicitudAutomatica() {
+        assertTrue(permisos.registrarPrimeraSolicitud(Permiso.NOTIFICACIONES));
+        permisos.registrarResultado(Permiso.NOTIFICACIONES, false);
+        assertFalse(nuevaInstancia().registrarPrimeraSolicitud(Permiso.NOTIFICACIONES));
+
+        permisos.sincronizar(Permiso.NOTIFICACIONES, true);
+        permisos.sincronizar(Permiso.NOTIFICACIONES, false);
+        assertFalse(nuevaInstancia().registrarPrimeraSolicitud(Permiso.NOTIFICACIONES));
+    }
+
+    @Test public void permisoConcedidoPorAndroidNoSeSolicitaAlPerderseMasAdelante() {
+        permisos.sincronizar(Permiso.NOTIFICACIONES, true);
+        PreferenciasPermisos reabiertos = nuevaInstancia();
+        reabiertos.sincronizar(Permiso.NOTIFICACIONES, false);
+
+        assertFalse(reabiertos.registrarPrimeraSolicitud(Permiso.NOTIFICACIONES));
+    }
+
     @Test public void concesionesDeAmbosPermisosPersistenAlReabrirElAlmacen() {
         permisos.registrarResultado(Permiso.NOTIFICACIONES, true);
         permisos.registrarResultado(Permiso.CAMARA, true);

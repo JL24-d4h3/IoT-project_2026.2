@@ -60,6 +60,7 @@ explícita; no toma por defecto la dirección local de desarrollo.
 | Ubicación reportada | `GET /api/taxistas/{id}/ubicacion` |
 | Reportar ubicación del conductor | `PUT /api/taxistas/{id}/ubicacion` |
 | Crear viaje | `POST /api/servicios` |
+| Cancelar solicitud propia sin asignar | `PUT /api/servicios/{id}/cancelar` |
 | Consultar viaje | `GET /api/servicios/{id}` |
 | Estado del viaje desde el hotel | `GET /api/servicios/{id}/estado` |
 | Solicitudes disponibles | `GET /api/servicios/pendientes` |
@@ -70,7 +71,16 @@ explícita; no toma por defecto la dirección local de desarrollo.
 | Valorar | `POST /api/taxistas/{id}/valoracion` |
 
 Las escrituras del conductor y la consulta de su historial envían el JWT web
-como Bearer; no se envía un token de Firebase a esa API.
+como Bearer. La cancelación del cliente usa su ID token de Firebase: el servidor
+verifica que el UID sea el propietario del servicio. Firebase Admin debe estar
+configurado también para esta operación.
+
+El botón **Cancelar solicitud de taxi** aparece en un viaje confirmado en estado
+`SOLICITADO`. La app pide confirmación, espera la respuesta del servidor y guarda
+`CANCELADO` en el historial. Si un taxista lo aceptó antes, el servidor rechaza la
+cancelación con 409 y la app actualiza el estado. Repetir una cancelación ya
+confirmada devuelve el mismo resultado. No se cancela la reserva de hotel ni se
+habilita un nuevo traslado de esa misma reserva: el contrato conserva uno por reserva.
 
 ## Límites del contrato actual
 

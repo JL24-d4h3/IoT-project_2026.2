@@ -36,6 +36,7 @@ public class HotelImageGalleryView extends LinearLayout {
     private final ViewPager2 paginador;
     private final LinearLayout indicadores;
     private final TextView contador;
+    private CharSequence descripcionImagen;
 
     private final List<String> fotos = new ArrayList<>();
 
@@ -56,6 +57,7 @@ public class HotelImageGalleryView extends LinearLayout {
         paginador = findViewById(R.id.gallery_pager);
         indicadores = findViewById(R.id.gallery_dots);
         contador = findViewById(R.id.gallery_counter);
+        descripcionImagen = getContext().getString(R.string.cd_imagen_hotel);
 
         paginador.setAdapter(new GaleriaAdapter());
         paginador.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
@@ -74,6 +76,19 @@ public class HotelImageGalleryView extends LinearLayout {
         paginador.setCurrentItem(0, false);
         construirIndicadores();
         actualizarIndicadores(0);
+    }
+
+    /** Permite reutilizar la galería en las tarjetas compactas de habitaciones. */
+    public void setAlturaImagen(int pixeles) {
+        View marco = findViewById(R.id.gallery_frame);
+        ViewGroup.LayoutParams parametros = marco.getLayoutParams();
+        parametros.height = pixeles;
+        marco.setLayoutParams(parametros);
+    }
+
+    public void setDescripcionImagen(@NonNull CharSequence descripcion) {
+        descripcionImagen = descripcion;
+        paginador.getAdapter().notifyDataSetChanged();
     }
 
     private void construirIndicadores() {
@@ -120,14 +135,14 @@ public class HotelImageGalleryView extends LinearLayout {
             imagen.setLayoutParams(new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             imagen.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            imagen.setContentDescription(getContext().getString(R.string.cd_imagen_hotel));
+            imagen.setContentDescription(descripcionImagen);
             return new PaginaViewHolder(imagen);
         }
 
         @Override
         public void onBindViewHolder(@NonNull PaginaViewHolder holder, int posicion) {
             Glide.with(holder.imagen)
-                    .load(fotos.get(posicion))
+                    .load(fotos.isEmpty() ? null : fotos.get(posicion))
                     .placeholder(R.drawable.bg_skeleton)
                     .error(R.drawable.ic_search_off)
                     .centerCrop()
@@ -136,7 +151,7 @@ public class HotelImageGalleryView extends LinearLayout {
 
         @Override
         public int getItemCount() {
-            return fotos.size();
+            return Math.max(1, fotos.size());
         }
 
         class PaginaViewHolder extends RecyclerView.ViewHolder {

@@ -82,6 +82,27 @@ public class GlobalExceptionHandler {
                 "El cuerpo o los parametros de la peticion no tienen el formato esperado", req);
     }
 
+    @ExceptionHandler(RegistroAdministradorNoDisponibleException.class)
+    public ResponseEntity<ApiErrorResponse> registroNoDisponible(RegistroAdministradorNoDisponibleException ex,
+                                                               HttpServletRequest req) {
+        return construir(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), req);
+    }
+
+    @ExceptionHandler(FotoHotelNoDisponibleException.class)
+    public ResponseEntity<ApiErrorResponse> fotoNoDisponible(FotoHotelNoDisponibleException ex, HttpServletRequest req) {
+        return construir(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), req);
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> archivoMuyGrande(HttpServletRequest req) {
+        return construir(HttpStatus.PAYLOAD_TOO_LARGE, "La imagen supera el limite de subida permitido", req);
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException.class)
+    public ResponseEntity<ApiErrorResponse> faltaArchivo(HttpServletRequest req) {
+        return construir(HttpStatus.BAD_REQUEST, "Selecciona una imagen para subir", req);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> generico(Exception ex, HttpServletRequest req) {
         log.error("Error no controlado en {}", req.getRequestURI(), ex);

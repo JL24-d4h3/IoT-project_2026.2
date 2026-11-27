@@ -13,6 +13,7 @@ import com.taxi.gestion.security.FalloAutenticacionAdmin;
 import com.taxi.gestion.security.JwtAuthenticationFilter;
 import com.taxi.gestion.security.JwtService;
 import com.taxi.gestion.security.VerificadorSuperadminFirebase;
+import com.taxi.gestion.security.VerificadorClienteFirebase;
 import com.taxi.gestion.service.TaxistaService;
 import com.taxi.gestion.storage.FotosLocalWebConfig;
 import org.junit.jupiter.api.Test;
@@ -49,6 +50,7 @@ class AdminTaxistaRestControllerTest {
     @MockBean TaxistaService servicio;
     @MockBean JwtService jwt;
     @MockBean VerificadorSuperadminFirebase verificador;
+    @MockBean VerificadorClienteFirebase clientes;
 
     @Test
     void faltaTokenDevuelveJson401SinConsultarTaxistas() throws Exception {

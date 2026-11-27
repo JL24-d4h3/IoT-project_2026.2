@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sa_conductores_buscar">Buscar por nombre, correo, teléfono o placa</string>
+    <string name="sa_conductores_busqueda_vacia_titulo">No hay conductores que coincidan</string>
+    <string name="sa_conductores_busqueda_vacia_mensaje">Prueba otro nombre, correo, teléfono o placa. También puedes cambiar el filtro de aprobación.</string>
+    <string name="sa_conductor_ver_informacion">Ver información del conductor</string>
+    <string name="sa_conductor_detalle_titulo">Información del conductor</string>
+    <string name="sa_conductor_detalle_id">Conductor #%1$s</string>
+    <string name="sa_conductor_detalle_correo">Correo</string>
+    <string name="sa_conductor_detalle_telefono">Teléfono</string>
+    <string name="sa_conductor_detalle_documento">Documento protegido</string>
+    <string name="sa_conductor_detalle_vehiculo">Vehículo y placa</string>
+    <string name="sa_conductor_detalle_foto">Foto del conductor</string>
+    <string name="sa_conductor_detalle_vehiculo_foto">Foto del vehículo</string>
+    <string name="sa_conductor_detalle_sin_dato">No registrado</string>
+    <string name="sa_conductor_detalle_sin_rating">Todavía no tiene valoraciones.</string>
+    <string name="sa_conductor_detalle_rating">Valoración: %1$.1f de 10 · %2$d valoraciones</string>
+    <string name="sa_conductor_detalle_cargando">Cargando información del conductor</string>
+</resources>

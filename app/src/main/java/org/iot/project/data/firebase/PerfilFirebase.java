@@ -3,6 +3,7 @@ package org.iot.project.data.firebase;
 import org.iot.project.models.Cuenta;
 import org.iot.project.models.Role;
 import org.iot.project.models.User;
+import org.iot.project.models.RegistroCliente;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -40,6 +41,9 @@ public final class PerfilFirebase {
         if (datos == null) {
             throw new IllegalArgumentException("No encontramos el perfil de esta cuenta.");
         }
+        if (Role.CLIENTE.name().equals(datos.get("rol")) && Boolean.FALSE.equals(datos.get("registroCompleto"))) {
+            throw new IllegalArgumentException("Tu registro está pendiente. Vuelve a Crear cuenta con tu correo y contraseña para completar la fotografía.");
+        }
         // El perfil de acceso del taxista no requiere vehículo ni conexión con su API.
         // Conserva su UID de Auth como identidad y nunca se trata como un User.
         if (rol(datos.get("rol")) == Role.CONDUCTOR) {
@@ -60,6 +64,22 @@ public final class PerfilFirebase {
         datos.put("email", email);
         datos.put("rol", Role.CLIENTE.name());
         datos.put("activo", true);
+        return datos;
+    }
+
+    public static Map<String, Object> nuevoClienteRegistro(User borrador, String email, String solicitudId) {
+        RegistroCliente.validar(borrador);
+        if (solicitudId == null || !java.util.UUID.fromString(solicitudId).toString().equals(solicitudId)) {
+            throw new IllegalArgumentException("Selecciona de nuevo la fotografía para continuar.");
+        }
+        Map<String, Object> datos = nuevoCliente(borrador, email);
+        datos.put("tipoDocumento", limpio(borrador.getTipoDocumento()));
+        datos.put("numeroDocumento", limpio(borrador.getNumeroDocumento()));
+        datos.put("fechaNacimiento", limpio(borrador.getFechaNacimiento()));
+        // Una URL recibida del formulario nunca sustituye la confirmación del servidor.
+        datos.put("fotoUrl", "");
+        datos.put("registroCompleto", false);
+        datos.put("solicitudRegistroFoto", solicitudId);
         return datos;
     }
 

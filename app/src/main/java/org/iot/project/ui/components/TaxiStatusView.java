@@ -28,9 +28,8 @@ import org.iot.project.models.TaxiStatus;
  * cada una responde a una pregunta diferente: en que punto estoy, que ocurre
  * ahora y cuanto falta.
  *
- * <p>Los pasos se generan recorriendo {@link TaxiStatus#values()}. Escribirlos
- * a mano en el XML obligaria a acordarse de anadir el sexto el dia que exista,
- * y el fallo seria una linea de tiempo que miente.
+ * <p>La línea sigue los cinco pasos del viaje. Una cancelación tiene su propia
+ * nota y oculta el progreso para no presentarla como un viaje finalizado.
  */
 public class TaxiStatusView extends LinearLayout {
 
@@ -86,7 +85,10 @@ public class TaxiStatusView extends LinearLayout {
         this.nota.setText(nota);
 
         linea.removeAllViews();
-        TaxiStatus[] pasos = TaxiStatus.values();
+        linea.setVisibility(actual == TaxiStatus.CANCELADO ? GONE : VISIBLE);
+        if (actual == TaxiStatus.CANCELADO) return;
+        TaxiStatus[] pasos = {TaxiStatus.SOLICITADO, TaxiStatus.ASIGNADO,
+                TaxiStatus.EN_CAMINO, TaxiStatus.EN_TRASLADO, TaxiStatus.FINALIZADO};
         for (int i = 0; i < pasos.length; i++) {
             linea.addView(crearPaso(pasos[i], i, actual.ordinal(), pasos.length));
         }
@@ -113,6 +115,8 @@ public class TaxiStatusView extends LinearLayout {
                         servicio.getDestino());
             case FINALIZADO:
                 return getContext().getString(R.string.taxi_nota_finalizado);
+            case CANCELADO:
+                return getContext().getString(R.string.taxi_cancelacion_nota);
         }
         return "";
     }
@@ -138,6 +142,8 @@ public class TaxiStatusView extends LinearLayout {
                         servicio.getDestino());
             case FINALIZADO:
                 return getContext().getString(R.string.taxi_nota_conductor_finalizado);
+            case CANCELADO:
+                return getContext().getString(R.string.taxi_cancelacion_nota);
         }
         return "";
     }
@@ -157,6 +163,8 @@ public class TaxiStatusView extends LinearLayout {
                 return getContext().getString(R.string.taxi_hotel_en_traslado, servicio.getDestino());
             case FINALIZADO:
                 return getContext().getString(R.string.taxi_hotel_finalizado);
+            case CANCELADO:
+                return getContext().getString(R.string.taxi_cancelacion_nota);
         }
         return "";
     }

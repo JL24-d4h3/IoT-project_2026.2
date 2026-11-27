@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_fotos_seleccionar">Seleccionar fotos del dispositivo</string>
+    <string name="admin_fotos_dispositivo_ayuda">Elige imágenes de tu galería. Se subirán al hotel una por una. Puedes guardar hasta 12 fotos.</string>
+    <string name="admin_fotos_limite">El hotel ya tiene el máximo de 12 fotos. Quita alguna antes de agregar otra.</string>
+    <string name="admin_fotos_selector_no_disponible">No pudimos abrir el selector de imágenes del dispositivo. Inténtalo de nuevo.</string>
+    <string name="admin_fotos_asignacion_cambio">Tu cuenta o tu hotel asignado cambió. Vuelve a abrir los datos del hotel antes de seleccionar fotos.</string>
+    <string name="admin_fotos_ficha_espere">La ficha del hotel todavía no está lista. Espera a que termine de cargar y vuelve a seleccionar tus fotos; no se ha iniciado la subida.</string>
+    <string name="admin_fotos_subiendo">Subiendo foto %1$d de %2$d… (%3$d guardadas)</string>
+    <string name="admin_fotos_pendientes">Se confirmaron %1$d de %2$d fotos. %3$s</string>
+    <string name="admin_fotos_reintentar">Reintentar fotos pendientes</string>
+    <string name="admin_fotos_actualizar">Actualizar fotos del hotel</string>
+    <string name="admin_fotos_descartar">Descartar pendientes y actualizar</string>
+    <string name="admin_fotos_reintento_ayuda">Si se perdió la conexión, alguna foto puede haberse guardado. Actualiza para comprobarlo o reintenta las pendientes. Descartar no elimina fotos ya subidas.</string>
+    <plurals name="admin_fotos_subidas">
+        <item quantity="one">Se guardó %d foto en el hotel.</item>
+        <item quantity="other">Se guardaron %d fotos en el hotel.</item>
+    </plurals>
+</resources>

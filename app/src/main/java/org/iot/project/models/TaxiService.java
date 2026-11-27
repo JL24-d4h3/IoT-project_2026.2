@@ -295,6 +295,9 @@ public class TaxiService {
      *                               FINALIZADO.
      */
     public void avanzarPorConductor(TaxiStatus siguiente) {
+        if (siguiente == TaxiStatus.CANCELADO) {
+            throw new IllegalStateException("Solo el cliente puede cancelar una solicitud sin asignar.");
+        }
         if (siguiente == TaxiStatus.FINALIZADO) {
             throw new IllegalStateException(
                     "El servicio se cierra validando el código del cliente.");

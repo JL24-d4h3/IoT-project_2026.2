@@ -10,12 +10,10 @@ import org.iot.project.core.ResultCallback;
 import org.iot.project.core.ServiceLocator;
 import org.iot.project.core.UiState;
 import org.iot.project.models.Hotel;
-import org.iot.project.models.PeriodoDeVentas;
 import org.iot.project.models.Role;
 import org.iot.project.models.User;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -23,7 +21,7 @@ import java.util.List;
  * administrador, su publicacion y sus ventas (RF-059).
  *
  * <p>El hotel y las cuentas de administrador se consultan en paralelo. El
- * reporte tiene una migracion independiente. La asignacion y la publicacion
+ * reporte se consulta en un ViewModel independiente. La asignacion y la publicacion
  * esperan la confirmacion del servidor antes de recargar la ficha.
  */
 public class SuperadminHotelViewModel extends ViewModel {
@@ -75,16 +73,12 @@ public class SuperadminHotelViewModel extends ViewModel {
         @NonNull
         public final List<User> candidatos;
 
-        @NonNull
-        public final List<PeriodoDeVentas> ventas;
-
         Contenido(@NonNull Hotel hotel, @Nullable String administrador, boolean sinAsignar,
-                  @NonNull List<User> candidatos, @NonNull List<PeriodoDeVentas> ventas) {
+                  @NonNull List<User> candidatos) {
             this.hotel = hotel;
             this.administrador = administrador;
             this.sinAsignar = sinAsignar;
             this.candidatos = candidatos;
-            this.ventas = ventas;
         }
 
         /** Si el hotel reune lo minimo para ofrecerse al cliente (RF-013, RF-014). */
@@ -242,8 +236,7 @@ public class SuperadminHotelViewModel extends ViewModel {
         contenido.setValue(UiState.success(new Contenido(listo,
                 Administradores.nombreDe(listo, activas),
                 Administradores.sinAsignar(listo),
-                candidatosPara(listo, activas),
-                Collections.emptyList())));
+                candidatosPara(listo, activas))));
     }
 
     /**

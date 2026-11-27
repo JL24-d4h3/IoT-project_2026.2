@@ -82,7 +82,10 @@ public class ReviewFragment extends Fragment {
                 break;
             case SUCCESS:
                 binding.valorarError.setVisibility(View.GONE);
-                binding.valorarContenido.setVisibility(View.VISIBLE);
+                Booking reserva = estado.requireData();
+                binding.valorarHotel.setText(reserva.getHotelNombre());
+                binding.valorarContenido.setVisibility(reserva.getValoracion() == null ? View.VISIBLE : View.GONE);
+                binding.valorarExito.setVisibility(reserva.getValoracion() == null ? View.GONE : View.VISIBLE);
                 break;
             default:
                 binding.valorarContenido.setVisibility(View.GONE);
@@ -97,16 +100,23 @@ public class ReviewFragment extends Fragment {
 
     private void enviar() {
         CharSequence comentario = binding.valorarComentario.getText();
-        binding.valorarEnviar.setEnabled(false);
+        if (comentario == null || comentario.toString().trim().isEmpty()) {
+            binding.valorarComentarioCampo.setError(getString(R.string.resena_comentario_obligatorio));
+            return;
+        }
+        binding.valorarComentarioCampo.setError(null);
         viewModel.valorar(binding.valorarSlider.getValue(),
                 comentario != null ? comentario.toString() : "");
     }
 
     private void pintarEnvio(@Nullable UiState<Review> estado) {
-        if (estado == null || estado.isLoading()) {
+        boolean cargando = estado != null && estado.isLoading();
+        binding.valorarEnviar.setEnabled(!cargando);
+        binding.valorarSlider.setEnabled(!cargando);
+        binding.valorarComentario.setEnabled(!cargando);
+        if (estado == null || cargando) {
             return;
         }
-        binding.valorarEnviar.setEnabled(true);
 
         if (estado.isError()) {
             // El comentario se queda escrito: perderlo obligaría a redactarlo

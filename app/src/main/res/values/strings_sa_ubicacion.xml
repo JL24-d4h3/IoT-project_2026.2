@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sa_ubicacion_mapa_elegir">Elegir ubicación en el mapa</string>
+    <string name="sa_ubicacion_mapa_ayuda">Busca una ciudad o dirección y confirma el punto del hotel en el mapa. Revisa los datos de dirección antes de guardar.</string>
+    <string name="sa_ubicacion_mapa_obligatoria">Selecciona y confirma la ubicación del hotel en el mapa.</string>
+</resources>

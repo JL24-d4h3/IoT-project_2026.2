@@ -3,6 +3,10 @@ package com.taxi.gestion.config;
 import com.taxi.gestion.security.JwtAuthenticationFilter;
 import com.taxi.gestion.security.FiltroSuperadminFirebase;
 import com.taxi.gestion.security.VerificadorSuperadminFirebase;
+import com.taxi.gestion.security.VerificadorClienteFirebase;
+import com.taxi.gestion.security.FiltroClienteFirebase;
+import com.taxi.gestion.security.FiltroFirebaseHotel;
+import com.taxi.gestion.security.FiltroFotoClienteFirebase;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -22,7 +26,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 /**
- * Tres cadenas de filtros independientes:
+ * Cadenas de filtros independientes:
+ *  - PUT /api/servicios/{id}/cancelar: ID token Firebase del cliente propietario.
  *  - /api/admin/**: ID token Firebase y UID autorizado en el servidor, sin sesion.
  *  - /api/**  : sin sesion, sin CSRF. Publica (consulta y registro) salvo las
  *               acciones que un taxista hace sobre si mismo o su servicio
@@ -33,6 +38,66 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    @Bean
+    @org.springframework.core.annotation.Order(-3)
+    public SecurityFilterChain fotoClienteFilterChain(HttpSecurity http,
+            VerificadorClienteFirebase tokens, ObjectMapper json) throws Exception {
+        http.securityMatcher(new AntPathRequestMatcher("/api/clientes/me/foto"))
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(sm -> sm.sessionCreationPolicy(
+                    org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
+            .requestCache(cache -> cache.disable()).formLogin(form -> form.disable())
+            .httpBasic(basic -> basic.disable()).logout(logout -> logout.disable())
+            .authorizeHttpRequests(auth -> auth.anyRequest().hasRole("FOTO_CLIENTE_FIREBASE"))
+            .exceptionHandling(errores -> errores.authenticationEntryPoint((req, res, fallo) ->
+                    FiltroSuperadminFirebase.responder(json, req, res, HttpStatus.UNAUTHORIZED,
+                            "Inicia sesion para completar tu fotografia de registro")))
+            .addFilterBefore(new FiltroFotoClienteFirebase(tokens, json), UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    @org.springframework.core.annotation.Order(-2)
+    public SecurityFilterChain fotosHotelFilterChain(HttpSecurity http,
+            VerificadorClienteFirebase tokens, ObjectMapper json) throws Exception {
+        http.securityMatcher(new org.springframework.security.web.util.matcher.OrRequestMatcher(
+                    new AntPathRequestMatcher("/api/hoteles/*/fotos"),
+                    new AntPathRequestMatcher("/api/hoteles/*/habitaciones/*/fotos")))
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(sm -> sm.sessionCreationPolicy(
+                    org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
+            .requestCache(cache -> cache.disable()).formLogin(form -> form.disable())
+            .httpBasic(basic -> basic.disable()).logout(logout -> logout.disable())
+            .authorizeHttpRequests(auth -> auth.anyRequest().hasRole("FIREBASE_HOTEL"))
+            .exceptionHandling(errores -> errores.authenticationEntryPoint((req, res, fallo) ->
+                    FiltroSuperadminFirebase.responder(json, req, res, HttpStatus.UNAUTHORIZED,
+                            "Inicia sesion de nuevo para subir fotografias del hotel")))
+            .addFilterBefore(new FiltroFirebaseHotel(tokens, json), UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    @org.springframework.core.annotation.Order(-1)
+    public SecurityFilterChain clienteApiFilterChain(HttpSecurity http,
+            VerificadorClienteFirebase verificador, ObjectMapper json) throws Exception {
+        http.securityMatcher(new AntPathRequestMatcher("/api/servicios/*/cancelar", "PUT"))
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(sm -> sm.sessionCreationPolicy(
+                    org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
+            .requestCache(cache -> cache.disable())
+            .formLogin(form -> form.disable())
+            .httpBasic(basic -> basic.disable())
+            .logout(logout -> logout.disable())
+            .authorizeHttpRequests(auth -> auth.anyRequest().hasRole("CLIENTE_FIREBASE"))
+            .exceptionHandling(errores -> errores
+                    .authenticationEntryPoint((req, res, fallo) -> FiltroSuperadminFirebase.responder(
+                            json, req, res, HttpStatus.UNAUTHORIZED,
+                            "Inicia sesion de nuevo para cancelar el taxi")))
+            .addFilterBefore(new FiltroClienteFirebase(verificador, json),
+                    UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
 
     /** El filtro JWT existente pertenece solo a su cadena, tampoco al servlet global. */
     @Bean

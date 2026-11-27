@@ -273,7 +273,43 @@ public final class FirebaseHotelRepository implements HotelRepository {
 
     @Override
     public void resenas(@NonNull String hotelId, @NonNull ResultCallback<List<Review>> callback) {
-        callback.onError("Las reseñas todavía no están conectadas.");
+        // La ficha se revalida antes de leer su subcolección: una URL guardada
+        // no debe hacer consultable un hotel que dejó de publicarse.
+        obtener(hotelId, new ResultCallback<Hotel>() {
+            @Override public void onExito(@NonNull Hotel hotel) {
+                String uid = identidad(callback);
+                if (uid == null) return;
+                long version = cacheVersion;
+                FirebaseFirestore.getInstance().collection("hoteles").document(hotelId)
+                        .collection("resenas").get(Source.SERVER).addOnSuccessListener(resultado -> {
+                            if (!vigente(uid, version, callback)) return;
+                            List<Review> lista = new ArrayList<>();
+                            boolean datosInvalidos = false;
+                            for (DocumentSnapshot documento : resultado) {
+                                try {
+                                    lista.add(ResenaHotelFirebase.desde(documento.getId(), hotelId, documento.getData()));
+                                } catch (IllegalArgumentException error) {
+                                    datosInvalidos = true;
+                                }
+                            }
+                            if (lista.isEmpty() && datosInvalidos) {
+                                callback.onError("No pudimos leer las reseñas de este hotel. Inténtalo de nuevo.");
+                                return;
+                            }
+                            lista.sort(Comparator.comparing(Review::getFecha).reversed().thenComparing(Review::getId));
+                            // También muestra correctamente las reseñas anteriores
+                            // a la incorporación del resumen en el documento del hotel.
+                            ResenaHotelFirebase.Resumen resumen = ResenaHotelFirebase.resumir(lista, null);
+                            hotel.setNumReviews(resumen.cantidad);
+                            if (resumen.cantidad > 0) hotel.setRating((float) resumen.promedio);
+                            guardarEnCache(hotel);
+                            callback.onExito(lista);
+                        }).addOnFailureListener(error -> {
+                            if (vigente(uid, version, callback)) callback.onError(mensaje(error));
+                        });
+            }
+            @Override public void onError(@NonNull String mensaje) { callback.onError(mensaje); }
+        });
     }
 
     public void guardarEnCache(@NonNull Hotel hotel) {

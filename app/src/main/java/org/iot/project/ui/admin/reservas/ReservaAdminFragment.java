@@ -263,6 +263,7 @@ public class ReservaAdminFragment extends Fragment {
         binding.adminReservaTaxiConductorNota.setText(hayConductor
                 ? servicio.getEstado().isFinished() ? R.string.admin_taxi_reserva_conductor_finalizado
                 : R.string.admin_taxi_reserva_conductor_asignado
+                : servicio.getEstado() == TaxiStatus.CANCELADO ? R.string.taxi_cancelacion_nota
                 : servicio.getEstado() == TaxiStatus.SOLICITADO ? R.string.admin_taxi_reserva_conductor_espera
                 : R.string.admin_taxi_reserva_conductor_sin_datos);
         if (hayConductor) binding.adminReservaTaxiConductor.bind(servicio.getDriver());
@@ -315,6 +316,13 @@ public class ReservaAdminFragment extends Fragment {
     }
 
     private void pintarMapaTaxi(TaxiService servicio) {
+        if (servicio.getEstado() == TaxiStatus.CANCELADO) {
+            limpiarMapaTaxi();
+            binding.adminReservaTaxiMapaTitulo.setText(R.string.taxi_cancelacion_titulo);
+            binding.adminReservaTaxiActualizado.setText(R.string.taxi_cancelacion_nota);
+            binding.adminReservaTaxiUbicacionAviso.setVisibility(View.GONE);
+            return;
+        }
         boolean finalizado = servicio.getEstado().isFinished();
         LocalDateTime reporte = servicio.getUltimaActualizacionUbicacion();
         boolean hayPosicion = reporte != null && coordenadasValidas(servicio.getLatConductor(), servicio.getLngConductor());

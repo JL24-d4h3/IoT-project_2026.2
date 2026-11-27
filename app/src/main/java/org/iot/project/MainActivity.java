@@ -68,7 +68,8 @@ public class MainActivity extends AppCompatActivity {
      * del cliente —reserva, pago, chat— siguen sin revisar y por eso no estan.
      */
     private static final Set<Integer> PANTALLAS_COMPLETAS = Collections.unmodifiableSet(
-            new HashSet<>(Arrays.asList(R.id.adminChatFragment, R.id.superadminAltaHotelFragment)));
+            new HashSet<>(Arrays.asList(R.id.adminChatFragment, R.id.superadminAltaHotelFragment,
+                    R.id.superadminAltaAdministradorFragment)));
 
     /**
      * Una barra con una sola seccion no navega a ningun sitio: solo ocupa
@@ -295,8 +296,8 @@ public class MainActivity extends AppCompatActivity {
         preferencias.sincronizar(PreferenciasPermisos.Permiso.NOTIFICACIONES, concedido);
         if (concedido) return;
         // El rechazo no bloquea el chat ni provoca solicitudes en cada pantalla.
-        if (preferencias.fueSolicitado(PreferenciasPermisos.Permiso.NOTIFICACIONES)) return;
-        preferencias.registrarSolicitud(PreferenciasPermisos.Permiso.NOTIFICACIONES);
+        if (!preferencias.registrarPrimeraSolicitud(
+                PreferenciasPermisos.Permiso.NOTIFICACIONES)) return;
         permisoNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 

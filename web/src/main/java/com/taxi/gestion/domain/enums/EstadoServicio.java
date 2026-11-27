@@ -22,17 +22,19 @@ public enum EstadoServicio {
     ASIGNADO("Asignado"),
     EN_CAMINO("En camino al punto de recojo"),
     EN_TRASLADO("En traslado"),
-    FINALIZADO("Finalizado");
+    FINALIZADO("Finalizado"),
+    CANCELADO("Cancelado");
 
     private static final Map<EstadoServicio, Set<EstadoServicio>> TRANSICIONES =
             new EnumMap<>(EstadoServicio.class);
 
     static {
-        TRANSICIONES.put(SOLICITADO, EnumSet.of(ASIGNADO));
+        TRANSICIONES.put(SOLICITADO, EnumSet.of(ASIGNADO, CANCELADO));
         TRANSICIONES.put(ASIGNADO, EnumSet.of(EN_CAMINO));
         TRANSICIONES.put(EN_CAMINO, EnumSet.of(EN_TRASLADO));
         TRANSICIONES.put(EN_TRASLADO, EnumSet.of(FINALIZADO));
         TRANSICIONES.put(FINALIZADO, EnumSet.noneOf(EstadoServicio.class));
+        TRANSICIONES.put(CANCELADO, EnumSet.noneOf(EstadoServicio.class));
     }
 
     private final String etiqueta;

@@ -9,6 +9,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class SeguridadUtils {
 
+    public String clienteFirebaseAutenticadoUid() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()
+                || auth.getAuthorities().stream().noneMatch(
+                        rol -> "ROLE_CLIENTE_FIREBASE".equals(rol.getAuthority()))
+                || !(auth.getPrincipal() instanceof String uid) || uid.isBlank()) {
+            throw new AccesoNoAutorizadoException("Esta accion requiere tu sesion de cliente");
+        }
+        return uid;
+    }
+
     /** Id del taxista due&ntilde;o del token con el que se hizo la peticion. */
     public Long taxistaAutenticadoId() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

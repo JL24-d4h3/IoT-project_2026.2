@@ -67,7 +67,7 @@ public class ServicioMapper {
             case ASIGNADO, EN_CAMINO -> Objects.requireNonNullElse(
                     s.getFechaAsignacion(), s.getFechaSolicitud());
             case EN_TRASLADO -> s.getFechaInicioTraslado();
-            case FINALIZADO -> s.getFechaFinalizacion();
+            case FINALIZADO, CANCELADO -> s.getFechaFinalizacion();
         };
     }
 }

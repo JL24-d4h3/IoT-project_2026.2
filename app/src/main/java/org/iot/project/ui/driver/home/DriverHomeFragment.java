@@ -7,7 +7,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
-import android.graphics.drawable.Drawable;
 import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -19,7 +18,6 @@ import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -33,12 +31,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.DataSource;
-import com.bumptech.glide.load.engine.GlideException;
-import com.bumptech.glide.request.RequestListener;
-import com.bumptech.glide.request.RequestOptions;
-import com.bumptech.glide.request.target.Target;
 import com.google.android.material.snackbar.Snackbar;
 
 import org.iot.project.R;
@@ -77,8 +69,6 @@ public class DriverHomeFragment extends Fragment {
     private boolean permisoPreciso;
     private boolean gpsEncendido;
     private boolean entornoComprobado;
-    private String identidadFoto;
-    private AlertDialog confirmacionAceptacion;
     private Context contextoReceptorGps;
     private final BroadcastReceiver cambiosGps = new BroadcastReceiver() {
         @Override public void onReceive(Context contexto, Intent evento) {
@@ -127,8 +117,6 @@ public class DriverHomeFragment extends Fragment {
         binding.driverCerrarSesion.setOnClickListener(v -> confirmarCierre());
 
         viewModel = new ViewModelProvider(this).get(DriverHomeViewModel.class);
-        Cuenta inicial = SessionManager.getCuenta();
-        identidadFoto = inicial == null ? null : inicial.getIdentidadId();
         viewModel.getContenido().observe(getViewLifecycleOwner(), this::pintar);
         viewModel.getPerfil().observe(getViewLifecycleOwner(), this::pintarPerfil);
         viewModel.getServicios().observe(getViewLifecycleOwner(), estado -> {
@@ -161,12 +149,6 @@ public class DriverHomeFragment extends Fragment {
         binding.driverActualizarUbicacion.setOnClickListener(v -> pedirUbicacion());
         binding.driverUbicacionAjustes.setOnClickListener(v -> abrirAjustesUbicacion());
         SessionManager.sesion().observe(getViewLifecycleOwner(), cuenta -> {
-            String nuevaIdentidad = cuenta == null ? null : cuenta.getIdentidadId();
-            if (nuevaIdentidad == null ? identidadFoto != null : !nuevaIdentidad.equals(identidadFoto)) {
-                identidadFoto = nuevaIdentidad;
-                pintarFoto(null);
-                cerrarConfirmacionAceptacion();
-            }
             if (cuenta == null || (identidadSeguimiento != null
                     && !identidadSeguimiento.equals(cuenta.getIdentidadId()))) detenerSeguimiento();
             viewModel.actualizarCuenta(cuenta);
@@ -181,7 +163,6 @@ public class DriverHomeFragment extends Fragment {
         binding.driverContenido.setVisibility(disponible ? View.VISIBLE : View.GONE);
         binding.driverError.setVisibility(disponible ? View.GONE : View.VISIBLE);
         if (!disponible) {
-            pintarFoto(null);
             binding.driverError.conReintento(estado.getMessage(), v -> viewModel.recargar());
             return;
         }
@@ -197,7 +178,6 @@ public class DriverHomeFragment extends Fragment {
         if (binding == null) return;
         binding.driverPerfilAviso.setVisibility(View.GONE);
         binding.driverVehiculo.setText(null);
-        if (estado == null || !estado.isSuccess()) pintarFoto(null);
         if (estado == null) {
             pintarOfertas();
             return;
@@ -215,8 +195,6 @@ public class DriverHomeFragment extends Fragment {
             return;
         }
         Driver conductor = estado.requireData();
-        String conductorId = SessionManager.getConductorId();
-        pintarFoto(conductorId != null && conductorId.equals(conductor.getId()) ? conductor.getFotoUrl() : null);
         binding.driverIniciales.setText(conductor.getIniciales());
         binding.driverNombre.setText(conductor.getNombreCompleto());
         Cuenta cuenta = SessionManager.getCuenta();
@@ -232,50 +210,6 @@ public class DriverHomeFragment extends Fragment {
             binding.driverPerfilAviso.setVisibility(View.VISIBLE);
         }
         pintarOfertas();
-    }
-
-    /** La foto sustituye a las iniciales solo cuando la carga de esta cuenta termina. */
-    private void pintarFoto(@Nullable String url) {
-        if (binding == null) return;
-        ImageView vista = binding.driverFoto;
-        String identidad = SessionManager.getIdentidadId();
-        String limpia = url == null ? null : url.trim();
-        String clave = identidad == null || limpia == null || limpia.isEmpty()
-                ? null : identidad + "|" + limpia;
-        if (clave != null && clave.equals(vista.getTag())) return;
-        vista.setTag(null);
-        Glide.with(vista).clear(vista);
-        vista.setImageDrawable(null);
-        vista.setVisibility(View.GONE);
-        if (clave == null) return;
-        vista.setTag(clave);
-        Glide.with(vista)
-                .load(limpia)
-                .apply(RequestOptions.circleCropTransform())
-                .listener(new RequestListener<Drawable>() {
-                    private boolean vigente() {
-                        return binding != null && binding.driverFoto == vista && clave.equals(vista.getTag())
-                                && identidad.equals(SessionManager.getIdentidadId());
-                    }
-
-                    @Override
-                    public boolean onLoadFailed(@Nullable GlideException error, Object modelo,
-                                                Target<Drawable> destino, boolean primeraVez) {
-                        if (!vigente()) return true;
-                        vista.setTag(null);
-                        vista.setVisibility(View.GONE);
-                        return false;
-                    }
-
-                    @Override
-                    public boolean onResourceReady(Drawable imagen, Object modelo, Target<Drawable> destino,
-                                                    DataSource origen, boolean primeraVez) {
-                        if (!vigente()) return true;
-                        vista.setVisibility(View.VISIBLE);
-                        return false;
-                    }
-                })
-                .into(vista);
     }
 
     private void pintarServicios() {
@@ -309,7 +243,6 @@ public class DriverHomeFragment extends Fragment {
         if (binding == null) return;
         binding.driverOfertasLista.removeAllViews();
         if (!entornoComprobado || !permisoPreciso || !gpsEncendido || !viewModel.puedeConsultarOfertas()) {
-            cerrarConfirmacionAceptacion();
             binding.driverOfertasLista.setVisibility(View.GONE);
             binding.driverOfertasAviso.setText(R.string.api_driver_ofertas_bloqueadas);
             binding.driverOfertasAviso.setVisibility(View.VISIBLE);
@@ -336,39 +269,12 @@ public class DriverHomeFragment extends Fragment {
                 ItemDriverApiServicioBinding tarjeta = tarjeta(servicio, binding.driverOfertasLista);
                 tarjeta.servicioAccion.setText(R.string.driver_aceptar);
                 tarjeta.servicioAccion.setEnabled(puedeAceptar);
-                tarjeta.servicioAccion.setOnClickListener(v -> confirmarAceptar(servicio));
-            }
-        }
-    }
-
-    private void confirmarAceptar(@NonNull TaxiService servicio) {
-        if (!vistaDisponible() || Boolean.TRUE.equals(viewModel.getOperando().getValue())
-                || (confirmacionAceptacion != null && confirmacionAceptacion.isShowing())) return;
-        Cuenta cuenta = SessionManager.getCuenta();
-        if (cuenta == null) return;
-        String identidad = cuenta.getIdentidadId();
-        confirmacionAceptacion = new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.driver_confirmar_aceptar_titulo)
-                .setMessage(getString(R.string.driver_confirmar_aceptar_mensaje,
-                        servicio.getOrigen(), servicio.getDestino()))
-                .setNegativeButton(R.string.accion_volver, null)
-                .setPositiveButton(R.string.driver_aceptar, (dialogo, cual) -> {
-                    if (!vistaDisponible() || !identidad.equals(SessionManager.getIdentidadId())) return;
-                    // El permiso, GPS y disponibilidad pueden cambiar mientras el dialogo esta abierto.
+                tarjeta.servicioAccion.setOnClickListener(v -> {
                     comprobarEntornoUbicacion();
                     viewModel.aceptar(servicio.getId());
-                })
-                .create();
-        confirmacionAceptacion.setOnDismissListener(dialogo -> {
-            if (confirmacionAceptacion == dialogo) confirmacionAceptacion = null;
-        });
-        confirmacionAceptacion.show();
-    }
-
-    private void cerrarConfirmacionAceptacion() {
-        AlertDialog dialogo = confirmacionAceptacion;
-        confirmacionAceptacion = null;
-        if (dialogo != null) dialogo.dismiss();
+                });
+            }
+        }
     }
 
     private void pintarEstadoLista(@NonNull TextView aviso, @Nullable UiState<?> estado,
@@ -731,9 +637,6 @@ public class DriverHomeFragment extends Fragment {
     public void onDestroyView() {
         cancelarUbicacion();
         actualizaciones.removeCallbacks(refrescar);
-        cerrarConfirmacionAceptacion();
-        pintarFoto(null);
-        identidadFoto = null;
         entornoComprobado = false;
         super.onDestroyView();
         binding = null;

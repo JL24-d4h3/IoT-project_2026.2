@@ -4,6 +4,7 @@
     tools:parentTag="android.widget.LinearLayout">
 
     <FrameLayout
+        android:id="@+id/gallery_frame"
         android:layout_width="match_parent"
         android:layout_height="@dimen/gallery_height">
 

@@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -22,12 +23,14 @@ import org.iot.project.core.UiState;
 import org.iot.project.core.ViewModelGrafo;
 import org.iot.project.databinding.FragmentSuperadminHotelBinding;
 import org.iot.project.models.Hotel;
-import org.iot.project.models.PeriodoDeVentas;
+import org.iot.project.models.BookingStatus;
+import org.iot.project.models.Periodicidad;
+import org.iot.project.models.ReporteReservasHotel;
 import org.iot.project.ui.admin.reportes.PeriodoAdapter;
 import org.iot.project.utils.InsetUtils;
 import org.iot.project.utils.AvisoDePublicacion;
+import org.iot.project.utils.PriceFormatter;
 
-import java.util.List;
 import java.util.Locale;
 
 /**
@@ -46,6 +49,7 @@ public class SuperadminHotelFragment extends Fragment {
     private SuperadminHotelViewModel viewModel;
     private OnBackPressedCallback bloqueoRetroceso;
     private PeriodoAdapter ventas;
+    private ReporteReservasHotelViewModel reporte;
 
     /** Lo ultimo pintado, que es lo que necesitan los botones al pulsarse. */
     @Nullable
@@ -96,10 +100,31 @@ public class SuperadminHotelFragment extends Fragment {
         viewModel.getContenido().observe(getViewLifecycleOwner(), this::pintar);
         viewModel.getCambio().observe(getViewLifecycleOwner(), this::avisarDelCambio);
 
+        reporte = new ViewModelProvider(this).get(ReporteReservasHotelViewModel.class);
+        reporte.abrir(hotelId);
+        binding.saFichaReportePeriodo.check(idDe(reporte.getPeriodicidad()));
+        binding.saFichaReportePeriodo.addOnButtonCheckedListener((grupo, id, marcado) -> {
+            if (marcado) reporte.elegir(periodicidadDe(id));
+        });
+        binding.saFichaReporteActualizar.setOnClickListener(v -> reporte.actualizar());
+        reporte.getContenido().observe(getViewLifecycleOwner(), this::pintarReporte);
+
         binding.saFichaAsignar.setOnClickListener(v -> abrirAsignacion());
         binding.saFichaPublicacionAccion.setOnClickListener(v -> accionarPublicacion());
 
         viewModel.abrir(hotelId);
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (reporte != null) reporte.iniciar();
+    }
+
+    @Override
+    public void onStop() {
+        if (reporte != null) reporte.detener();
+        super.onStop();
     }
 
     /** RF-008: la hoja enseña los candidatos que la ficha ya trae cargados. */
@@ -178,7 +203,6 @@ public class SuperadminHotelFragment extends Fragment {
 
         pintarAdministrador(datos);
         pintarPublicacion(datos);
-        pintarVentas(datos.ventas);
     }
 
     private void pintarAdministrador(@NonNull SuperadminHotelViewModel.Contenido datos) {
@@ -219,10 +243,51 @@ public class SuperadminHotelFragment extends Fragment {
         binding.saFichaPublicacionAccion.setEnabled(viewModel.puedeCambiarPublicacion());
     }
 
-    private void pintarVentas(@NonNull List<PeriodoDeVentas> periodos) {
+    private void pintarReporte(@NonNull UiState<ReporteReservasHotel> estado) {
+        boolean cargando = estado.isLoading();
+        boolean listo = estado.isSuccess();
+        binding.saFichaReporteCarga.setVisibility(cargando ? View.VISIBLE : View.GONE);
+        binding.saFichaReporteActualizar.setEnabled(!cargando);
+        binding.saFichaReporteMonto.setVisibility(listo ? View.VISIBLE : View.GONE);
+        binding.saFichaReporteTotal.setVisibility(listo ? View.VISIBLE : View.GONE);
+        binding.saFichaReporteEstados.setVisibility(listo ? View.VISIBLE : View.GONE);
         binding.saFichaVentas.setVisibility(View.GONE);
         binding.saFichaVentasVacio.setVisibility(View.VISIBLE);
-        binding.saFichaVentasVacio.setText(R.string.sa_ventas_pendiente_conexion);
+        if (cargando) {
+            ventas.submitList(null);
+            binding.saFichaVentasVacio.setText(R.string.sa_reporte_cargando);
+            return;
+        }
+        if (!listo) {
+            ventas.submitList(null);
+            binding.saFichaVentasVacio.setText(estado.getMessage());
+            return;
+        }
+        ReporteReservasHotel datos = estado.requireData();
+        binding.saFichaReporteMonto.setText(PriceFormatter.format(datos.monto));
+        binding.saFichaReporteTotal.setText(getString(R.string.sa_reporte_total, datos.totalReservas));
+        binding.saFichaReporteEstados.setText(getString(R.string.sa_reporte_estados,
+                datos.cantidad(BookingStatus.PENDIENTE), datos.cantidad(BookingStatus.CONFIRMADA),
+                datos.cantidad(BookingStatus.ACTIVA), datos.cantidad(BookingStatus.FINALIZADA),
+                datos.cantidad(BookingStatus.CANCELADA)));
+        ventas.submitList(datos.periodos);
+        boolean hayVentas = !datos.periodos.isEmpty();
+        binding.saFichaVentas.setVisibility(hayVentas ? View.VISIBLE : View.GONE);
+        binding.saFichaVentasVacio.setVisibility(hayVentas ? View.GONE : View.VISIBLE);
+        binding.saFichaVentasVacio.setText(datos.totalReservas == 0
+                ? R.string.sa_ventas_vacio : R.string.sa_reporte_sin_ventas);
+    }
+
+    private static Periodicidad periodicidadDe(int id) {
+        if (id == R.id.sa_ficha_reporte_dia) return Periodicidad.DIA;
+        if (id == R.id.sa_ficha_reporte_anio) return Periodicidad.ANIO;
+        return Periodicidad.MES;
+    }
+
+    private static int idDe(Periodicidad periodicidad) {
+        if (periodicidad == Periodicidad.DIA) return R.id.sa_ficha_reporte_dia;
+        if (periodicidad == Periodicidad.ANIO) return R.id.sa_ficha_reporte_anio;
+        return R.id.sa_ficha_reporte_mes;
     }
 
     private void fondo(int drawable) {
@@ -334,6 +399,7 @@ public class SuperadminHotelFragment extends Fragment {
         super.onDestroyView();
         binding.saFichaVentas.setAdapter(null);
         ventas = null;
+        reporte = null;
         contenido = null;
         binding = null;
         bloqueoRetroceso = null;

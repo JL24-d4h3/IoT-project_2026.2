@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Permite HTTP para el backend local de desarrollo y los emuladores Firebase. -->
-    <application android:usesCleartextTraffic="true" />
+    <application android:usesCleartextTraffic="true">
+        <!-- Host aislado de instrumentación; no participa en la navegación de la aplicación. -->
+        <activity
+            android:name="org.iot.project.test.UbicacionPruebaActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Project" />
+    </application>
 </manifest>

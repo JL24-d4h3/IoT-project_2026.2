@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="registro_tipo_documento">Tipo de documento de identidad</string>
+    <string-array name="registro_tipos_documento">
+        <item>DNI</item><item>Pasaporte</item><item>Carné de extranjería</item>
+    </string-array>
+    <string name="registro_numero_documento">Número de documento de identidad</string>
+    <string name="registro_nacimiento">Fecha de nacimiento</string>
+    <string name="registro_elegir_nacimiento">Seleccionar fecha de nacimiento</string>
+    <string name="registro_telefono">Teléfono</string>
+    <string name="registro_domicilio">Domicilio</string>
+    <string name="registro_foto">Fotografía del usuario</string>
+    <string name="registro_foto_seleccionar">Seleccionar foto del dispositivo</string>
+    <string name="registro_foto_cambiar">Cambiar foto</string>
+    <string name="registro_foto_ayuda">Todos los campos son obligatorios. Tu fotografía se subirá a Cloudinary al crear la cuenta.</string>
+    <string name="registro_foto_error">Selecciona tu fotografía del dispositivo para completar el registro.</string>
+    <string name="registro_foto_invalida">No pudimos abrir la fotografía. Selecciónala de nuevo.</string>
+    <string name="registro_creando_con_foto">Creando cuenta y subiendo fotografía…</string>
+</resources>

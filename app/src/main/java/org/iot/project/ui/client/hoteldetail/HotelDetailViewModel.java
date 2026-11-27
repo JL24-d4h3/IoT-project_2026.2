@@ -92,6 +92,15 @@ public class HotelDetailViewModel extends ViewModel {
             @Override
             public void onExito(@NonNull List<Review> datos) {
                 if (solicitud != generacion) return;
+                UiState<Hotel> actual = hotel.getValue();
+                if (actual != null && actual.isSuccess()) {
+                    Hotel ficha = actual.requireData();
+                    double suma = 0;
+                    for (Review resena : datos) suma += resena.getRating();
+                    ficha.setNumReviews(datos.size());
+                    if (!datos.isEmpty()) ficha.setRating((float) (suma / datos.size()));
+                    hotel.setValue(UiState.success(ficha));
+                }
                 resenas.setValue(datos.isEmpty() ? UiState.empty() : UiState.success(datos));
             }
 

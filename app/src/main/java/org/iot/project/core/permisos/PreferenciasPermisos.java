@@ -31,6 +31,20 @@ public final class PreferenciasPermisos {
         return preferencias.getBoolean(solicitado(permiso), false);
     }
 
+    /**
+     * Reserva la única solicitud automática de esta instalación antes de abrir Android.
+     * La escritura síncrona impide perder el historial si el proceso termina mientras
+     * se muestra el diálogo. Dos instancias de la pantalla comparten el mismo almacén.
+     * Si no se pudo guardar, el usuario conserva el acceso explícito a Ajustes.
+     */
+    public boolean registrarPrimeraSolicitud(@NonNull Permiso permiso) {
+        synchronized (preferencias) {
+            if (fueSolicitado(permiso)) return false;
+            return preferencias.edit().putBoolean(solicitado(permiso), true)
+                    .putString(estado(permiso), Estado.DENEGADO.name()).commit();
+        }
+    }
+
     @NonNull public Estado getEstado(@NonNull Permiso permiso) {
         String guardado = preferencias.getString(estado(permiso), "");
         try { return Estado.valueOf(guardado); }

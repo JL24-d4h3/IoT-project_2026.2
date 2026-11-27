@@ -82,4 +82,10 @@ Las cuentas ficticias solo se insertan con el perfil `demo`, sin `prod`, con `DE
 
 Para esta ultima funcion, configurar `FIREBASE_PROJECT_ID`, `FIREBASE_SUPERADMIN_UIDS` y Application Default Credentials mediante `GOOGLE_APPLICATION_CREDENTIALS`, fuera del repositorio. La web y la API del conductor pueden arrancar sin estas variables; la administracion REST responde `503` hasta configurarlas. El archivo Android `google-services.json` no es una credencial del servidor.
 
+Los pasos de configuracion, permisos y diagnostico estan en [FIREBASE_ADMIN.md](FIREBASE_ADMIN.md).
+El cliente puede cancelar su propia solicitud antes de asignar taxista mediante
+`PUT /api/servicios/{id}/cancelar` con su ID token Firebase. Devuelve `CANCELADO`;
+un viaje ya asignado devuelve `409`. Hay que configurar Firebase Admin tambien
+para esta funcion, aunque el cliente no necesita estar en la lista de superadministradores.
+
 Las rutas principales son `/api/taxistas`, `/api/servicios` y `/api/admin/taxistas`. El flujo del servicio mantiene los estados `SOLICITADO`, `ASIGNADO`, `EN_CAMINO`, `EN_TRASLADO` y `FINALIZADO`, con cierre mediante QR. La consulta de servicios y ubicaciones, la solicitud de taxi y las valoraciones mantienen el acceso publico del contrato actual.

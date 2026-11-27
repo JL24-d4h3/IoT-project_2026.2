@@ -250,24 +250,14 @@
                             android:visibility="gone"
                             tools:visibility="visible" />
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/admin_hotel_foto_campo"
-                            style="@style/Widget.App.TextInput"
+                        <TextView
+                            style="@style/TextAppearance.App.BodySecondary"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_base"
                             android:layout_marginStart="@dimen/space_base"
                             android:layout_marginEnd="@dimen/space_base"
-                            android:hint="@string/admin_hotel_foto_url"
-                            app:helperText="@string/admin_hotel_foto_ayuda">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/admin_hotel_foto"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="textUri"
-                                android:maxLines="1" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                            android:text="@string/admin_fotos_dispositivo_ayuda" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/admin_hotel_foto_agregar"
@@ -277,7 +267,71 @@
                             android:layout_marginTop="@dimen/space_sm"
                             android:layout_marginStart="@dimen/space_base"
                             android:layout_marginEnd="@dimen/space_base"
-                            android:text="@string/admin_hotel_foto_agregar" />
+                            android:text="@string/admin_fotos_seleccionar" />
+
+                        <ProgressBar
+                            android:id="@+id/admin_hotel_fotos_progreso"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_margin="@dimen/space_base"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/admin_hotel_fotos_subida_estado"
+                            style="@style/TextAppearance.App.BodySecondary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_base"
+                            android:layout_marginEnd="@dimen/space_base"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:accessibilityLiveRegion="polite"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/admin_hotel_fotos_reintento_ayuda"
+                            style="@style/TextAppearance.App.Caption"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_base"
+                            android:layout_marginEnd="@dimen/space_base"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:text="@string/admin_fotos_reintento_ayuda"
+                            android:visibility="gone" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/admin_hotel_fotos_reintentar"
+                            style="@style/Widget.App.Button.Secondary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/button_height"
+                            android:layout_marginStart="@dimen/space_base"
+                            android:layout_marginEnd="@dimen/space_base"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:text="@string/admin_fotos_reintentar"
+                            android:visibility="gone" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/admin_hotel_fotos_actualizar"
+                            style="@style/Widget.App.Button.Text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/button_height"
+                            android:layout_marginStart="@dimen/space_base"
+                            android:layout_marginEnd="@dimen/space_base"
+                            android:text="@string/admin_fotos_actualizar"
+                            android:visibility="gone" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/admin_hotel_fotos_descartar"
+                            style="@style/Widget.App.Button.Text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/button_height"
+                            android:layout_marginStart="@dimen/space_base"
+                            android:layout_marginEnd="@dimen/space_base"
+                            android:text="@string/admin_fotos_descartar"
+                            android:visibility="gone" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

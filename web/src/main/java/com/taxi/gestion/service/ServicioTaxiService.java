@@ -104,6 +104,26 @@ public class ServicioTaxiService {
     // Transiciones
     // ------------------------------------------------------------------
 
+    /** Comparte el bloqueo de aceptar: solo una de ambas operaciones puede ganar. */
+    @Transactional
+    public ServicioTaxi cancelar(Long servicioId, String clienteUid) {
+        ServicioTaxi servicio = servicioRepository.findByIdParaActualizar(servicioId)
+                .orElseThrow(() -> RecursoNoEncontradoException.servicio(servicioId));
+        if (clienteUid == null || clienteUid.isBlank()
+                || !clienteUid.equals(servicio.getClienteId())) {
+            throw new AccesoNoAutorizadoException("No puedes cancelar la solicitud de otro cliente");
+        }
+        if (servicio.getEstado() == EstadoServicio.CANCELADO) return servicio;
+        if (servicio.getEstado() != EstadoServicio.SOLICITADO || servicio.getTaxista() != null) {
+            throw new ConflictoEstadoException(
+                    "La solicitud ya fue asignada o cerrada y no se puede cancelar");
+        }
+        servicio.setEstado(EstadoServicio.CANCELADO);
+        servicio.setFechaFinalizacion(LocalDateTime.now());
+        log.info("Servicio {} cancelado por su cliente", servicioId);
+        return servicio;
+    }
+
     /**
      * Un taxista toma el servicio: SOLICITADO -> ASIGNADO y el taxista pasa a
      * OCUPADO para que deje de aparecer entre los disponibles.
@@ -149,6 +169,10 @@ public class ServicioTaxiService {
         ServicioTaxi servicio = servicioRepository.findByIdParaActualizar(servicioId)
                 .orElseThrow(() -> RecursoNoEncontradoException.servicio(servicioId));
         exigirTaxistaAsignado(servicio, solicitanteTaxistaId);
+
+        if (destino == EstadoServicio.CANCELADO) {
+            throw new ReglaNegocioException("Solo el cliente puede cancelar una solicitud sin asignar");
+        }
 
         if (destino == EstadoServicio.FINALIZADO) {
             throw new ReglaNegocioException("Para finalizar el servicio usa "

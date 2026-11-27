@@ -38,7 +38,12 @@ public class RoomAdapter extends ListAdapter<Room, RoomAdapter.RoomViewHolder> {
                 public boolean areContentsTheSame(@NonNull Room anterior, @NonNull Room nueva) {
                     return anterior.getPrecioNoche() == nueva.getPrecioNoche()
                             && anterior.isDisponible() == nueva.isDisponible()
-                            && anterior.getTipo().equals(nueva.getTipo());
+                            && anterior.getTipo().equals(nueva.getTipo())
+                            && anterior.getCapacidadAdultos() == nueva.getCapacidadAdultos()
+                            && anterior.getCapacidadNinos() == nueva.getCapacidadNinos()
+                            && anterior.getAreaM2() == nueva.getAreaM2()
+                            && anterior.getPiso() == nueva.getPiso()
+                            && anterior.getFotos().equals(nueva.getFotos());
                 }
             };
 

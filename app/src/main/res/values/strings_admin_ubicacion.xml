@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_ubicacion_elegir_mapa">Elegir ubicación en el mapa</string>
+    <string name="admin_ubicacion_ciudad">Ciudad</string>
+    <string name="admin_ubicacion_distrito">Distrito o zona</string>
+    <string name="admin_ubicacion_ciudad_requerida">Indica la ciudad del hotel.</string>
+    <string name="admin_ubicacion_distrito_requerido">Indica el distrito o zona del hotel.</string>
+    <string name="admin_ubicacion_seleccion_requerida">Elige y confirma la ubicación en el mapa.</string>
+    <string name="admin_ubicacion_ayuda_revision">Busca una ciudad o dirección y ajusta el punto del hotel en el mapa. Revisa la ciudad, el distrito y la dirección antes de guardar; la búsqueda puede dejar datos sin completar.</string>
+</resources>

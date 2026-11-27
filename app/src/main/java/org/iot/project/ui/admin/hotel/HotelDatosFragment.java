@@ -1,12 +1,17 @@
 package org.iot.project.ui.admin.hotel;
 
 import android.content.res.ColorStateList;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -20,16 +25,21 @@ import com.google.android.material.snackbar.Snackbar;
 
 import org.iot.project.R;
 import org.iot.project.core.UiState;
+import org.iot.project.core.SessionManager;
 import org.iot.project.core.ViewModelGrafo;
+import org.iot.project.data.firebase.HotelFirebase;
 import org.iot.project.databinding.FragmentAdminHotelDatosBinding;
 import org.iot.project.databinding.ItemNearbyPlaceBinding;
 import org.iot.project.models.Hotel;
 import org.iot.project.models.NearbyPlace;
+import org.iot.project.models.Role;
 import org.iot.project.utils.AvisoDePublicacion;
 import org.iot.project.utils.InsetUtils;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Collections;
+import java.util.Objects;
 
 /**
  * Datos del hotel (§42, RF-010 a RF-013).
@@ -41,10 +51,8 @@ import java.util.Locale;
  * ficha del cliente, y repartirlas en tres pantallas obligaría a recordar cuál
  * de ellas tiene lo que se busca.
  *
- * <p>Solo las fotografías se editan en la propia pantalla. Agregar una es pegar
- * un enlace y tocar un botón, y para eso una hoja sería un paso de más; el
- * formulario de datos y el del lugar cercano sí son hojas, que es donde caben
- * cinco y tres campos.
+ * <p>Las fotografías se seleccionan desde el dispositivo. Una cola conserva cada
+ * solicitud mientras el servidor sube la imagen y confirma su asociación al hotel.
  */
 public class HotelDatosFragment extends Fragment {
 
@@ -52,6 +60,16 @@ public class HotelDatosFragment extends Fragment {
     private HotelDatosViewModel viewModel;
     private FotoHotelAdapter adaptadorFotos;
     private OnBackPressedCallback bloqueoRetroceso;
+    private boolean selectorAbierto;
+    private int limiteFotosSelector = HotelFirebase.MAX_FOTOS;
+    @Nullable private String selectorUsuario;
+    @Nullable private String selectorHotel;
+    private final ActivityResultLauncher<PickVisualMediaRequest> seleccionarUnaFoto =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(),
+                    uri -> recibirFotos(uri == null ? Collections.emptyList() : Collections.singletonList(uri)));
+    private final ActivityResultLauncher<PickVisualMediaRequest> seleccionarVariasFotos =
+            registerForActivityResult(new SelectorFotosHotelContract(() -> limiteFotosSelector),
+                    this::recibirFotos);
 
     /** El hotel que hay pintado, para abrir la hoja de datos con lo que se ve. */
     @Nullable
@@ -88,11 +106,19 @@ public class HotelDatosFragment extends Fragment {
 
         binding.adminHotelEditar.setOnClickListener(v -> abrirHojaDatos());
         binding.adminHotelFotoAgregar.setOnClickListener(v -> agregarFoto());
+        binding.adminHotelFotosReintentar.setOnClickListener(v -> viewModel.reintentarFotos());
+        binding.adminHotelFotosDescartar.setOnClickListener(v -> viewModel.descartarFotosPendientes());
+        binding.adminHotelFotosActualizar.setOnClickListener(v -> viewModel.recargar());
         binding.adminHotelLugarAgregar.setOnClickListener(v -> abrirHojaLugar());
 
         // El ViewModel es el del grafo y no el del fragmento: las dos hojas viven
         // en otros fragmentos y tienen que dejar el hotel cambiado aquí.
         viewModel = ViewModelGrafo.de(this, R.id.nav_hotel_admin, HotelDatosViewModel.class);
+        if (savedInstanceState != null) {
+            selectorAbierto = savedInstanceState.getBoolean("selectorFotosAbierto", false);
+            selectorUsuario = savedInstanceState.getString("selectorFotosUsuario");
+            selectorHotel = savedInstanceState.getString("selectorFotosHotel");
+        }
         bloqueoRetroceso = new OnBackPressedCallback(viewModel.estaEscribiendo()) {
             @Override
             public void handleOnBackPressed() {
@@ -104,6 +130,7 @@ public class HotelDatosFragment extends Fragment {
         viewModel.getHotel().observe(getViewLifecycleOwner(), this::pintar);
         viewModel.getGuardado().observe(getViewLifecycleOwner(), this::pintarGuardado);
         viewModel.getFoto().observe(getViewLifecycleOwner(), this::pintarFoto);
+        viewModel.getSubidaFotos().observe(getViewLifecycleOwner(), this::pintarSubidaFotos);
         viewModel.getPublicacion().observe(getViewLifecycleOwner(), this::pintarCambioDePublicacion);
         viewModel.cargar();
     }
@@ -111,7 +138,7 @@ public class HotelDatosFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (viewModel != null) viewModel.refrescarAlVolver();
+        if (viewModel != null && !selectorAbierto) viewModel.refrescarAlVolver();
     }
 
     // ------------------------------------------------------------------ Pinta
@@ -328,15 +355,70 @@ public class HotelDatosFragment extends Fragment {
     }
 
     private void agregarFoto() {
-        if (!viewModel.puedeModificar()) return;
-        binding.adminHotelFotoCampo.setError(null);
-        CharSequence contenido = binding.adminHotelFoto.getText();
-        String url = contenido != null ? contenido.toString().trim() : "";
-        if (url.isEmpty()) {
-            binding.adminHotelFotoCampo.setError(getString(R.string.admin_hotel_foto_obligatoria));
+        if (!viewModel.puedeModificar() || viewModel.tieneFotosPendientes() || selectorAbierto || hotel == null) return;
+        int disponibles = HotelFirebase.MAX_FOTOS - hotel.getFotos().size();
+        if (disponibles <= 0) { avisar(getString(R.string.admin_fotos_limite)); return; }
+        selectorUsuario = SessionManager.getUsuarioId();
+        selectorHotel = viewModel.getHotelId();
+        limiteFotosSelector = disponibles;
+        selectorAbierto = true;
+        actualizarAcciones();
+        PickVisualMediaRequest.Builder peticion = new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE);
+        try {
+            if (disponibles == 1) seleccionarUnaFoto.launch(peticion.build());
+            else seleccionarVariasFotos.launch(peticion.build());
+        } catch (RuntimeException fallo) {
+            selectorAbierto = false; selectorUsuario = null; selectorHotel = null;
+            actualizarAcciones();
+            avisar(getString(R.string.admin_fotos_selector_no_disponible));
+        }
+    }
+
+    private void recibirFotos(@Nullable List<Uri> imagenes) {
+        String usuario = selectorUsuario, hotelId = selectorHotel;
+        selectorAbierto = false; selectorUsuario = null; selectorHotel = null;
+        if (viewModel == null || binding == null || imagenes == null || imagenes.isEmpty()) {
+            if (binding != null) actualizarAcciones();
             return;
         }
-        viewModel.agregarFoto(url);
+        if (usuario == null || hotelId == null || !Objects.equals(usuario, SessionManager.getUsuarioId())
+                || !Objects.equals(hotelId, viewModel.getHotelId()) || SessionManager.getRolActivo() != Role.ADMIN_HOTEL) {
+            actualizarAcciones();
+            avisar(getString(R.string.admin_fotos_asignacion_cambio));
+            return;
+        }
+        if (!viewModel.puedeModificar()) {
+            actualizarAcciones();
+            avisar(getString(R.string.admin_fotos_ficha_espere));
+            return;
+        }
+        for (Uri imagen : imagenes) {
+            if (imagen == null) continue;
+            try { requireContext().getContentResolver().takePersistableUriPermission(imagen, Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+            catch (SecurityException | IllegalArgumentException temporal) { /* El permiso temporal permite el envío actual. */ }
+        }
+        if (!viewModel.subirFotos(imagenes)) avisar(getString(R.string.admin_fotos_ficha_espere));
+        actualizarAcciones();
+    }
+
+    private void pintarSubidaFotos(@NonNull ColaFotosHotel.Estado estado) {
+        boolean pendiente = estado.pendientes();
+        binding.adminHotelFotosProgreso.setVisibility(estado.enviando ? View.VISIBLE : View.GONE);
+        binding.adminHotelFotosProgreso.setMax(Math.max(1, estado.total));
+        binding.adminHotelFotosProgreso.setProgress(estado.confirmadas);
+        binding.adminHotelFotosSubidaEstado.setVisibility(estado.total == 0 ? View.GONE : View.VISIBLE);
+        if (estado.enviando) binding.adminHotelFotosSubidaEstado.setText(getString(R.string.admin_fotos_subiendo,
+                estado.confirmadas + 1, estado.total, estado.confirmadas));
+        else if (pendiente) binding.adminHotelFotosSubidaEstado.setText(getString(R.string.admin_fotos_pendientes,
+                estado.confirmadas, estado.total, estado.error == null ? "" : estado.error));
+        else if (estado.terminada()) binding.adminHotelFotosSubidaEstado.setText(getResources().getQuantityString(
+                R.plurals.admin_fotos_subidas, estado.confirmadas, estado.confirmadas));
+        binding.adminHotelFotosReintentar.setVisibility(pendiente && !estado.enviando ? View.VISIBLE : View.GONE);
+        binding.adminHotelFotosDescartar.setVisibility(pendiente && !estado.enviando ? View.VISIBLE : View.GONE);
+        binding.adminHotelFotosActualizar.setVisibility(pendiente && !estado.enviando ? View.VISIBLE : View.GONE);
+        binding.adminHotelFotosReintentoAyuda.setVisibility(pendiente && !estado.enviando ? View.VISIBLE : View.GONE);
+        actualizarAcciones();
     }
 
     private void quitarFoto(@NonNull String url) {
@@ -347,9 +429,7 @@ public class HotelDatosFragment extends Fragment {
     /**
      * El resultado de agregar o de quitar una fotografía.
      *
-     * <p>Al salir bien se limpia el campo del enlace: si se quedara, el
-     * siguiente toque en "Agregar" registraría otra vez la misma fotografía, y
-     * el hotel acabaría con dos iguales sin que nadie lo haya pedido.
+     * <p>El progreso de varias imágenes se mantiene separado de este aviso final.
      */
     private void pintarFoto(@Nullable UiState<Hotel> estado) {
         actualizarAcciones();
@@ -364,9 +444,11 @@ public class HotelDatosFragment extends Fragment {
                 return;
             case SUCCESS:
                 binding.adminHotelFotoAgregar.setEnabled(true);
-                binding.adminHotelFoto.setText("");
-                avisar(getString(viewModel.fueFotoAgregada()
-                        ? R.string.admin_hotel_foto_agregada : R.string.admin_hotel_foto_quitada));
+                if (viewModel.fueFotoAgregada() && viewModel.cantidadFotosSubidas() > 0)
+                    avisar(getResources().getQuantityString(R.plurals.admin_fotos_subidas,
+                            viewModel.cantidadFotosSubidas(), viewModel.cantidadFotosSubidas()));
+                else avisar(getString(viewModel.fueFotoAgregada()
+                            ? R.string.admin_hotel_foto_agregada : R.string.admin_hotel_foto_quitada));
                 break;
             case EMPTY:
             case ERROR:
@@ -457,8 +539,11 @@ public class HotelDatosFragment extends Fragment {
         if (binding == null || viewModel == null) return;
         boolean habilitado = hotel != null && viewModel.puedeModificar();
         binding.adminHotelEditar.setEnabled(habilitado);
-        binding.adminHotelFotoAgregar.setEnabled(habilitado);
-        binding.adminHotelFotoCampo.setEnabled(habilitado);
+        binding.adminHotelFotoAgregar.setEnabled(habilitado && !selectorAbierto && !viewModel.tieneFotosPendientes()
+                && hotel.getFotos().size() < HotelFirebase.MAX_FOTOS);
+        binding.adminHotelFotosReintentar.setEnabled(habilitado && !selectorAbierto);
+        binding.adminHotelFotosDescartar.setEnabled(habilitado && !selectorAbierto);
+        binding.adminHotelFotosActualizar.setEnabled(habilitado && !selectorAbierto);
         binding.adminHotelLugarAgregar.setEnabled(habilitado);
         binding.adminPublicacionAccion.setEnabled(habilitado
                 && (hotel.isPublicado() || hotel.aptoParaPublicar()));
@@ -475,6 +560,14 @@ public class HotelDatosFragment extends Fragment {
         String mensaje = estado.getMessage();
         return mensaje != null && !mensaje.isEmpty()
                 ? mensaje : getString(R.string.estado_error_descripcion);
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle estado) {
+        super.onSaveInstanceState(estado);
+        estado.putBoolean("selectorFotosAbierto", selectorAbierto);
+        estado.putString("selectorFotosUsuario", selectorUsuario);
+        estado.putString("selectorFotosHotel", selectorHotel);
     }
 
     @Override

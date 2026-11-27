@@ -138,9 +138,30 @@ public class TaxistasJsonTest {
 
     @Test
     public void estadosYAsignacionesIncompatiblesSeRechazan() {
-        rechaza(() -> TaxistasJson.servicio(servicio("CANCELADO"), null));
+        rechaza(() -> TaxistasJson.servicio(servicio("ESTADO_INVALIDO"), null));
         rechaza(() -> TaxistasJson.servicio(servicio("ASIGNADO"), null));
         rechaza(() -> TaxistasJson.servicio(asignado("SOLICITADO", 7), null));
+        rechaza(() -> TaxistasJson.servicio(asignado("CANCELADO", 7), null));
+    }
+
+    @Test
+    public void cancelacionConfirmadaConservaReservaYQrSinCrearConductor() {
+        TaxiService taxi = TaxistasJson.cancelacion(servicio("CANCELADO"), contexto().withApiId("31"));
+        assertEquals(TaxiStatus.CANCELADO, taxi.getEstado());
+        assertEquals("31", taxi.getApiId());
+        assertEquals("reserva-A", taxi.getBookingId());
+        assertEquals("QR-GUARDADO", taxi.getCodigo());
+        assertNull(taxi.getDriver());
+        assertFalse(taxi.getEstado().isActive());
+        assertFalse(taxi.debeMostrarQr());
+        assertFalse(taxi.isValorado());
+    }
+
+    @Test
+    public void cancelacionNoSeConfirmaConRespuestaDeOtroEstadoODeOtroViaje() {
+        rechaza(() -> TaxistasJson.cancelacion(servicio("SOLICITADO"), contexto().withApiId("31")));
+        rechaza(() -> TaxistasJson.cancelacion(servicio("CANCELADO"), contexto().withApiId("99")));
+        rechaza(() -> TaxistasJson.cancelacion(servicio("CANCELADO"), contexto()));
     }
 
     @Test

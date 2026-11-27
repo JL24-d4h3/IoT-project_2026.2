@@ -3,13 +3,11 @@ package org.iot.project.ui.components;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 
@@ -26,7 +24,7 @@ import org.iot.project.utils.PriceFormatter;
  */
 public class RoomCardView extends MaterialCardView {
 
-    private final ImageView imagen;
+    private final HotelImageGalleryView imagen;
     private final TextView nombre;
     private final TextView capacidad;
     private final TextView precio;
@@ -45,6 +43,8 @@ public class RoomCardView extends MaterialCardView {
         LayoutInflater.from(context).inflate(R.layout.view_room_card, this, true);
 
         imagen = findViewById(R.id.room_image);
+        imagen.setAlturaImagen(getResources().getDimensionPixelSize(R.dimen.room_card_image_height));
+        imagen.setDescripcionImagen(getContext().getString(R.string.cd_imagen_habitacion));
         nombre = findViewById(R.id.room_name);
         capacidad = findViewById(R.id.room_capacity);
         precio = findViewById(R.id.room_price);
@@ -56,12 +56,7 @@ public class RoomCardView extends MaterialCardView {
         precio.setText(PriceFormatter.format(room.getPrecioNoche()));
         capacidad.setText(describirCapacidad(room));
 
-        Glide.with(this)
-                .load(room.getFotos().isEmpty() ? null : room.getFotos().get(0))
-                .placeholder(R.drawable.bg_skeleton)
-                .error(R.drawable.ic_search_off)
-                .centerCrop()
-                .into(imagen);
+        imagen.setFotos(room.getFotos());
     }
 
     /**

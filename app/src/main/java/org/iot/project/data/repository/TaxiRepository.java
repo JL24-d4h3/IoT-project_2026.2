@@ -56,6 +56,11 @@ public interface TaxiRepository {
 
     void obtener(@NonNull String taxiId, @NonNull ResultCallback<TaxiService> callback);
 
+    /** El cliente retira su solicitud antes de que un taxista la acepte. */
+    default void cancelar(@NonNull String taxiId, @NonNull ResultCallback<TaxiService> callback) {
+        callback.onError("La cancelación no está disponible en este proveedor de taxis.");
+    }
+
     /** Solo tras finalizar. Escala 1 a 10. */
     void calificar(@NonNull String taxiId, float rating, @NonNull ResultCallback<TaxiService> callback);
 

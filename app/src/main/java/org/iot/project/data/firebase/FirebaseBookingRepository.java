@@ -614,46 +614,116 @@ public final class FirebaseBookingRepository implements BookingRepository {
                                   @NonNull ResultCallback<Review> callback) {
         String uid = cliente(callback);
         if (uid == null || !idValido(bookingId, callback)) return;
-        if (!Float.isFinite(rating) || rating < Review.RATING_MIN || rating > Review.RATING_MAX
-                || comentario == null || comentario.trim().isEmpty() || comentario.trim().length() > 2000) {
-            callback.onError("Indica una valoración de 1 a 10 y un comentario de hasta 2000 caracteres.");
+        final String texto;
+        try {
+            texto = ResenaHotelFirebase.validarPedido(rating, comentario);
+        } catch (IllegalArgumentException error) {
+            callback.onError(error.getMessage());
             return;
         }
-        String texto = comentario.trim();
+        FirebaseFirestore.getInstance().collection("reservas").document(bookingId).get(Source.SERVER)
+                .addOnSuccessListener(documento -> {
+                    if (!clienteVigente(uid, callback)) return;
+                    try {
+                        Booking reserva = leer(documento);
+                        ResenaHotelFirebase.exigirReserva(reserva, uid, reserva.getHotelId());
+                        prepararValoracion(uid, bookingId, reserva.getHotelId(), rating, texto, 0, callback);
+                    } catch (IllegalArgumentException error) {
+                        callback.onError(error.getMessage());
+                    }
+                }).addOnFailureListener(error -> fallo(uid, error, callback));
+    }
+
+    /**
+     * Lee también las reseñas antiguas que todavía no tenían un agregado. La
+     * revisión se lee antes de la consulta y se comprueba dentro de la
+     * transacción; otra valoración concurrente obliga a reconstruir el resumen.
+     */
+    private void prepararValoracion(String uid, String bookingId, String hotelId, float rating,
+                                    String texto, int intento, ResultCallback<Review> callback) {
+        if (!clienteVigente(uid, callback)) return;
         FirebaseFirestore db = FirebaseFirestore.getInstance();
-        DocumentReference referencia = db.collection("reservas").document(bookingId);
-        db.runTransaction(transaccion -> {
-            exigirSesion(uid);
-            User usuario = PerfilFirebase.usuario(uid, "", transaccion.get(db.collection("usuarios").document(uid)).getData());
-            if (usuario.getRol() != Role.CLIENTE || SessionManager.getRolActivo() != Role.CLIENTE) {
-                throw new IllegalArgumentException("Inicia sesión como cliente para valorar tu reserva.");
+        DocumentReference hotel = db.collection("hoteles").document(hotelId);
+        hotel.get(Source.SERVER).addOnSuccessListener(ficha -> {
+            if (!clienteVigente(uid, callback)) return;
+            final long revision;
+            try {
+                revision = ResenaHotelFirebase.revision(ficha.getData());
+            } catch (IllegalArgumentException error) {
+                callback.onError(error.getMessage());
+                return;
             }
-            Booking reserva = leer(transaccion.get(referencia));
-            propia(reserva, uid);
-            if (reserva.getEstado() != BookingStatus.FINALIZADA) {
-                throw new IllegalArgumentException("Solo puedes valorar una estadía finalizada.");
-            }
-            if (reserva.getValoracion() != null) {
-                Review previa = reserva.getValoracion();
-                if (Math.abs(previa.getRating() - rating) > 0.001 || !previa.getComentario().equals(texto)) {
-                    throw new IllegalArgumentException("Esta estadía ya tiene una valoración registrada.");
+            hotel.collection("resenas").get(Source.SERVER).addOnSuccessListener(resultado -> {
+                if (!clienteVigente(uid, callback)) return;
+                List<Review> anteriores = new ArrayList<>();
+                try {
+                    for (DocumentSnapshot documento : resultado) {
+                        anteriores.add(ResenaHotelFirebase.desde(documento.getId(), hotelId, documento.getData()));
+                    }
+                } catch (IllegalArgumentException error) {
+                    callback.onError("El hotel tiene una reseña inválida. Contacta al administrador para revisarla.");
+                    return;
                 }
-                return previa;
-            }
-            String nombre = usuario.getNombreCompleto().trim();
-            Review valoracion = new Review(bookingId, reserva.getHotelId(), nombre.isEmpty() ? "Cliente" : nombre,
-                    rating, texto, LocalDate.now()).withAutorFoto(usuario.getFotoUrl());
-            Map<String, Object> datos = BookingFirebase.valoracion(valoracion);
-            datos.put("clienteId", uid);
-            datos.put("bookingId", bookingId);
-            datos.put("creadoEn", FieldValue.serverTimestamp());
-            exigirSesion(uid);
-            transaccion.set(db.collection("hoteles").document(reserva.getHotelId()).collection("resenas").document(bookingId), datos);
-            transaccion.update(referencia, "valoracion", BookingFirebase.valoracion(valoracion),
-                    "actualizadoEn", FieldValue.serverTimestamp());
-            return valoracion;
-        }).addOnSuccessListener(valoracion -> {
-            if (vigente(uid, callback)) callback.onExito(valoracion);
+                DocumentReference referencia = db.collection("reservas").document(bookingId);
+                DocumentReference resena = hotel.collection("resenas").document(bookingId);
+                db.<Review>runTransaction(transaccion -> {
+                    exigirSesion(uid);
+                    User usuario = PerfilFirebase.usuario(uid, "", transaccion.get(db.collection("usuarios")
+                            .document(uid)).getData());
+                    if (usuario.getRol() != Role.CLIENTE || SessionManager.getRolActivo() != Role.CLIENTE) {
+                        throw new IllegalArgumentException("Inicia sesión como cliente para valorar tu reserva.");
+                    }
+                    Booking reserva = leer(transaccion.get(referencia));
+                    ResenaHotelFirebase.exigirReserva(reserva, uid, hotelId);
+                    DocumentSnapshot actual = transaccion.get(hotel);
+                    DocumentSnapshot publicada = transaccion.get(resena);
+                    if (ResenaHotelFirebase.revision(actual.getData()) != revision) return null;
+                    Review valoracion = reserva.getValoracion();
+                    if (valoracion != null) ResenaHotelFirebase.exigirMismoPedido(valoracion, rating, texto);
+                    if (publicada.exists()) {
+                        Review previa = ResenaHotelFirebase.desde(bookingId, hotelId, publicada.getData());
+                        if (!uid.equals(publicada.getString("clienteId"))) {
+                            throw new IllegalArgumentException("Esta reseña pertenece a otra cuenta.");
+                        }
+                        ResenaHotelFirebase.exigirMismoPedido(previa, rating, texto);
+                        valoracion = previa;
+                    }
+                    if (valoracion == null) {
+                        String nombre = usuario.getNombreCompleto().trim();
+                        valoracion = new Review(bookingId, hotelId, nombre.isEmpty() ? "Cliente" : nombre,
+                                rating, texto, LocalDate.now()).withAutorFoto(usuario.getFotoUrl());
+                    }
+                    ResenaHotelFirebase.Resumen resumen = ResenaHotelFirebase.resumir(anteriores, valoracion);
+                    exigirSesion(uid);
+                    if (!publicada.exists()) {
+                        Map<String, Object> datos = ResenaHotelFirebase.datos(valoracion, uid);
+                        datos.put("creadoEn", FieldValue.serverTimestamp());
+                        transaccion.set(resena, datos);
+                    }
+                    if (reserva.getValoracion() == null) {
+                        transaccion.update(referencia, "valoracion", BookingFirebase.valoracion(valoracion),
+                                "actualizadoEn", FieldValue.serverTimestamp());
+                    }
+                    transaccion.update(hotel, "rating", resumen.promedio, "numReviews", resumen.cantidad,
+                            "ratingSuma", resumen.suma, "resenasRevision", revision + 1,
+                            "actualizadoEn", FieldValue.serverTimestamp());
+                    return valoracion;
+                }).addOnSuccessListener(valoracion -> {
+                    if (!clienteVigente(uid, callback)) return;
+                    if (valoracion != null) callback.onExito(valoracion);
+                    else if (intento < 4) prepararValoracion(uid, bookingId, hotelId, rating, texto, intento + 1, callback);
+                    else callback.onError("El hotel recibió otra valoración al mismo tiempo. Vuelve a enviar tu reseña.");
+                }).addOnFailureListener(error -> fallo(uid, error, callback));
+            }).addOnFailureListener(error -> fallo(uid, error, callback));
         }).addOnFailureListener(error -> fallo(uid, error, callback));
+    }
+
+    private static boolean clienteVigente(String uid, ResultCallback<?> callback) {
+        if (!vigente(uid, callback)) return false;
+        if (SessionManager.getRolActivo() != Role.CLIENTE) {
+            callback.onError("La sesión cambió. Inicia sesión como cliente para valorar tu reserva.");
+            return false;
+        }
+        return true;
     }
 }

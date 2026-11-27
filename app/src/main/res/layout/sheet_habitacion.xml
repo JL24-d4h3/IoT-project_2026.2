@@ -206,6 +206,66 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
+                style="@style/TextAppearance.App.H3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/habitacion_fotos_titulo" />
+
+            <TextView
+                android:id="@+id/habitacion_fotos_resumen"
+                style="@style/TextAppearance.App.BodySecondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/habitacion_fotos_primero" />
+
+            <org.iot.project.ui.components.HotelImageGalleryView
+                android:id="@+id/habitacion_fotos_galeria"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_marginTop="@dimen/space_sm"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/habitacion_fotos_seleccionar"
+                style="@style/Widget.App.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/habitacion_fotos_seleccionar" />
+
+            <ProgressBar
+                android:id="@+id/habitacion_fotos_progreso"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/habitacion_fotos_estado"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/habitacion_fotos_reintentar"
+                style="@style/Widget.App.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/habitacion_fotos_reintentar"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/habitacion_fotos_descartar"
+                style="@style/Widget.App.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/habitacion_fotos_descartar"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/habitacion_error"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sa_busqueda_usuarios">Buscar por nombre, correo o documento</string>
+    <string name="sa_busqueda_hoteles">Buscar hotel, ubicación o administrador</string>
+    <string name="sa_busqueda_sin_resultados">Sin coincidencias</string>
+    <string name="sa_busqueda_usuarios_sin_resultados">Prueba otro nombre, correo o documento, o cambia el filtro de rol.</string>
+    <string name="sa_busqueda_usuarios_rol_vacio">No hay cuentas con este rol. Elige otro filtro para ver las demás.</string>
+    <string name="sa_busqueda_hoteles_sin_resultados">Prueba otro nombre, ubicación o administrador, o cambia el filtro de publicación.</string>
+</resources>

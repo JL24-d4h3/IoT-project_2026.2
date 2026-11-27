@@ -18,6 +18,7 @@ import org.iot.project.data.repository.SuperadminRepository;
 import org.iot.project.models.Cuenta;
 import org.iot.project.models.Role;
 import org.iot.project.models.User;
+import org.iot.project.utils.BusquedaTexto;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,6 +32,7 @@ public class SuperadminUsuariosViewModel extends ViewModel {
     private final MutableLiveData<UiState<List<User>>> contenido = new MutableLiveData<>();
     private final MutableLiveData<UiState<User>> cambio = new MutableLiveData<>();
     private final MutableLiveData<String> errorSeguimiento = new MutableLiveData<>();
+    private final MutableLiveData<String> consulta = new MutableLiveData<>("");
     private final MutableLiveData<Set<String>> pendientes =
             new MutableLiveData<>(Collections.emptySet());
     private final Set<String> cambiando = new HashSet<>();
@@ -57,6 +59,8 @@ public class SuperadminUsuariosViewModel extends ViewModel {
     public LiveData<String> getErrorSeguimiento() { return errorSeguimiento; }
     public LiveData<Set<String>> getPendientes() { return pendientes; }
     @Nullable public Role getFiltro() { return filtro; }
+    public LiveData<String> getConsulta() { return consulta; }
+    public boolean tieneBusqueda() { return !BusquedaTexto.normalizar(consulta.getValue()).isEmpty(); }
 
     public void iniciarSeguimiento() {
         visible = true;
@@ -81,6 +85,7 @@ public class SuperadminUsuariosViewModel extends ViewModel {
         cerrarEscucha();
         contexto++;
         uid = actual;
+        filtro = null;
         todas = Collections.emptyList();
         datosRecibidos = false;
         cambiando.clear();
@@ -89,6 +94,7 @@ public class SuperadminUsuariosViewModel extends ViewModel {
         cambio.setValue(null);
         errorSeguimiento.setValue(null);
         contenido.setValue(UiState.loading());
+        consulta.setValue("");
         conectar();
     }
 
@@ -126,11 +132,27 @@ public class SuperadminUsuariosViewModel extends ViewModel {
         if (datosRecibidos) publicar();
     }
 
-    private void publicar() {
+    public void buscar(@Nullable String texto) {
+        String nueva = texto == null ? "" : texto;
+        if (Objects.equals(consulta.getValue(), nueva)) return;
+        consulta.setValue(nueva);
+        if (datosRecibidos) publicar();
+    }
+
+    static List<User> seleccionar(@NonNull List<User> todas, @Nullable Role filtro,
+                                  @Nullable String consulta) {
         List<User> visibles = new ArrayList<>();
         for (User usuario : todas) {
-            if (filtro == null || usuario.getRol() == filtro) visibles.add(usuario);
+            if ((filtro == null || usuario.getRol() == filtro)
+                    && BusquedaTexto.coincide(consulta, usuario.getNombreCompleto(), usuario.getEmail(),
+                    usuario.getId(), usuario.getTelefono(), usuario.getNumeroDocumento(),
+                    usuario.getRol().getDisplayName())) visibles.add(usuario);
         }
+        return visibles;
+    }
+
+    private void publicar() {
+        List<User> visibles = seleccionar(todas, filtro, consulta.getValue());
         contenido.setValue(visibles.isEmpty() ? UiState.empty() : UiState.success(visibles));
     }
 
