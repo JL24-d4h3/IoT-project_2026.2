@@ -16,7 +16,7 @@ spring:
       # "update" crea las tablas que falten. El script database/schema.sql es la
       # alternativa si prefieres crear el esquema a mano desde MySQL Workbench.
       ddl-auto: ${DB_DDL_AUTO:none}
-    open-in-view: false
+    open-in-view: true
     show-sql: false
     properties:
       hibernate:
