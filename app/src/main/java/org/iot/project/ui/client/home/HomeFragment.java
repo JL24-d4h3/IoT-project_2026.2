@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import org.iot.project.R;
 import org.iot.project.core.UiState;
 import org.iot.project.core.AvisosClienteViewModel;
+import org.iot.project.core.FavoritosViewModel;
 import org.iot.project.databinding.FragmentHomeBinding;
 import org.iot.project.models.Hotel;
 import org.iot.project.models.User;
@@ -23,6 +24,7 @@ import org.iot.project.ui.components.LoadingSkeletonView;
 import org.iot.project.utils.InsetUtils;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Pantalla de inicio del cliente.
@@ -36,6 +38,7 @@ public class HomeFragment extends Fragment {
     private FragmentHomeBinding binding;
     private HomeViewModel viewModel;
     private HotelAdapter adaptador;
+    private FavoritosViewModel favoritosViewModel;
 
     @Nullable
     @Override
@@ -66,16 +69,20 @@ public class HomeFragment extends Fragment {
     public void onResume() {
         super.onResume();
         viewModel.cargar();
+        favoritosViewModel.iniciar();
     }
 
     @Override
     public void onPause() {
         viewModel.suspender();
+        favoritosViewModel.detener();
         super.onPause();
     }
 
     private void configurarLista() {
         adaptador = new HotelAdapter(this::abrirHotel);
+        adaptador.setOnFavoriteClickListener((hotel, esFavorito) ->
+                favoritosViewModel.alternar(hotel.getId()));
         binding.listHotels.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.listHotels.setAdapter(adaptador);
         binding.listHotels.setHasFixedSize(true);
@@ -105,6 +112,12 @@ public class HomeFragment extends Fragment {
         viewModel.getUsuario().observe(getViewLifecycleOwner(), this::pintarSaludo);
         new ViewModelProvider(requireActivity()).get(AvisosClienteViewModel.class)
                 .getSinLeer().observe(getViewLifecycleOwner(), this::pintarAvisos);
+        favoritosViewModel = new ViewModelProvider(requireActivity()).get(FavoritosViewModel.class);
+        favoritosViewModel.getFavoritos().observe(getViewLifecycleOwner(), this::pintarFavoritos);
+    }
+
+    private void pintarFavoritos(@NonNull Set<String> favoritos) {
+        adaptador.setFavoritos(favoritos);
     }
 
     private void pintarAvisos(@Nullable Integer cantidad) {

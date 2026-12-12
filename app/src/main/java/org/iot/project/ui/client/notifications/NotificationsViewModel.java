@@ -107,9 +107,12 @@ public class NotificationsViewModel extends ViewModel {
         String uid = cuentaId;
         long solicitud = generacion;
         if (uid == null || !vigente(uid, solicitud)) return;
-        UiState<List<AppNotification>> actual = notificaciones.getValue();
-        // Un diff del adaptador anterior puede terminar tras una recarga o cambio de cuenta.
-        if (actual == null || !actual.isSuccess() || actual.requireData() != entregadas) return;
+        // No se exige que 'entregadas' sea exactamente la lista vigente: Firestore puede
+        // entregar dos avisos seguidos para la misma escritura (cache local y luego
+        // confirmacion del servidor), y una comprobacion por identidad de objeto dejaba
+        // sin marcar el aviso que llegaba en el segundo, dejando el contador detenido en 1.
+        // 'vigente' ya cubre un cambio de cuenta, y 'lecturasSolicitadas' evita reenviar
+        // un mismo id dos veces.
         List<String> ids = new ArrayList<>();
         for (AppNotification notificacion : entregadas) {
             if (!notificacion.isLeida() && lecturasSolicitadas.add(notificacion.getId())) {

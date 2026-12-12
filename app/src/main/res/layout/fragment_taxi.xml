@@ -436,6 +436,36 @@
                         tools:text="Av. Malecón Cisneros 1240, Miraflores" />
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <!-- Vista, no edita: las coordenadas siempre son las del hotel
+                     (RT-011). Oculto hasta que el hotel de la reserva carga. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/taxi_mapa_formulario_card"
+                    style="@style/Widget.App.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/space_base">
+
+                        <org.iot.project.ui.components.TrackingMapView
+                            android:id="@+id/taxi_mapa_formulario"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/map_height" />
+
+                        <TextView
+                            style="@style/TextAppearance.App.Caption"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_xs"
+                            android:text="@string/taxi_mapa_formulario_nota" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/taxi_campo_destino"
                     style="@style/Widget.App.TextInput"

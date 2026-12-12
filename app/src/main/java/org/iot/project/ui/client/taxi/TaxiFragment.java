@@ -59,6 +59,8 @@ import java.util.Locale;
  */
 public class TaxiFragment extends Fragment {
 
+    private static final String ESTADO_MAPA_FORMULARIO = "taxi_mapa_formulario_estado";
+
     private static final String TAG_FECHA = "selector_fecha_taxi";
     private static final String TAG_HORA = "selector_hora_taxi";
 
@@ -110,6 +112,8 @@ public class TaxiFragment extends Fragment {
     public void onViewCreated(@NonNull View vista, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(vista, savedInstanceState);
         binding.taxiMapa.onCreate(savedInstanceState);
+        binding.taxiMapaFormulario.onCreate(savedInstanceState == null ? null
+                : savedInstanceState.getBundle(ESTADO_MAPA_FORMULARIO));
         InsetUtils.applyTopPadding(binding.header);
 
         binding.header.setTitulo(R.string.taxi_titulo);
@@ -165,24 +169,24 @@ public class TaxiFragment extends Fragment {
 
     @Override public void onStart() {
         super.onStart();
-        if (binding != null) binding.taxiMapa.onStart();
+        if (binding != null) { binding.taxiMapa.onStart(); binding.taxiMapaFormulario.onStart(); }
         if (viewModel != null) viewModel.iniciarSeguimiento();
     }
 
     @Override public void onResume() {
         super.onResume();
-        if (binding != null) binding.taxiMapa.onResume();
+        if (binding != null) { binding.taxiMapa.onResume(); binding.taxiMapaFormulario.onResume(); }
     }
 
     @Override public void onPause() {
-        if (binding != null) binding.taxiMapa.onPause();
+        if (binding != null) { binding.taxiMapa.onPause(); binding.taxiMapaFormulario.onPause(); }
         super.onPause();
     }
 
     @Override public void onStop() {
         guardarBorrador();
         if (viewModel != null) viewModel.detenerSeguimiento();
-        if (binding != null) binding.taxiMapa.onStop();
+        if (binding != null) { binding.taxiMapa.onStop(); binding.taxiMapaFormulario.onStop(); }
         super.onStop();
     }
 
@@ -565,6 +569,7 @@ public class TaxiFragment extends Fragment {
     private void pintarHotel(@Nullable UiState<Hotel> estado) {
         if (estado == null) {
             binding.taxiFormPrecio.setText(R.string.taxi_real_precio_reserva);
+            binding.taxiMapaFormularioCard.setVisibility(View.GONE);
             return;
         }
         switch (estado.getStatus()) {
@@ -577,15 +582,21 @@ public class TaxiFragment extends Fragment {
                 reservaElegida = viewModel.getReservaElegida();
                 restaurarBorrador();
                 configurarPasajeros();
+                // Siempre es el hotel (RT-011): aquí se confirma visualmente, no se elige.
+                binding.taxiMapaFormularioCard.setVisibility(View.VISIBLE);
+                binding.taxiMapaFormulario.setRecojo(estado.getData().getLatitud(),
+                        estado.getData().getLongitud());
                 break;
             case ERROR:
                 // Sin hotel no hay coordenadas, y sin coordenadas el repositorio
                 // rechaza la solicitud: mejor decirlo ahora que al confirmar.
                 binding.taxiCampoRecogida.setError(estado.getMessage());
                 binding.taxiFormPrecio.setText(R.string.taxi_real_precio_reserva);
+                binding.taxiMapaFormularioCard.setVisibility(View.GONE);
                 break;
             default:
                 binding.taxiFormPrecio.setText(R.string.taxi_real_precio_cargando);
+                binding.taxiMapaFormularioCard.setVisibility(View.GONE);
                 break;
         }
     }
@@ -767,7 +778,14 @@ public class TaxiFragment extends Fragment {
     public void onSaveInstanceState(@NonNull Bundle salida) {
         guardarBorrador();
         salida.putBoolean("taxiArgumentoEnfocado", argumentoEnfocado);
-        if (binding != null) binding.taxiMapa.onSaveInstanceState(salida);
+        if (binding != null) {
+            binding.taxiMapa.onSaveInstanceState(salida);
+            // Bundle propio: TrackingMapView siempre usa la misma clave interna, y
+            // guardar los dos mapas en el bundle de la pantalla la pisaria dos veces.
+            Bundle estadoFormulario = new Bundle();
+            binding.taxiMapaFormulario.onSaveInstanceState(estadoFormulario);
+            salida.putBundle(ESTADO_MAPA_FORMULARIO, estadoFormulario);
+        }
         super.onSaveInstanceState(salida);
     }
 
@@ -811,7 +829,7 @@ public class TaxiFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        if (binding != null) binding.taxiMapa.onDestroy();
+        if (binding != null) { binding.taxiMapa.onDestroy(); binding.taxiMapaFormulario.onDestroy(); }
         super.onDestroyView();
         tarjetasReserva.clear();
         binding = null;
@@ -820,6 +838,6 @@ public class TaxiFragment extends Fragment {
     @Override
     public void onLowMemory() {
         super.onLowMemory();
-        if (binding != null) binding.taxiMapa.onLowMemory();
+        if (binding != null) { binding.taxiMapa.onLowMemory(); binding.taxiMapaFormulario.onLowMemory(); }
     }
 }

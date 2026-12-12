@@ -31,6 +31,8 @@ import java.util.UUID;
 /** Solicitud y seguimiento del taxi, conservando el borrador durante una recreación. */
 public class TaxiViewModel extends ViewModel {
 
+    private static final String ESTADO_INICIAL_DESTINO = "Aeropuerto Jorge Chávez - Lima";
+
     public static final class Estado {
         @Nullable public final TaxiService activo;
         /** Viaje que se muestra en detalle; puede estar finalizado sin ser un activo. */
@@ -500,7 +502,16 @@ public class TaxiViewModel extends ViewModel {
     }
 
     public String getOrigen() { String valor = guardado.get("taxiOrigen"); return valor == null ? "" : valor; }
-    public String getDestino() { String valor = guardado.get("taxiDestino"); return valor == null ? "" : valor; }
+    /**
+     * RT-011: el servicio siempre es hacia un aeropuerto, nunca a otro destino.
+     * Se precompleta con uno editable en vez de dejar el campo vacío: no hay
+     * coordenadas detrás de este texto, es solo la referencia que lee el
+     * taxista.
+     */
+    public String getDestino() {
+        String valor = guardado.get("taxiDestino");
+        return valor == null ? ESTADO_INICIAL_DESTINO : valor;
+    }
     public LocalDate getFecha() { Long valor = guardado.get("taxiFecha"); return valor == null ? LocalDate.now().plusDays(1) : LocalDate.ofEpochDay(valor); }
     public LocalTime getHora() { Integer valor = guardado.get("taxiHora"); return valor == null ? LocalTime.of(9, 0) : LocalTime.ofSecondOfDay(valor); }
     public int getPasajeros() { Integer valor = guardado.get("taxiPasajeros"); return valor == null ? 1 : valor; }

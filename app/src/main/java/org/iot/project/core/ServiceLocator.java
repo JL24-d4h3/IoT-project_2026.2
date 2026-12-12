@@ -1,6 +1,7 @@
 package org.iot.project.core;
 
 import org.iot.project.data.firebase.FirebaseAccesoRepository;
+import org.iot.project.data.firebase.FirebaseFavoritosRepository;
 import org.iot.project.data.firebase.FirebaseUserRepository;
 import org.iot.project.data.firebase.FirebaseHotelRepository;
 import org.iot.project.data.firebase.FirebaseSuperadminRepository;
@@ -11,6 +12,7 @@ import org.iot.project.data.rest.AccesoTaxistaRest;
 import org.iot.project.data.rest.TaxiApiRepository;
 import org.iot.project.data.rest.TaxistasAdminApiRepository;
 import org.iot.project.data.repository.AccesoRepository;
+import org.iot.project.data.repository.FavoritosRepository;
 import org.iot.project.data.repository.BookingRepository;
 import org.iot.project.data.repository.ChatRepository;
 import org.iot.project.data.repository.GestionHotelRepository;
@@ -35,6 +37,7 @@ import org.iot.project.data.repository.UserRepository;
 public final class ServiceLocator {
 
     private static final FirebaseHotelRepository HOTELES = new FirebaseHotelRepository();
+    private static final FavoritosRepository FAVORITOS = new FirebaseFavoritosRepository();
     private static final BookingRepository RESERVAS = new FirebaseBookingRepository();
     private static final TaxiRepository TAXIS = new TaxiApiRepository();
     private static final TaxistasAdminRepository TAXISTAS_ADMIN = new TaxistasAdminApiRepository();
@@ -46,6 +49,10 @@ public final class ServiceLocator {
     private static final SuperadminRepository SUPERADMIN = new FirebaseSuperadminRepository(HOTELES, TAXISTAS_ADMIN);
 
     private ServiceLocator() {
+    }
+
+    public static FavoritosRepository favoritos() {
+        return FAVORITOS;
     }
 
     public static HotelRepository hoteles() {

@@ -1,6 +1,7 @@
 package org.iot.project.ui.auth.login;
 
 import android.content.MutableContextWrapper;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.view.LayoutInflater;
@@ -53,6 +54,23 @@ import org.iot.project.utils.InsetUtils;
 public class LoginFragment extends Fragment {
 
     /**
+     * El teclado puede cubrir el campo aunque haya espacio para desplazarse:
+     * algunos teclados reportan su alto al sistema un instante despues de
+     * aparecer, y el desplazamiento automatico del ScrollView ya calculo con
+     * el alto anterior. Pedirlo de nuevo al enfocar, con un pequeno retraso,
+     * no depende de esa carrera.
+     */
+    private void asegurarVisibleAlEnfocar(@NonNull EditText campo) {
+        campo.setOnFocusChangeListener((v, tieneFoco) -> {
+            if (!tieneFoco) return;
+            v.postDelayed(() -> {
+                if (!isAdded() || binding == null) return;
+                v.requestRectangleOnScreen(new Rect(0, 0, v.getWidth(), v.getHeight()), false);
+            }, 250);
+        });
+    }
+
+    /**
      * Clave con la que el registro devuelve el correo recien creado.
      *
      * <p>Vive aqui y no en el registro porque el campo que se rellena es de esta
@@ -78,7 +96,9 @@ public class LoginFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View vista, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(vista, savedInstanceState);
-        InsetUtils.applySystemBarsPadding(binding.getRoot());
+        InsetUtils.applyImeAndSystemBarsPadding(binding.getRoot());
+        asegurarVisibleAlEnfocar(binding.loginContrasena);
+        asegurarVisibleAlEnfocar(binding.loginCorreo);
 
         viewModel = new ViewModelProvider(this).get(LoginViewModel.class);
         bloqueoRetroceso = new OnBackPressedCallback(viewModel.estaCargando()) {

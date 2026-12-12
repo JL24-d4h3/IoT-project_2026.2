@@ -4,6 +4,7 @@
     <string name="taxi_real_reserva_requerida">Necesitas una reserva confirmada, activa o finalizada cuya fecha de salida aún no haya pasado. Cada reserva permite solicitar un traslado.</string>
     <string name="taxi_real_reintentar_reservas">Volver a consultar reservas</string>
     <string name="taxi_real_recojo_hotel">El punto del mapa será la ubicación de tu hotel. Puedes añadir aquí una referencia para el recojo.</string>
+    <string name="taxi_mapa_formulario_nota">Así se ve el punto de recojo en el mapa del taxista.</string>
     <string name="taxi_real_horario_reserva">El traslado debe ser en una fecha y hora futuras dentro de tu estancia, incluido el día de salida.</string>
     <string name="taxi_real_pasajeros_limite">Hasta %1$d pasajeros, según los huéspedes de tu reserva.</string>
     <string name="taxi_real_precio_reserva">Elige una reserva para consultar la tarifa del traslado.</string>

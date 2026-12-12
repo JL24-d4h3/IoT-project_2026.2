@@ -71,7 +71,7 @@ public class RegistroFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View vista, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(vista, savedInstanceState);
-        InsetUtils.applySystemBarsPadding(binding.getRoot());
+        InsetUtils.applyImeAndSystemBarsPadding(binding.getRoot());
         binding.registroContrasena.setSaveEnabled(false);
         binding.registroContrasenaRepetir.setSaveEnabled(false);
 

@@ -12,6 +12,9 @@ import org.iot.project.databinding.ItemHotelCardBinding;
 import org.iot.project.models.Hotel;
 import org.iot.project.ui.components.HotelCardView;
 
+import java.util.Collections;
+import java.util.Set;
+
 /**
  * Lista de hoteles, compartida por Inicio, Buscar, Recomendados y Favoritos.
  *
@@ -34,6 +37,8 @@ public class HotelAdapter extends ListAdapter<Hotel, HotelAdapter.HotelViewHolde
     private final OnHotelClickListener oyenteSeleccion;
     private HotelCardView.OnFavoriteClickListener oyenteFavorito;
     private boolean mostrarPrecio = true;
+    /** IDs de hotel favoritos; se consulta al pintar cada tarjeta, no al tocar el corazón. */
+    private Set<String> favoritos = Collections.emptySet();
 
     private static final DiffUtil.ItemCallback<Hotel> COMPARADOR =
             new DiffUtil.ItemCallback<Hotel>() {
@@ -62,6 +67,16 @@ public class HotelAdapter extends ListAdapter<Hotel, HotelAdapter.HotelViewHolde
 
     public void setMostrarPrecio(boolean mostrarPrecio) {
         this.mostrarPrecio = mostrarPrecio;
+    }
+
+    /**
+     * Actualiza qué tarjetas se ven como favoritas, sin reordenar ni volver a
+     * pedir la lista: solo repinta el corazón de las que ya están en pantalla.
+     */
+    public void setFavoritos(@NonNull Set<String> favoritos) {
+        if (this.favoritos.equals(favoritos)) return;
+        this.favoritos = favoritos;
+        notifyItemRangeChanged(0, getItemCount());
     }
 
     @NonNull
@@ -95,6 +110,7 @@ public class HotelAdapter extends ListAdapter<Hotel, HotelAdapter.HotelViewHolde
         void bind(@NonNull Hotel hotel) {
             binding.hotelCard.bind(hotel);
             binding.hotelCard.setMostrarPrecio(mostrarPrecio);
+            binding.hotelCard.setEsFavorito(favoritos.contains(hotel.getId()));
             binding.hotelCard.setOnFavoriteClickListener(oyenteFavorito);
         }
     }

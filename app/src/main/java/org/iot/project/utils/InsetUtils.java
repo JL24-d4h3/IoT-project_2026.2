@@ -70,6 +70,30 @@ public final class InsetUtils {
     }
 
     /**
+     * Como {@link #applySystemBarsPadding}, pero además reserva espacio para el
+     * teclado quemuestra la aplicacion (IME).
+     *
+     * <p>Con borde a borde, {@code adjustResize} en el manifiesto ya no reacomoda
+     * la ventana por si solo: hay que sumar el inset del teclado a mano, o el
+     * teclado tapa el campo que se esta editando, especialmente en formularios
+     * cortos como el inicio de sesion. Se usa el padding inferior mas alto entre
+     * barras de sistema y teclado, porque solo uno de los dos esta presente a la
+     * vez.
+     */
+    public static void applyImeAndSystemBarsPadding(@NonNull View view) {
+        final int initialTop = view.getPaddingTop();
+        final int initialBottom = view.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets teclado = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+            v.setPadding(v.getPaddingLeft(), initialTop + bars.top,
+                    v.getPaddingRight(), initialBottom + Math.max(bars.bottom, teclado.bottom));
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(view);
+    }
+
+    /**
      * Deja pasar los insets a los hijos sin consumirlos. Necesario en el
      * contenedor que envuelve al NavHostFragment: si lo consumiera, ninguna
      * pantalla los recibiria.
