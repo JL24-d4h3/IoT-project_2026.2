@@ -254,6 +254,8 @@
     <string name="pago_tarjeta_error_numero">Revisa el número de tarjeta</string>
     <string name="pago_tarjeta_error_vencimiento">Fecha inválida o vencida</string>
     <string name="pago_tarjeta_error_cvv">CVV inválido</string>
+    <string name="pago_guardar_tarjeta">Guardar esta tarjeta para mis próximos pagos</string>
+    <string name="pago_guardar_tarjeta_error">Tu pago sí se procesó, pero no pudimos guardar la tarjeta. Puedes intentarlo otra vez desde tu perfil.</string>
     <string name="pago_confirmar">Pagar %1$s</string>
     <string name="pago_confirmado_titulo">Pago registrado</string>
     <string name="pago_confirmado_mensaje">%1$s quedó confirmada. Te esperamos el %2$s.</string>

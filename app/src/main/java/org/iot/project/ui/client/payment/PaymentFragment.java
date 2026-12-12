@@ -25,6 +25,11 @@ import org.iot.project.core.UiState;
 import org.iot.project.databinding.FragmentPaymentBinding;
 import org.iot.project.models.Booking;
 import org.iot.project.models.Card;
+import org.iot.project.models.User;
+import org.iot.project.core.ResultCallback;
+import org.iot.project.core.SessionManager;
+import android.widget.Toast;
+import java.util.UUID;
 import org.iot.project.models.Hotel;
 import org.iot.project.ui.components.PriceBreakdownView;
 import org.iot.project.utils.DateFormatter;
@@ -221,8 +226,34 @@ public class PaymentFragment extends Fragment {
         if (TAG_TARJETA_NUEVA.equals(metodo)) {
             metodo = validarTarjetaNueva();
             if (metodo == null) return;
+            if (binding.pagoGuardarTarjeta.isChecked()) guardarNuevaTarjeta();
         }
         viewModel.pagar(metodo);
+    }
+
+    /**
+     * Guarda marca y últimos cuatro dígitos de la tarjeta tecleada. No espera al
+     * pago: si el guardado falla, el pago sigue su curso y solo se avisa.
+     */
+    private void guardarNuevaTarjeta() {
+        String uid = SessionManager.getUsuarioId();
+        if (uid == null) return;
+        String numero = String.valueOf(binding.pagoTarjetaNumero.getText());
+        String digitos = TarjetaSimulada.soloDigitos(
+                String.valueOf(binding.pagoTarjetaVencimiento.getText()));
+        String expiracion = digitos.length() == 4
+                ? digitos.substring(0, 2) + "/" + digitos.substring(2) : "";
+        Card tarjeta = new Card(UUID.randomUUID().toString(), TarjetaSimulada.marca(numero),
+                TarjetaSimulada.ultimos4(numero), "", expiracion);
+        ServiceLocator.usuarios().guardarTarjeta(uid, tarjeta, new ResultCallback<User>() {
+            @Override public void onExito(@NonNull User actualizado) { }
+            @Override public void onError(@NonNull String mensaje) {
+                if (isAdded()) {
+                    Toast.makeText(requireContext(), R.string.pago_guardar_tarjeta_error,
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 
     /**

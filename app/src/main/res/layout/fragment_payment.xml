@@ -164,6 +164,13 @@
                                         android:saveEnabled="false" />
                                 </com.google.android.material.textfield.TextInputLayout>
                             </LinearLayout>
+
+                            <CheckBox
+                                android:id="@+id/pago_guardar_tarjeta"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_sm"
+                                android:text="@string/pago_guardar_tarjeta" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>

@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Source;
@@ -63,7 +64,7 @@ public final class FirebaseUserRepository implements UserRepository {
                         callback.onError(SESION_CAMBIADA);
                         return;
                     }
-                    callback.onExito(perfil);
+                    cargarTarjetas(usuarioId, perfil, callback);
                 })
                 .addOnFailureListener(error -> callback.onError(mismaSesion(usuarioId)
                         ? FirebaseErrores.mensaje(error) : SESION_CAMBIADA));
@@ -101,7 +102,49 @@ public final class FirebaseUserRepository implements UserRepository {
     @Override
     public void guardarTarjeta(@NonNull String usuarioId, @NonNull Card tarjeta,
                                @NonNull ResultCallback<User> callback) {
-        callback.onError(TARJETAS_PENDIENTES);
+        if (!mismaSesion(usuarioId)) {
+            callback.onError(SESION_REQUERIDA);
+            return;
+        }
+        // RC-011: solo marca y últimos cuatro dígitos. Nunca el número completo ni el CVV.
+        String ultimos4 = tarjeta.getUltimos4() == null ? "" : tarjeta.getUltimos4();
+        if (!ultimos4.matches("\\d{4}") || tarjeta.getMarca() == null || tarjeta.getMarca().isEmpty()) {
+            callback.onError("Revisa los datos de la tarjeta antes de guardarla.");
+            return;
+        }
+        Map<String, Object> datos = new HashMap<>();
+        datos.put("marca", tarjeta.getMarca());
+        datos.put("ultimos4", ultimos4);
+        datos.put("titular", tarjeta.getTitular() == null ? "" : tarjeta.getTitular());
+        datos.put("expiracion", tarjeta.getExpiracion() == null ? "" : tarjeta.getExpiracion());
+        datos.put("creadoEn", FieldValue.serverTimestamp());
+        FirebaseFirestore.getInstance().collection("usuarios").document(usuarioId)
+                .collection("tarjetas").document(tarjeta.getId()).set(datos)
+                .addOnSuccessListener(ignorado -> usuario(usuarioId, callback))
+                .addOnFailureListener(error -> callback.onError(mismaSesion(usuarioId)
+                        ? FirebaseErrores.mensaje(error) : SESION_CAMBIADA));
+    }
+
+    /** Añade al perfil las tarjetas guardadas en {@code usuarios/{uid}/tarjetas}. */
+    private void cargarTarjetas(String usuarioId, User perfil, ResultCallback<User> callback) {
+        FirebaseFirestore.getInstance().collection("usuarios").document(usuarioId)
+                .collection("tarjetas").get()
+                .addOnSuccessListener(documentos -> {
+                    if (!mismaSesion(usuarioId)) {
+                        callback.onError(SESION_CAMBIADA);
+                        return;
+                    }
+                    for (DocumentSnapshot documento : documentos.getDocuments()) {
+                        String marca = documento.getString("marca");
+                        String ultimos4 = documento.getString("ultimos4");
+                        if (marca == null || ultimos4 == null) continue;
+                        perfil.addTarjeta(new Card(documento.getId(), marca, ultimos4,
+                                documento.getString("titular"), documento.getString("expiracion")));
+                    }
+                    callback.onExito(perfil);
+                })
+                .addOnFailureListener(error -> callback.onError(mismaSesion(usuarioId)
+                        ? FirebaseErrores.mensaje(error) : SESION_CAMBIADA));
     }
 
     @Override
