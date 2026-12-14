@@ -330,9 +330,15 @@ public class ReservaAdminFragment extends Fragment {
         // TrackingMapView conserva los marcadores si sus coordenadas no cambiaron.
         binding.adminReservaTaxiMapa.setRecojo(hayRecojo ? servicio.getLatRecojo() : Double.NaN,
                 hayRecojo ? servicio.getLngRecojo() : Double.NaN);
+        if (servicio.hasDestino()) {
+            binding.adminReservaTaxiMapa.setDestino(servicio.getLatDestino(), servicio.getLngDestino());
+        } else {
+            binding.adminReservaTaxiMapa.limpiarDestino();
+        }
         if (hayPosicion) binding.adminReservaTaxiMapa.setConductor(servicio.getLatConductor(), servicio.getLngConductor());
         else binding.adminReservaTaxiMapa.limpiarConductor();
-        binding.adminReservaTaxiMapa.setVisibility(hayPosicion || hayRecojo ? View.VISIBLE : View.GONE);
+        binding.adminReservaTaxiMapa.setVisibility(hayPosicion || hayRecojo || servicio.hasDestino()
+                ? View.VISIBLE : View.GONE);
         binding.adminReservaTaxiMapaTitulo.setText(finalizado ? R.string.admin_taxi_reserva_ubicacion_final
                 : servicio.getEstado() == TaxiStatus.EN_TRASLADO ? R.string.admin_taxi_reserva_ubicacion_traslado
                 : R.string.admin_taxi_reserva_ubicacion_recojo);
@@ -364,6 +370,7 @@ public class ReservaAdminFragment extends Fragment {
 
     private void limpiarMapaTaxi() {
         binding.adminReservaTaxiMapa.limpiarConductor();
+        binding.adminReservaTaxiMapa.limpiarDestino();
         binding.adminReservaTaxiMapa.setRecojo(Double.NaN, Double.NaN);
         binding.adminReservaTaxiMapa.setVisibility(View.GONE);
     }

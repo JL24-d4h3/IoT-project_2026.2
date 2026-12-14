@@ -30,7 +30,9 @@ public final class GoogleLoginLayoutAndroidTest {
             assertEquals(contexto.getString(R.string.acceso_google_continuar), vista.loginGoogle.getText().toString());
             assertNotNull(vista.loginGoogle.getIcon());
             assertTrue(vista.loginGoogle.isEnabled());
-            assertEquals(R.id.login_modo_normal, vista.loginTipoCuenta.getCheckedRadioButtonId());
+            assertEquals(View.VISIBLE, vista.loginModoTaxista.getVisibility());
+            assertEquals(contexto.getString(R.string.acceso_taxista_entrar),
+                    vista.loginModoTaxista.getText().toString());
             assertEquals(View.GONE, vista.loginCuentaWeb.getVisibility());
             assertNotNull(vista.loginCorreo);
             assertNotNull(vista.loginEntrar);

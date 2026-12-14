@@ -193,10 +193,50 @@ public class TaxistasJsonTest {
         assertEquals(-77.1, solicitud.get("longitudOrigen").getAsDouble(), 0d);
         assertFalse(solicitud.has("tarifa"));
         assertFalse(solicitud.has("latitudDestino"));
+        assertFalse(solicitud.has("longitudDestino"));
         assertFalse(solicitud.has("fechaSolicitud"));
         JsonObject pagado = TaxistasJson.solicitud(contexto().withPrecio(120d), "Ana Pérez", "");
         assertEquals(120d, pagado.get("tarifa").getAsDouble(), 0d);
         assertFalse(pagado.has("telefonoCliente"));
+    }
+
+    @Test
+    public void solicitudEnvíaElTerminalYConservaElRecojoDelHotel() {
+        TaxiService taxi = contexto().withRuta("Hotel local", "Aeropuerto Internacional Jorge Chávez");
+        JsonObject solicitud = TaxistasJson.solicitud(taxi, "Ana Pérez", null);
+        assertEquals("Aeropuerto Internacional Jorge Chávez", solicitud.get("direccionDestino").getAsString());
+        assertEquals(-12.029796, solicitud.get("latitudDestino").getAsDouble(), 0d);
+        assertEquals(-77.116329, solicitud.get("longitudDestino").getAsDouble(), 0d);
+        assertEquals(-12.1, solicitud.get("latitudOrigen").getAsDouble(), 0d);
+        assertEquals(-77.1, solicitud.get("longitudOrigen").getAsDouble(), 0d);
+        taxi.withRuta("Hotel local", "Otra referencia");
+        JsonObject editada = TaxistasJson.solicitud(taxi, "Ana Pérez", null);
+        assertFalse(editada.has("latitudDestino"));
+        assertFalse(editada.has("longitudDestino"));
+    }
+
+    @Test
+    public void elPuntoDelServidorPrevaleceYSeConservaAlConsultarSoloElEstado() {
+        JsonObject datos = servicio("SOLICITADO");
+        datos.addProperty("direccionDestino", "Aeropuerto Internacional Jorge Chávez");
+        datos.addProperty("latitudDestino", -12.03);
+        datos.addProperty("longitudDestino", -77.115);
+        TaxiService original = TaxistasJson.servicio(datos, null);
+        JsonObject estado = json("{\"id\":31,\"estado\":\"SOLICITADO\"}");
+        TaxiService actualizado = TaxistasJson.servicio(estado, original);
+        assertEquals(-12.03, actualizado.getLatDestino(), 0d);
+        assertEquals(-77.115, actualizado.getLngDestino(), 0d);
+        estado.addProperty("direccionDestino", "Otro destino");
+        assertFalse(TaxistasJson.servicio(estado, original).hasDestino());
+    }
+
+    @Test
+    public void rechazaElDestinoIncompletoOFueraDeRango() {
+        JsonObject datos = servicio("SOLICITADO");
+        datos.addProperty("latitudDestino", -12);
+        rechaza(() -> TaxistasJson.servicio(datos, null));
+        datos.addProperty("longitudDestino", -181);
+        rechaza(() -> TaxistasJson.servicio(datos, null));
     }
 
     @Test

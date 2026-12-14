@@ -527,7 +527,10 @@ public class TaxiViewModel extends ViewModel {
                                    int pasajeros, boolean idaYVuelta) {
         if (enviando) return;
         guardado.set("taxiOrigen", origen);
-        guardado.set("taxiDestino", destino);
+        // Editar otra opción mientras carga el hotel no debe fijar el texto provisional.
+        if (hotel != null || !ESTADO_INICIAL_DESTINO.equals(destino)) {
+            guardado.set("taxiDestino", destino);
+        }
         guardado.set("taxiFecha", fecha.toEpochDay());
         guardado.set("taxiHora", hora.toSecondOfDay());
         guardado.set("taxiPasajeros", pasajeros);
@@ -536,10 +539,8 @@ public class TaxiViewModel extends ViewModel {
 
     public String getOrigen() { String valor = guardado.get("taxiOrigen"); return valor == null ? "" : valor; }
     /**
-     * RT-011: el servicio siempre es hacia un aeropuerto, nunca a otro destino.
-     * Se precompleta con uno editable en vez de dejar el campo vacío: no hay
-     * coordenadas detrás de este texto, es solo la referencia que lee el
-     * taxista.
+     * RT-011: propone el aeropuerto del hotel. Al solicitar, TaxiService resuelve
+     * las coordenadas del nombre final, incluidas las ediciones del cliente.
      */
     public String getDestino() {
         String valor = guardado.get("taxiDestino");

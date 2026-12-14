@@ -12,6 +12,7 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.core.content.ContextCompat;
 
@@ -27,7 +28,7 @@ import com.google.android.gms.maps.model.MarkerOptions;
 
 import org.iot.project.R;
 
-/** Mapa real del recojo y del último reporte del taxista; no calcula rutas ni tiempos de llegada. */
+/** Muestra el hotel, el aeropuerto y el último reporte del taxista cuando están disponibles. */
 public class TrackingMapView extends FrameLayout {
     private static final String ESTADO_MAPA = "tracking_google_map";
     private static final double RADIO_TIERRA_M = 6371000d;
@@ -36,8 +37,10 @@ public class TrackingMapView extends FrameLayout {
     @Nullable private MapView vistaMapa;
     @Nullable private GoogleMap mapa;
     @Nullable private Marker marcaRecojo;
+    @Nullable private Marker marcaDestino;
     @Nullable private Marker marcaConductor;
     @Nullable private LatLng recojo;
+    @Nullable private LatLng destino;
     @Nullable private LatLng conductor;
     private boolean creada;
     private boolean destruida;
@@ -149,6 +152,19 @@ public class TrackingMapView extends FrameLayout {
         encuadrar(true);
     }
 
+    public void setDestino(double latitud, double longitud) {
+        LatLng siguiente = coordenadasValidas(latitud, longitud) ? new LatLng(latitud, longitud) : null;
+        if (iguales(destino, siguiente)) return;
+        destino = siguiente;
+        camaraInicial = false;
+        setContentDescription(getContext().getString(destino == null
+                ? R.string.mapa_google_descripcion : R.string.mapa_google_descripcion_destino));
+        actualizarMarcadores();
+        encuadrar(true);
+    }
+
+    public void limpiarDestino() { setDestino(Double.NaN, Double.NaN); }
+
     public void setConductor(double latitud, double longitud) {
         LatLng siguiente = coordenadasValidas(latitud, longitud) ? new LatLng(latitud, longitud) : null;
         if (iguales(conductor, siguiente)) return;
@@ -166,8 +182,10 @@ public class TrackingMapView extends FrameLayout {
     }
 
     public void limpiarConductor() {
+        if (conductor == null) return;
         conductor = null;
         actualizarMarcadores();
+        encuadrar(true);
     }
 
     @Override
@@ -188,47 +206,57 @@ public class TrackingMapView extends FrameLayout {
 
     private void actualizarMarcadores() {
         if (mapa == null || destruida) return;
-        if (recojo != null) {
-            if (marcaRecojo == null) {
-                marcaRecojo = mapa.addMarker(new MarkerOptions().position(recojo)
-                        .title(getContext().getString(R.string.mapa_google_recojo))
-                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
-            } else marcaRecojo.setPosition(recojo);
-        } else if (marcaRecojo != null) {
-            marcaRecojo.remove();
-            marcaRecojo = null;
+        marcaRecojo = actualizarMarca(marcaRecojo, recojo, R.string.mapa_google_recojo,
+                BitmapDescriptorFactory.HUE_AZURE);
+        marcaDestino = actualizarMarca(marcaDestino, destino, R.string.mapa_google_destino,
+                BitmapDescriptorFactory.HUE_GREEN);
+        marcaConductor = actualizarMarca(marcaConductor, conductor, R.string.mapa_google_taxista,
+                BitmapDescriptorFactory.HUE_ORANGE);
+    }
+
+    @Nullable
+    private Marker actualizarMarca(@Nullable Marker marca, @Nullable LatLng punto,
+                                   @StringRes int titulo, float color) {
+        if (punto == null) {
+            if (marca != null) marca.remove();
+            return null;
         }
-        if (conductor != null) {
-            if (marcaConductor == null) {
-                marcaConductor = mapa.addMarker(new MarkerOptions().position(conductor)
-                        .title(getContext().getString(R.string.mapa_google_taxista))
-                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_ORANGE)));
-            } else marcaConductor.setPosition(conductor);
-        } else if (marcaConductor != null) {
-            marcaConductor.remove();
-            marcaConductor = null;
+        if (marca != null) {
+            marca.setPosition(punto);
+            return marca;
         }
+        return mapa.addMarker(new MarkerOptions().position(punto)
+                .title(getContext().getString(titulo))
+                .icon(BitmapDescriptorFactory.defaultMarker(color)));
     }
 
     private void encuadrar(boolean forzar) {
-        if (mapa == null || destruida || (recojo == null && conductor == null)) return;
+        if (mapa == null || destruida) return;
+        LatLng centro = conductor != null ? conductor : recojo != null ? recojo : destino;
+        if (centro == null) return;
         if (getWidth() == 0 || getHeight() == 0) {
             post(() -> { if (!destruida && getWidth() > 0 && getHeight() > 0) encuadrar(forzar); });
             return;
         }
         if (!forzar && camaraInicial && conductor != null
                 && mapa.getProjection().getVisibleRegion().latLngBounds.contains(conductor)) return;
-        if (recojo != null && conductor != null
-                && distanciaMetros(recojo.latitude, recojo.longitude, conductor.latitude, conductor.longitude) > 20d) {
-            LatLngBounds limites = new LatLngBounds.Builder().include(recojo).include(conductor).build();
+        if (separados(centro, recojo) || separados(centro, destino)) {
+            LatLngBounds.Builder limites = new LatLngBounds.Builder().include(centro);
+            if (recojo != null) limites.include(recojo);
+            if (destino != null) limites.include(destino);
             // El tamaño explícito también funciona cuando MapView termina de inicializarse
             // antes de su primer layout dentro de la tarjeta inicialmente oculta.
             int margen = Math.min(dp(40), Math.min(getWidth(), getHeight()) / 4);
-            mapa.moveCamera(CameraUpdateFactory.newLatLngBounds(limites, getWidth(), getHeight(), margen));
+            mapa.moveCamera(CameraUpdateFactory.newLatLngBounds(limites.build(), getWidth(), getHeight(), margen));
         } else {
-            mapa.moveCamera(CameraUpdateFactory.newLatLngZoom(conductor != null ? conductor : recojo, 16f));
+            mapa.moveCamera(CameraUpdateFactory.newLatLngZoom(centro, 16f));
         }
         camaraInicial = true;
+    }
+
+    private static boolean separados(LatLng centro, @Nullable LatLng punto) {
+        return punto != null && distanciaMetros(centro.latitude, centro.longitude,
+                punto.latitude, punto.longitude) > 20d;
     }
 
     private boolean tieneClaveConfigurada() {
@@ -246,6 +274,7 @@ public class TrackingMapView extends FrameLayout {
     private void liberarMapa() {
         mapa = null;
         marcaRecojo = null;
+        marcaDestino = null;
         marcaConductor = null;
         if (vistaMapa != null) {
             try { vistaMapa.onDestroy(); } catch (RuntimeException ignorado) { }

@@ -37,12 +37,14 @@ public final class TaxiFirebase {
         if (!Double.isFinite(solicitud.getPrecio())) {
             throw new IllegalArgumentException("Vuelve a elegir tu reserva para consultar la tarifa del traslado.");
         }
-        return new TaxiService(solicitud.getBookingId(), "", solicitud.getBookingId(), uid)
+        TaxiService pedido = new TaxiService(solicitud.getBookingId(), "", solicitud.getBookingId(), uid)
                 .withRuta(etiqueta(solicitud.getOrigen(), "punto de recojo"),
                         etiqueta(solicitud.getDestino(), "destino"))
                 .withProgramacion(solicitud.getFecha(), solicitud.getHora().withSecond(0).withNano(0),
                         solicitud.isIdaYVuelta()).withPasajeros(solicitud.getNumPasajeros())
                 .withPrecio(solicitud.getPrecio());
+        if (solicitud.hasDestino()) pedido.withDestino(solicitud.getLatDestino(), solicitud.getLngDestino());
+        return pedido;
     }
 
     public static TaxiService nuevo(TaxiService pedido, Booking reserva, Hotel hotel, String uid) {
@@ -75,7 +77,7 @@ public final class TaxiFirebase {
         }
         // Un traslado por reserva. El ID también permite recuperar una escritura cuyo resultado se perdió.
         return new TaxiService(reserva.getId(), "TAX-" + reserva.getId(), reserva.getId(), uid)
-                .withRuta(pedido.getOrigen(), pedido.getDestino())
+                .withRutaDe(pedido)
                 .withRecojo(hotel.getLatitud(), hotel.getLongitud())
                 .withProgramacion(pedido.getFecha(), pedido.getHora(), pedido.isIdaYVuelta())
                 .withPasajeros(pedido.getNumPasajeros()).withPrecio(precio);
@@ -104,6 +106,10 @@ public final class TaxiFirebase {
         datos.put("destino", taxi.getDestino());
         datos.put("latRecojo", taxi.getLatRecojo());
         datos.put("lngRecojo", taxi.getLngRecojo());
+        if (taxi.hasDestino()) {
+            datos.put("latDestino", taxi.getLatDestino());
+            datos.put("lngDestino", taxi.getLngDestino());
+        }
         datos.put("fecha", taxi.getFecha().toString());
         datos.put("hora", taxi.getHora().toString());
         datos.put("numPasajeros", taxi.getNumPasajeros());
@@ -153,6 +159,9 @@ public final class TaxiFirebase {
                 .withApiId(texto(datos, "apiId", false))
                 .withEnvioApi(texto(datos, "apiEnvio", false))
                 .withEstadoPersistido(estado, conductor, (float) rating);
+        if (datos.get("latDestino") != null || datos.get("lngDestino") != null) {
+            servicio.withDestino(numero(datos, "latDestino"), numero(datos, "lngDestino"));
+        }
         if (datos.get("ubicacionConductor") != null) {
             Map<String, Object> ubicacion = mapa(datos.get("ubicacionConductor"));
             double lat = numero(ubicacion, "latitud");

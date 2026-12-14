@@ -29,6 +29,7 @@ public class TaxiService {
     private String envioApi;
     private String origen;
     private String destino;
+    private ZonaAeropuerto.Coordenadas puntoDestino;
     private LocalDate fecha;
     private LocalTime hora;
     private int numPasajeros = 1;
@@ -122,6 +123,18 @@ public class TaxiService {
 
     public String getDestino() {
         return destino;
+    }
+
+    public boolean hasDestino() {
+        return puntoDestino != null;
+    }
+
+    public double getLatDestino() {
+        return puntoDestino == null ? Double.NaN : puntoDestino.latitud;
+    }
+
+    public double getLngDestino() {
+        return puntoDestino == null ? Double.NaN : puntoDestino.longitud;
     }
 
     public LocalDate getFecha() {
@@ -219,6 +232,21 @@ public class TaxiService {
     public TaxiService withRuta(String origen, String destino) {
         this.origen = origen;
         this.destino = destino;
+        this.puntoDestino = ZonaAeropuerto.coordenadas(destino);
+        return this;
+    }
+
+    /** Conserva el punto original del servicio aunque el catálogo cambie. */
+    public TaxiService withRutaDe(TaxiService original) {
+        this.origen = original.origen;
+        this.destino = original.destino;
+        this.puntoDestino = original.puntoDestino;
+        return this;
+    }
+
+    /** El punto guardado en el viaje tiene prioridad sobre la sugerencia del catálogo. */
+    public TaxiService withDestino(double latitud, double longitud) {
+        this.puntoDestino = new ZonaAeropuerto.Coordenadas(latitud, longitud);
         return this;
     }
 

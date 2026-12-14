@@ -98,7 +98,7 @@ public class MockTaxiRepository extends MockRepository implements TaxiRepository
                     codigoNuevo(),
                     solicitud.getBookingId(),
                     solicitud.getClienteId());
-            nuevo.withRuta(solicitud.getOrigen(), solicitud.getDestino())
+            nuevo.withRutaDe(solicitud)
                     .withRecojo(solicitud.getLatRecojo(), solicitud.getLngRecojo())
                     .withProgramacion(solicitud.getFecha(), solicitud.getHora(),
                             solicitud.isIdaYVuelta())

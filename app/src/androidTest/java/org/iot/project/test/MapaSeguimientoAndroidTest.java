@@ -30,6 +30,25 @@ import java.util.Arrays;
 /** Configuración Android y fallback del mapa, sin iniciar GPS ni llamar al backend. */
 @RunWith(AndroidJUnit4.class)
 public final class MapaSeguimientoAndroidTest {
+    @Test public void cambiarElDestinoMantieneLaDistanciaDelConductorAlHotel() {
+        Context contexto = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            TrackingMapView mapa = new TrackingMapView(contexto);
+            mapa.setRecojo(-12.09654, -77.03611);
+            mapa.setConductor(-12.097, -77.037);
+            double distancia = mapa.getDistanciaM();
+            assertTrue(distancia > 0);
+            mapa.setDestino(-12.029796, -77.116329);
+            assertEquals(contexto.getString(R.string.mapa_google_descripcion_destino),
+                    mapa.getContentDescription());
+            assertEquals(distancia, mapa.getDistanciaM(), 0d);
+            mapa.limpiarDestino();
+            assertEquals(contexto.getString(R.string.mapa_google_descripcion), mapa.getContentDescription());
+            assertEquals(distancia, mapa.getDistanciaM(), 0d);
+            mapa.onDestroy();
+        });
+    }
+
     @Test public void servicioPrivadoDeclaraUbicacionYPermisosMinimos() throws Exception {
         Context contexto = InstrumentationRegistry.getInstrumentation().getTargetContext();
         ServiceInfo servicio = contexto.getPackageManager().getServiceInfo(

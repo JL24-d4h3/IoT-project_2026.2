@@ -101,6 +101,17 @@ public final class TaxistasJson {
             servicio.withRecojo(contexto.getLatRecojo(), contexto.getLngRecojo());
         }
 
+        Double latDestino = numeroOpcional(datos, "latitudDestino");
+        Double lngDestino = numeroOpcional(datos, "longitudDestino");
+        if (latDestino != null || lngDestino != null) {
+            if (latDestino == null || lngDestino == null) throw invalido("punto de destino");
+            servicio.withDestino(latDestino, lngDestino);
+        } else if (contexto != null && contexto.hasDestino()
+                && servicio.getDestino().equals(contexto.getDestino())) {
+            // Las consultas de estado pueden omitir la ruta.
+            servicio.withDestino(contexto.getLatDestino(), contexto.getLngDestino());
+        }
+
         Driver anterior = contexto == null ? null : contexto.getDriver();
         Driver conductor = null;
         String conductorId = presente(datos, "taxistaId") ? id(datos, "taxistaId") : null;
@@ -158,6 +169,10 @@ public final class TaxistasJson {
         coordenadas(servicio.getLatRecojo(), servicio.getLngRecojo());
         datos.addProperty("latitudOrigen", servicio.getLatRecojo());
         datos.addProperty("longitudOrigen", servicio.getLngRecojo());
+        if (servicio.hasDestino()) {
+            datos.addProperty("latitudDestino", servicio.getLatDestino());
+            datos.addProperty("longitudDestino", servicio.getLngDestino());
+        }
         double precio = servicio.getPrecio();
         if (!Double.isFinite(precio) || precio < 0d) throw invalido("tarifa");
         // El contrato REST acepta tarifa null o positiva. El beneficio gratuito sigue en la reserva.

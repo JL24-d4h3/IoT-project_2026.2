@@ -13,7 +13,7 @@ la API web ni en las reglas de Firestore. Si no puede cargar el mapa, informa
 del problema y mantiene visible la dirección. La cámara se conserva al recrear
 la vista del mismo hotel y se centra de nuevo al cambiar de hotel o coordenadas.
 
-El cliente ve Google Maps en **Taxi** y el administrador en **Reservas → Detalle → Taxi de la reserva**. Ambos consultan el punto de recojo y la última posición del conductor recibida de la API web, incluidos los desplazamientos durante `EN_CAMINO` y `EN_TRASLADO`. La pantalla indica la antigüedad del reporte. Antes del traslado, la distancia mostrada al cliente es geográfica, en línea recta al recojo; durante el traslado no se presenta esa distancia como progreso del viaje. No se calculan rutas por calles ni tiempos de llegada.
+El cliente ve Google Maps en **Taxi** y el administrador en **Reservas → Detalle → Taxi de la reserva**. El mapa muestra el hotel en azul, el aeropuerto en verde cuando se conocen sus coordenadas y la última posición del conductor en naranja cuando hay un reporte GPS. La pantalla indica la antigüedad del reporte. Antes del traslado, la distancia mostrada al cliente es en línea recta al recojo. Durante el traslado deja de mostrarse. No se calculan rutas por calles ni tiempos de llegada.
 
 ## Estados compartidos
 
@@ -48,7 +48,13 @@ Documentación oficial: [configuración de Maps SDK for Android](https://develop
 
 El teléfono del conductor obtiene coordenadas reales y las envía al backend de la página web mediante `PUT /api/taxistas/{id}/ubicacion`, autenticado con su JWT. El servidor guarda latitud, longitud y el momento del último reporte. El cliente consulta `GET /api/taxistas/{id}/ubicacion` a través del repositorio REST. El mapa no genera posiciones de demostración ni deduce la posición del conductor a partir de la del hotel.
 
-La ubicación de recogida procede del hotel de la reserva. Los teléfonos del cliente y del administrador no necesitan permiso de ubicación para ver estos dos marcadores. El seguimiento GPS se solicita únicamente en la cuenta del conductor y utiliza los permisos de Android y un servicio en primer plano con aviso visible mientras esté activo.
+La ubicación de recogida procede del hotel de la reserva. El cliente y el administrador pueden ver los marcadores sin conceder permiso de ubicación. El seguimiento GPS se solicita únicamente en la cuenta del conductor y utiliza los permisos de Android y un servicio en primer plano con aviso visible mientras esté activo.
+
+### Aeropuerto de destino
+
+[ZonaAeropuerto](../app/src/main/java/org/iot/project/models/ZonaAeropuerto.java) propone un aeropuerto según la zona del hotel. Lima Metropolitana y Callao comparten el [nuevo terminal del Aeropuerto Internacional Jorge Chávez](https://www.wikidata.org/wiki/Q137460429), con latitud `-12.029796` y longitud `-77.116329`. Los otros doce puntos proceden de [OurAirports](https://ourairports.com/data/). Son referencias geográficas del terminal o del aeropuerto. El conductor debe seguir la señalización para llegar a la zona de descenso.
+
+Al confirmar, la app usa el nombre que figura en el formulario. Guarda `destino`, `latDestino` y `lngDestino` en Firestore y envía `direccionDestino`, `latitudDestino` y `longitudDestino` a `POST /api/servicios`. Si el cliente escribe un destino desconocido, se conserva el texto y se omiten ambas coordenadas. Las coordenadas propias del viaje tienen prioridad sobre el catálogo. Para viajes antiguos que solo tienen el nombre, el mapa puede recuperar el punto si reconoce el aeropuerto.
 
 ## GPS automático durante un servicio
 
@@ -65,7 +71,7 @@ Si revocar el permiso termina el proceso, no se puede garantizar un aviso inmedi
 1. Inicia el backend web y configura su URL accesible para Android según [API_TAXISTAS_LOCAL.md](API_TAXISTAS_LOCAL.md). El `localhost` del emulador apunta al emulador; para la computadora anfitriona se usa `10.0.2.2`.
 2. Ingresa como taxista desde el acceso del sistema web y habilita el seguimiento GPS cuando lo solicite Android. Mantén encendida la ubicación del dispositivo.
 3. Solicita un traslado desde una reserva válida del cliente y acéptalo como conductor.
-4. En el cliente y en el detalle de la reserva del administrador comprueba `SOLICITADO` antes de aceptar y `ASIGNADO` después. El marcador debe corresponder al último reporte real. Sin reporte todavía, la pantalla debe indicarlo y mostrar únicamente el punto de recojo.
+4. En el cliente y en el detalle de la reserva del administrador comprueba `SOLICITADO` antes de aceptar y `ASIGNADO` después. Sin reporte GPS todavía, deben verse el punto de recojo y el aeropuerto si tiene coordenadas. El marcador del conductor solo aparece con un reporte real.
 5. Cambia la posición real del conductor, o envía una posición desde los controles de ubicación del emulador, y comprueba la actualización. Cambiar el mapa no altera coordenadas guardadas.
 6. Activa `EN_CAMINO` al salir hacia el hotel y `EN_TRASLADO` cuando suba el pasajero. Comprueba los estados en ambas vistas: el mapa sigue visible y, durante el traslado, el cliente deja de ver la distancia al hotel como si fuera distancia pendiente.
 7. Finaliza validando el QR real del cliente. Comprueba `FINALIZADO` en ambas vistas y que el seguimiento se detenga. El último reporte debe verse como histórico; también puede consultarse desde el historial del cliente.

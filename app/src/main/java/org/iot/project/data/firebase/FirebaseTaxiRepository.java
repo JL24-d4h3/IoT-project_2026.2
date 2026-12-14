@@ -193,7 +193,7 @@ public final class FirebaseTaxiRepository implements TaxiRepository {
         }
         TaxiService copia = new TaxiService(taxi.getId(), "", taxi.getBookingId(), taxi.getClienteId())
                 .withApiId(taxi.getApiId()).withEnvioApi(taxi.getEnvioApi())
-                .withRuta(taxi.getOrigen(), taxi.getDestino())
+                .withRutaDe(taxi)
                 .withProgramacion(taxi.getFecha(), taxi.getHora(), taxi.isIdaYVuelta())
                 .withPasajeros(taxi.getNumPasajeros()).withPrecio(taxi.getPrecio())
                 .withEstadoPersistido(taxi.getEstado(), taxi.getDriver(), taxi.getRatingCliente());
@@ -500,7 +500,10 @@ public final class FirebaseTaxiRepository implements TaxiRepository {
                 recibido.actualizarUbicacion(actual.getLatConductor(), actual.getLngConductor(),
                         actual.getUltimaActualizacionUbicacion());
             }
-            if (actual.getApiId() != null && actual.getCodigo().equals(recibido.getCodigo())
+            boolean cambiaDestino = recibido.hasDestino() && (!actual.hasDestino()
+                    || actual.getLatDestino() != recibido.getLatDestino()
+                    || actual.getLngDestino() != recibido.getLngDestino());
+            if (!cambiaDestino && actual.getApiId() != null && actual.getCodigo().equals(recibido.getCodigo())
                     && actual.getEstado() == recibido.getEstado()
                     && Math.abs(actual.getRatingCliente() - recibido.getRatingCliente()) < 0.0001f
                     && Objects.equals(conductorApi(actual.getDriver()), conductorApi(recibido.getDriver()))
@@ -514,6 +517,10 @@ public final class FirebaseTaxiRepository implements TaxiRepository {
             cambios.put("estado", recibido.getEstado().name());
             cambios.put("conductor", conductorApi(recibido.getDriver()));
             cambios.put("ratingCliente", recibido.getRatingCliente());
+            if (cambiaDestino) {
+                cambios.put("latDestino", recibido.getLatDestino());
+                cambios.put("lngDestino", recibido.getLngDestino());
+            }
             if (recibido.getUltimaActualizacionUbicacion() != null) {
                 Map<String, Object> ubicacion = new HashMap<>();
                 ubicacion.put("latitud", recibido.getLatConductor());

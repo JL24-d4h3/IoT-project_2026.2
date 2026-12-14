@@ -32,6 +32,7 @@ import org.iot.project.models.Booking;
 import org.iot.project.models.Hotel;
 import org.iot.project.models.TaxiService;
 import org.iot.project.models.TaxiStatus;
+import org.iot.project.models.ZonaAeropuerto;
 import org.iot.project.ui.components.BookingSummaryView;
 import org.iot.project.ui.components.TaxiRequestCardView;
 import org.iot.project.utils.DateFormatter;
@@ -156,8 +157,8 @@ public class TaxiFragment extends Fragment {
         pasajeros = binding.taxiPasajeros.getValor();
 
         restaurarBorrador();
-        binding.taxiRecogida.addTextChangedListener(observarTexto());
-        binding.taxiDestino.addTextChangedListener(observarTexto());
+        binding.taxiRecogida.addTextChangedListener(observarTexto(false));
+        binding.taxiDestino.addTextChangedListener(observarTexto(true));
         binding.taxiIdaVueltaSwitch.setOnCheckedChangeListener((boton, marcado) -> guardarBorrador());
         viewModel.getContenido().observe(getViewLifecycleOwner(), this::pintar);
         viewModel.getReservas().observe(getViewLifecycleOwner(), this::pintarReservas);
@@ -353,11 +354,17 @@ public class TaxiFragment extends Fragment {
         boolean mostrar = servicio.hasRecojo() && estado != TaxiStatus.CANCELADO;
         binding.taxiTarjetaMapa.setVisibility(mostrar ? View.VISIBLE : View.GONE);
         if (!mostrar) {
+            binding.taxiMapa.limpiarDestino();
             binding.taxiMapa.limpiarConductor();
             return;
         }
 
         binding.taxiMapa.setRecojo(servicio.getLatRecojo(), servicio.getLngRecojo());
+        if (servicio.hasDestino()) {
+            binding.taxiMapa.setDestino(servicio.getLatDestino(), servicio.getLngDestino());
+        } else {
+            binding.taxiMapa.limpiarDestino();
+        }
 
         LocalDateTime reporte = servicio.getUltimaActualizacionUbicacion();
         if (reporte == null || !servicio.tieneConductorAsignado()) {
@@ -592,6 +599,7 @@ public class TaxiFragment extends Fragment {
                 binding.taxiMapaFormularioCard.setVisibility(View.VISIBLE);
                 binding.taxiMapaFormulario.setRecojo(estado.getData().getLatitud(),
                         estado.getData().getLongitud());
+                pintarDestinoFormulario(binding.taxiDestino.getText());
                 break;
             case ERROR:
                 // Sin hotel no hay coordenadas, y sin coordenadas el repositorio
@@ -822,11 +830,26 @@ public class TaxiFragment extends Fragment {
         binding.taxiPasajeros.setValor(pasajeros);
     }
 
-    private TextWatcher observarTexto() {
+    private void pintarDestinoFormulario(@Nullable Editable texto) {
+        ZonaAeropuerto.Coordenadas punto = texto == null ? null : ZonaAeropuerto.coordenadas(texto.toString());
+        if (punto != null) {
+            binding.taxiMapaFormulario.setDestino(punto.latitud, punto.longitud);
+            binding.taxiMapaFormularioNota.setText(R.string.taxi_mapa_formulario_nota);
+        } else {
+            // Un nombre editado a mano puede dejar de corresponder al aeropuerto sugerido.
+            binding.taxiMapaFormulario.limpiarDestino();
+            binding.taxiMapaFormularioNota.setText(R.string.taxi_mapa_formulario_sin_destino);
+        }
+    }
+
+    private TextWatcher observarTexto(boolean esDestino) {
         return new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
-            @Override public void afterTextChanged(Editable texto) { guardarBorrador(); }
+            @Override public void afterTextChanged(Editable texto) {
+                if (esDestino && !pintandoBorrador && binding != null) pintarDestinoFormulario(texto);
+                guardarBorrador();
+            }
         };
     }
 

@@ -24,12 +24,15 @@ public class TaxiAdministradorScopeTest {
 
     @Test public void conservaLosCincoEstadosRealesSinEntregarElQrAlAdministrador() {
         for (TaxiStatus estado : TaxiStatus.values()) {
-            TaxiService original = traslado("reserva-1", "cliente-1", estado);
+            TaxiService original = traslado("reserva-1", "cliente-1", estado)
+                    .withDestino(-12.03, -77.115);
             TaxiService visible = FirebaseTaxiRepository.trasladoParaAdministrador(
                     reserva(BookingStatus.CONFIRMADA), "hotel-a", "hotel-a", original);
             assertEquals(estado, visible.getEstado());
             assertEquals("25", visible.getApiId());
             assertEquals("reserva-1", visible.getBookingId());
+            assertEquals(-12.03, visible.getLatDestino(), 0d);
+            assertEquals(-77.115, visible.getLngDestino(), 0d);
             assertEquals("", visible.getCodigo());
             assertEquals(QR_CLIENTE, original.getCodigo());
             assertNotSame(original, visible);
