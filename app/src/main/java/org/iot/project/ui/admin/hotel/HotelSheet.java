@@ -53,6 +53,7 @@ public class HotelSheet extends BottomSheetDialogFragment {
     private static final String ARG_USUARIO = "usuarioId";
     private static final String ARG_LATITUD = "latitud";
     private static final String ARG_LONGITUD = "longitud";
+    private static final String ARG_MONTO_TAXI = "montoMinimoTaxi";
 
     private SheetHotelBinding binding;
     private HotelDatosViewModel viewModel;
@@ -75,6 +76,7 @@ public class HotelSheet extends BottomSheetDialogFragment {
         argumentos.putString(ARG_USUARIO, SessionManager.getUsuarioId());
         argumentos.putDouble(ARG_LATITUD, hotel.getLatitud());
         argumentos.putDouble(ARG_LONGITUD, hotel.getLongitud());
+        argumentos.putDouble(ARG_MONTO_TAXI, hotel.getMontoMinimoTaxi());
         hoja.setArguments(argumentos);
         return hoja;
     }
@@ -130,6 +132,8 @@ public class HotelSheet extends BottomSheetDialogFragment {
         binding.hotelDireccion.setText(datos.getString(ARG_DIRECCION, ""));
         binding.hotelCiudad.setText(datos.getString(ARG_CIUDAD, ""));
         binding.hotelDistrito.setText(datos.getString(ARG_DISTRITO, ""));
+        double montoTaxi = datos.getDouble(ARG_MONTO_TAXI, 0d);
+        binding.hotelMontoTaxi.setText(montoTaxi < 0 ? "" : String.valueOf(montoTaxi));
         latitudElegida = datos.getDouble(ARG_LATITUD, Double.NaN);
         longitudElegida = datos.getDouble(ARG_LONGITUD, Double.NaN);
         pintarCoordenadas();
@@ -219,6 +223,7 @@ public class HotelSheet extends BottomSheetDialogFragment {
         binding.hotelDistritoCampo.setError(null);
         binding.hotelLatitudCampo.setError(null);
         binding.hotelLongitudCampo.setError(null);
+        binding.hotelMontoTaxiCampo.setError(null);
 
         String nombre = requerido(binding.hotelNombre, binding.hotelNombreCampo,
                 R.string.admin_hotel_nombre_obligatorio);
@@ -238,10 +243,22 @@ public class HotelSheet extends BottomSheetDialogFragment {
         if (nombre == null || direccion == null || ciudad == null || distrito == null || !ubicada) {
             return;
         }
+        double montoTaxi;
+        try {
+            String textoMonto = contenido(binding.hotelMontoTaxi).trim();
+            montoTaxi = textoMonto.isEmpty() ? 0d : Double.parseDouble(textoMonto.replace(',', '.'));
+            if (!Double.isFinite(montoTaxi) || montoTaxi < 0 || montoTaxi > 1_000_000d) {
+                throw new NumberFormatException();
+            }
+        } catch (NumberFormatException error) {
+            binding.hotelMontoTaxiCampo.setError(
+                    getString(R.string.admin_hotel_monto_taxi_invalido));
+            return;
+        }
         CharSequence descripcion = binding.hotelDescripcion.getText();
         viewModel.guardarDatos(nombre,
                 descripcion != null ? descripcion.toString().trim() : "",
-                direccion, ciudad, distrito, latitudElegida, longitudElegida);
+                direccion, ciudad, distrito, montoTaxi, latitudElegida, longitudElegida);
     }
 
     /** El texto de un campo obligatorio, o {@code null} si está vacío. */

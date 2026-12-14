@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Borde en reposo: linea. Al enfocar: petroleo, para no confundir el campo
+     activo con los demas. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/colorPrimary" />
+    <item android:color="@color/colorBorder" />
+</selector>

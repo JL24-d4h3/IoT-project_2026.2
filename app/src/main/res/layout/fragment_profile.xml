@@ -17,7 +17,7 @@
         android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/colorSurface" />
+        android:background="@color/colorBackground" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -47,19 +47,31 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <!-- Circulo con iniciales en vez de fotografia: no todas
-                         las cuentas tienen una, y un hueco roto en la cabecera
-                         se lee como un fallo de carga justo en la pantalla que
-                         dice quien eres. -->
-                    <TextView
-                        android:id="@+id/perfil_iniciales"
-                        style="@style/TextAppearance.App.H2"
+                    <!-- La foto es el dato que se registró; las iniciales quedan
+                         como respaldo cuando la cuenta no tiene una. -->
+                    <FrameLayout
                         android:layout_width="@dimen/avatar_lg"
-                        android:layout_height="@dimen/avatar_lg"
-                        android:background="@drawable/bg_circulo_primario"
-                        android:gravity="center"
-                        android:textColor="@color/colorOnPrimaryContainer"
-                        tools:text="CM" />
+                        android:layout_height="@dimen/avatar_lg">
+
+                        <TextView
+                            android:id="@+id/perfil_iniciales"
+                            style="@style/TextAppearance.App.H2"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_circulo_primario"
+                            android:gravity="center"
+                            android:textColor="@color/colorOnPrimaryContainer"
+                            tools:text="CM" />
+
+                        <ImageView
+                            android:id="@+id/perfil_foto"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/cd_foto_perfil"
+                            android:scaleType="centerCrop"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+                    </FrameLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -174,6 +186,14 @@
                             android:text="@string/perfil_pago_vacio"
                             android:visibility="gone"
                             tools:visibility="visible" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/perfil_agregar_tarjeta"
+                            style="@style/Widget.App.Button.Secondary"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/button_height_sm"
+                            android:layout_marginTop="@dimen/space_md"
+                            android:text="@string/perfil_agregar_tarjeta" />
 
                         <!-- RC-011, RT-038. La nota no es letra pequeña legal: es
                              la respuesta a "¿dónde está mi número de tarjeta?",

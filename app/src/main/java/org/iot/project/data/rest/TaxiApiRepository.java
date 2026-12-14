@@ -5,6 +5,7 @@ import android.os.Looper;
 
 import androidx.annotation.NonNull;
 
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.gson.JsonArray;
@@ -37,6 +38,8 @@ import java.util.concurrent.ConcurrentMap;
  */
 public final class TaxiApiRepository implements TaxiRepository {
     private static final long INTERVALO_MS = 5_000L;
+    /** Cobertura práctica de una zona: más lejos no es un traslado urbano. */
+    private static final double RADIO_MAX_METROS = 80_000d;
     private static final String ENVIO_INCIERTO = "No se pudo confirmar el envío al sistema de taxis. "
             + "No lo repetiremos para evitar duplicados; revisa el servicio en la web antes de solicitar otro.";
 
@@ -95,12 +98,19 @@ public final class TaxiApiRepository implements TaxiRepository {
         });
     }
 
+    @Override
+    public void descartarSolicitudLocal(@NonNull String taxiId,
+                                        @NonNull ResultCallback<TaxiService> callback) {
+        locales.descartarSolicitudLocal(taxiId, callback);
+    }
+
     private void enviarSolicitud(AccesoCliente acceso, TaxiService local, JsonObject cuerpo,
                                  ResultCallback<TaxiService> callback) {
         TaxistasApi.ejecutar(() -> {
             if (!vigente(acceso)) return ResultadoPost.error(ENVIO_INCIERTO, false);
             try {
-                JsonObject datos = api().objeto("POST", "/api/servicios", cuerpo, null);
+                JsonObject datos = api().objeto("POST", "/api/servicios", cuerpo,
+                        tokenCliente());
                 // Si se pierde el QR en esta respuesta no se podrá recuperar por GET.
                 if (!presente(datos, "codigoQr") || datos.get("codigoQr").getAsString().trim().isEmpty()) {
                     return ResultadoPost.error(ENVIO_INCIERTO, false);
@@ -112,6 +122,8 @@ public final class TaxiApiRepository implements TaxiRepository {
                 boolean rechazo = !error.esIncierto() && (error.getStatus() == 0
                         || (error.getStatus() >= 400 && error.getStatus() < 500 && error.getStatus() != 408));
                 return ResultadoPost.error(rechazo ? error.getMensaje() : ENVIO_INCIERTO, rechazo);
+            } catch (IllegalArgumentException error) {
+                return ResultadoPost.error(error.getMessage(), true);
             } catch (Exception error) {
                 // También una respuesta ilegible puede haber creado el servicio.
                 return ResultadoPost.error(ENVIO_INCIERTO, false);
@@ -258,7 +270,9 @@ public final class TaxiApiRepository implements TaxiRepository {
     /** Consulta únicamente el estado público, el perfil asignado y su posición real. */
     private TaxiService consultarRemotoAdministrador(TaxiService local, Runnable comprobar) throws Exception {
         comprobar.run();
-        JsonObject estado = api().objeto("GET", "/api/servicios/" + local.getApiId() + "/estado", null, null);
+        String token = tokenCliente();
+        JsonObject estado = api().objeto("GET", "/api/servicios/" + local.getApiId() + "/estado",
+                null, token);
         if (!presente(estado, "servicioId") || !local.getApiId().equals(estado.get("servicioId").getAsString())
                 || !presente(estado, "estado")) {
             throw new IllegalArgumentException("La API no devolvió el estado del traslado de esta reserva.");
@@ -275,7 +289,7 @@ public final class TaxiApiRepository implements TaxiRepository {
             try { Long.parseLong(id); }
             catch (NumberFormatException error) { throw new IllegalArgumentException("La API no devolvió un conductor válido."); }
             comprobar.run();
-            conductor = perfil(api().objeto("GET", "/api/taxistas/" + id, null, null));
+            conductor = perfil(api().objeto("GET", "/api/taxistas/" + id, null, token));
             if (!id.equals(conductor.getId())) throw new IllegalArgumentException("El perfil no corresponde al conductor asignado.");
             datos.addProperty("taxistaId", id);
             datos.addProperty("taxistaNombre", conductor.getNombreCompleto());
@@ -285,7 +299,7 @@ public final class TaxiApiRepository implements TaxiRepository {
         taxi.withEstadoPersistido(taxi.getEstado(), conductor, taxi.getRatingCliente());
         if (conductor != null && taxi.getEstado().isActive()) {
             comprobar.run();
-            JsonObject ubicacion = api().objeto("GET", "/api/taxistas/" + conductor.getId() + "/ubicacion", null, null);
+            JsonObject ubicacion = api().objeto("GET", "/api/taxistas/" + conductor.getId() + "/ubicacion", null, token);
             if (!presente(ubicacion, "taxistaId") || !conductor.getId().equals(ubicacion.get("taxistaId").getAsString())) {
                 throw new IllegalArgumentException("La ubicación no corresponde al conductor de este traslado.");
             }
@@ -559,21 +573,26 @@ public final class TaxiApiRepository implements TaxiRepository {
 
     private TaxiService consultarRemoto(TaxiService local, Runnable comprobar) throws Exception {
         comprobar.run();
-        JsonObject datos = api().objeto("GET", "/api/servicios/" + local.getApiId(), null, null);
-        return enriquecer(TaxistasJson.servicio(datos, local), comprobar);
+        String token = tokenCliente();
+        JsonObject datos = api().objeto("GET", "/api/servicios/" + local.getApiId(), null, token);
+        return enriquecer(TaxistasJson.servicio(datos, local), comprobar, token);
     }
 
     private TaxiService enriquecer(TaxiService taxi, Runnable comprobar) throws Exception {
+        return enriquecer(taxi, comprobar, null);
+    }
+
+    private TaxiService enriquecer(TaxiService taxi, Runnable comprobar, String token) throws Exception {
         comprobar.run();
         if (taxi.getDriver() == null) return taxi;
         String id = taxi.getDriver().getId();
-        JsonObject datos = api().objeto("GET", "/api/taxistas/" + id, null, null);
+        JsonObject datos = api().objeto("GET", "/api/taxistas/" + id, null, token);
         Driver conductor = perfil(datos);
         if (!id.equals(conductor.getId())) throw new IllegalArgumentException("El perfil no corresponde al conductor asignado.");
         taxi.withEstadoPersistido(taxi.getEstado(), conductor, taxi.getRatingCliente());
         if (taxi.getEstado().isActive()) {
             comprobar.run();
-            JsonObject ubicacion = api().objeto("GET", "/api/taxistas/" + id + "/ubicacion", null, null);
+            JsonObject ubicacion = api().objeto("GET", "/api/taxistas/" + id + "/ubicacion", null, token);
             if (!presente(ubicacion, "taxistaId") || !id.equals(ubicacion.get("taxistaId").getAsString())) {
                 throw new IllegalArgumentException("La ubicación no corresponde al conductor asignado.");
             }
@@ -600,8 +619,10 @@ public final class TaxiApiRepository implements TaxiRepository {
                     callback.onExito(taxi);
                     return;
                 }
-                if (taxi.getApiId() == null || taxi.getEstado() != TaxiStatus.SOLICITADO) {
-                    callback.onError("Solo puedes cancelar una solicitud confirmada que todavía no tenga taxista asignado.");
+                if (taxi.getApiId() == null
+                        || (taxi.getEstado() != TaxiStatus.SOLICITADO
+                        && taxi.getEstado() != TaxiStatus.ASIGNADO)) {
+                    callback.onError("Solo puedes cancelar antes de que el traslado comience.");
                     return;
                 }
                 FirebaseUser usuario = FirebaseAuth.getInstance().getCurrentUser();
@@ -673,7 +694,8 @@ public final class TaxiApiRepository implements TaxiRepository {
                     JsonObject cuerpo = new JsonObject();
                     cuerpo.addProperty("servicioId", Long.parseLong(taxi.getApiId()));
                     cuerpo.addProperty("puntuacion", puntuacion);
-                    api().objeto("POST", "/api/taxistas/" + taxi.getDriver().getId() + "/valoracion", cuerpo, null);
+                    api().objeto("POST", "/api/taxistas/" + taxi.getDriver().getId() + "/valoracion",
+                            cuerpo, tokenCliente());
                     valoracionesConfirmadas.put(clave, rating);
                     return taxi;
                 }, new ResultCallback<TaxiService>() {
@@ -766,7 +788,9 @@ public final class TaxiApiRepository implements TaxiRepository {
                 TaxiService taxi = TaxistasJson.servicio(dato.getAsJsonObject(), null);
                 if (taxi.getEstado() == TaxiStatus.SOLICITADO && taxi.hasRecojo()) {
                     double distancia = Distancia.metrosEntre(lat, lng, taxi.getLatRecojo(), taxi.getLngRecojo());
-                    ofertas.add(new OfertaDeTaxi(taxi, distancia));
+                    if (distancia <= RADIO_MAX_METROS) {
+                        ofertas.add(new OfertaDeTaxi(taxi, distancia));
+                    }
                 }
             }
             ofertas.sort(Comparator.comparingDouble(OfertaDeTaxi::getDistanciaM));
@@ -829,6 +853,30 @@ public final class TaxiApiRepository implements TaxiRepository {
             detalle.add("taxistaId", estado.get("taxistaId"));
             exigirAsignado(detalle, acceso);
             return TaxistasJson.servicio(detalle, antes);
+        }, callback);
+    }
+
+    @Override
+    public void cancelarComoConductor(@NonNull String taxiId, @NonNull String conductorId,
+                                      @NonNull ResultCallback<TaxiService> callback) {
+        AccesoConductor acceso = conductor(conductorId, callback);
+        if (acceso == null || !idRestValido(taxiId, callback)) return;
+        ejecutarConductor(acceso, () -> {
+            JsonObject detalle = api().objeto("GET", "/api/servicios/" + taxiId, null, acceso.token);
+            exigirAsignado(detalle, acceso);
+            TaxiService antes = TaxistasJson.servicio(detalle, null);
+            if (antes.getEstado() != TaxiStatus.ASIGNADO) {
+                throw new IllegalArgumentException(
+                        "Solo puedes cancelar el servicio antes de iniciar el traslado.");
+            }
+            exigirConductor(acceso);
+            JsonObject respuesta = api().objeto("PUT",
+                    "/api/servicios/" + taxiId + "/cancelar-conductor", null, acceso.token);
+            TaxiService cancelado = TaxistasJson.servicio(respuesta, antes);
+            if (cancelado.getEstado() != TaxiStatus.CANCELADO) {
+                throw new IllegalArgumentException("El sistema no confirmó la cancelación del servicio.");
+            }
+            return cancelado;
         }, callback);
     }
 
@@ -905,6 +953,23 @@ public final class TaxiApiRepository implements TaxiRepository {
 
     private static void exigirCliente(AccesoCliente acceso) {
         if (!vigente(acceso)) throw new IllegalArgumentException("Tu sesión cambió. Inicia sesión como cliente para usar Taxi.");
+    }
+
+    /**
+     * ID token Firebase para las rutas del cliente. Se ejecuta en el pool de
+     * {@link TaxistasApi}, nunca en el hilo principal.
+     */
+    private static String tokenCliente() throws Exception {
+        FirebaseUser usuario = FirebaseAuth.getInstance().getCurrentUser();
+        if (usuario == null) {
+            throw new IllegalArgumentException("Inicia sesión como cliente para usar Taxi.");
+        }
+        String token = Tasks.await(usuario.getIdToken(false)).getToken();
+        if (token == null || token.isBlank() || token.length() > 16384
+                || token.contains("\r") || token.contains("\n")) {
+            throw new IllegalArgumentException("No pudimos verificar tu sesión. Revisa la conexión.");
+        }
+        return token;
     }
 
     private static boolean clienteVigente(AccesoCliente acceso, ResultCallback<?> callback) {

@@ -81,6 +81,29 @@ service cloud.firestore {
         || (esSuperadmin() && asignacionDeUsuarioValida(uid));
 
       allow delete: if false;
+
+      // Métodos de pago: solo el propietario (o el superadmin para soporte).
+      // Nunca se guarda el número completo ni el CVV.
+      match /tarjetas/{tarjetaId} {
+        allow read: if esPropio(uid) || esSuperadmin();
+        allow create, update: if esPropio(uid)
+          && request.resource.data.keys().hasAll([
+            'marca', 'ultimos4', 'titular', 'expiracion', 'creadoEn'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'marca', 'ultimos4', 'titular', 'expiracion', 'creadoEn'
+          ])
+          && request.resource.data.marca is string
+          && request.resource.data.marca.size() <= 40
+          && request.resource.data.ultimos4 is string
+          && request.resource.data.ultimos4.matches('[0-9]{4}')
+          && request.resource.data.titular is string
+          && request.resource.data.titular.size() <= 80
+          && request.resource.data.expiracion is string
+          && request.resource.data.expiracion.size() <= 5
+          && request.resource.data.creadoEn == request.time;
+        allow delete: if esPropio(uid) || esSuperadmin();
+      }
     }
 
     function asignacionDeUsuarioValida(uid) {
@@ -408,7 +431,7 @@ service cloud.firestore {
     function esCambioDeContenido(anterior, siguiente) {
       return siguiente.diff(anterior).affectedKeys().hasAny([
         'descripcion', 'nombre', 'direccion', 'latitud', 'longitud', 'fotos',
-        'habitaciones', 'servicios', 'lugaresCercanos', 'precioDesde'
+        'habitaciones', 'servicios', 'lugaresCercanos', 'precioDesde', 'montoMinimoTaxi'
       ]);
     }
 
@@ -418,7 +441,7 @@ service cloud.firestore {
       return cambios.hasOnly([
           'descripcion', 'nombre', 'direccion', 'latitud', 'longitud', 'fotos',
           'habitaciones', 'servicios', 'lugaresCercanos', 'precioDesde',
-          'actualizadoEn', 'ultimoEventoId'
+          'montoMinimoTaxi', 'actualizadoEn', 'ultimoEventoId'
         ])
         && esCambioDeContenido(resource.data, nuevos)
         // Se valida como maximo un array por escritura para acotar expresiones.
@@ -429,6 +452,9 @@ service cloud.firestore {
         && (!cambios.hasAny(['servicios']) || serviciosValidos(nuevos.get('servicios', [])))
         && (!cambios.hasAny(['lugaresCercanos']) || lugaresValidos(nuevos.get('lugaresCercanos', [])))
         && precioDesdeValido(nuevos)
+        && nuevos.get('montoMinimoTaxi', 0) is number
+        && nuevos.get('montoMinimoTaxi', 0) >= 0
+        && nuevos.get('montoMinimoTaxi', 0) <= 1000000
         && (!nuevos.publicado || hotelPublicable(hotelId, nuevos));
     }
 
@@ -505,6 +531,32 @@ service cloud.firestore {
           && hotel.publicado == false && datos.administradorId == null)
           || (exists(/databases/$(database)/documents/hoteles/$(datos.hotelId))
             && auditoriaExistenteValida(datos, hotel)));
+    }
+
+    // Solicitudes locales de taxi. El cliente es el único que crea y borra;
+    // el administrador del hotel puede leer las de su hotel.
+    match /taxis/{taxiId} {
+      allow read: if request.auth != null
+        && (resource.data.clienteId == request.auth.uid
+          || (perfilActual().rol == 'ADMIN_HOTEL'
+            && perfilActual().hotelId == resource.data.hotelId)
+          || esSuperadmin());
+
+      allow create: if request.auth != null
+        && request.resource.data.clienteId == request.auth.uid
+        && request.resource.data.bookingId is string
+        && request.resource.data.hotelId is string
+        && request.resource.data.estado == 'SOLICITADO';
+
+      allow update: if request.auth != null
+        && resource.data.clienteId == request.auth.uid
+        && request.resource.data.clienteId == resource.data.clienteId;
+
+      // Solo se descarta una solicitud que nunca se confirmó en el servidor.
+      allow delete: if request.auth != null
+        && resource.data.clienteId == request.auth.uid
+        && !('apiId' in resource.data)
+        && resource.data.get('apiEnvio', null) != 'ENVIADO_SIN_CONFIRMAR';
     }
 
     match /auditoria/{eventoId} {

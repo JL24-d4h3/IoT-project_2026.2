@@ -37,6 +37,7 @@ public class HotelAdapter extends ListAdapter<Hotel, HotelAdapter.HotelViewHolde
     private final OnHotelClickListener oyenteSeleccion;
     private HotelCardView.OnFavoriteClickListener oyenteFavorito;
     private boolean mostrarPrecio = true;
+    private boolean mostrarServicios = true;
     /** IDs de hotel favoritos; se consulta al pintar cada tarjeta, no al tocar el corazón. */
     private Set<String> favoritos = Collections.emptySet();
 
@@ -67,6 +68,11 @@ public class HotelAdapter extends ListAdapter<Hotel, HotelAdapter.HotelViewHolde
 
     public void setMostrarPrecio(boolean mostrarPrecio) {
         this.mostrarPrecio = mostrarPrecio;
+    }
+
+    /** La portada oculta los servicios para dejar la tarjeta más editorial. */
+    public void setMostrarServicios(boolean mostrarServicios) {
+        this.mostrarServicios = mostrarServicios;
     }
 
     /**
@@ -110,6 +116,7 @@ public class HotelAdapter extends ListAdapter<Hotel, HotelAdapter.HotelViewHolde
         void bind(@NonNull Hotel hotel) {
             binding.hotelCard.bind(hotel);
             binding.hotelCard.setMostrarPrecio(mostrarPrecio);
+            binding.hotelCard.setMostrarServicios(mostrarServicios);
             binding.hotelCard.setEsFavorito(favoritos.contains(hotel.getId()));
             binding.hotelCard.setOnFavoriteClickListener(oyenteFavorito);
         }

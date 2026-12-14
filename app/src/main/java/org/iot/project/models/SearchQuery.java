@@ -15,6 +15,11 @@ import java.util.Set;
  */
 public class SearchQuery {
 
+    public static final int MAX_ADULTOS = 8;
+    public static final int MAX_NINOS = 6;
+    public static final int MAX_HABITACIONES = 4;
+    public static final int MAX_NOCHES = 90;
+
     private String destino;
     private LocalDate fechaEntrada;
     private LocalDate fechaSalida;
@@ -58,9 +63,11 @@ public class SearchQuery {
      */
     public void setFechas(LocalDate entrada, LocalDate salida) {
         this.fechaEntrada = entrada;
-        this.fechaSalida = (salida == null || !salida.isAfter(entrada))
+        LocalDate fin = (salida == null || !salida.isAfter(entrada))
                 ? entrada.plusDays(1)
                 : salida;
+        this.fechaSalida = fin.isAfter(entrada.plusDays(MAX_NOCHES))
+                ? entrada.plusDays(MAX_NOCHES) : fin;
     }
 
     /** Deja la busqueda sin fechas. */
@@ -74,7 +81,7 @@ public class SearchQuery {
     }
 
     public void setAdultos(int adultos) {
-        this.adultos = Math.max(1, adultos);
+        this.adultos = Math.max(1, Math.min(MAX_ADULTOS, adultos));
     }
 
     public int getNinos() {
@@ -82,7 +89,7 @@ public class SearchQuery {
     }
 
     public void setNinos(int ninos) {
-        this.ninos = Math.max(0, ninos);
+        this.ninos = Math.max(0, Math.min(MAX_NINOS, ninos));
     }
 
     public int getHabitaciones() {
@@ -90,7 +97,7 @@ public class SearchQuery {
     }
 
     public void setHabitaciones(int habitaciones) {
-        this.habitaciones = Math.max(1, habitaciones);
+        this.habitaciones = Math.max(1, Math.min(MAX_HABITACIONES, habitaciones));
     }
 
     /** Tipo de habitacion pedido, o {@code null} si no se filtra por tipo. */
@@ -194,7 +201,11 @@ public class SearchQuery {
 
     /** true cuando ya hay destino y fechas: es lo que habilita el boton Buscar. */
     public boolean isReadyToSearch() {
-        return destino != null && !destino.trim().isEmpty() && hasFechas();
+        return destino != null && !destino.trim().isEmpty() && hasFechas()
+                && getNumNoches() >= 1 && getNumNoches() <= MAX_NOCHES
+                && adultos >= 1 && adultos <= MAX_ADULTOS
+                && ninos >= 0 && ninos <= MAX_NINOS
+                && habitaciones >= 1 && habitaciones <= MAX_HABITACIONES;
     }
 
     public int getNumFiltrosActivos() {

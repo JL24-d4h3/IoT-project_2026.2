@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Velo del acceso: oscurece la barra de estado y la parte baja de la foto,
+     donde va el titular, y deja respirar el centro. A sangre, sin esquinas. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#9E0B3B44"
+        android:centerColor="#1F0B3B44"
+        android:endColor="#E60B3B44" />
+</shape>

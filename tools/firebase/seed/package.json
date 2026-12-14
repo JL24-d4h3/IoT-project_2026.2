@@ -1,0 +1,12 @@
+{
+  "name": "estadia-seed",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "node seed.mjs",
+    "seed:dry": "node seed.mjs --dry-run"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.2"
+  }
+}

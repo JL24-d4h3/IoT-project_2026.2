@@ -5,6 +5,7 @@ import com.taxi.gestion.security.FiltroSuperadminFirebase;
 import com.taxi.gestion.security.VerificadorSuperadminFirebase;
 import com.taxi.gestion.security.VerificadorClienteFirebase;
 import com.taxi.gestion.security.FiltroClienteFirebase;
+import com.taxi.gestion.security.FiltroClienteFirebaseOpcional;
 import com.taxi.gestion.security.FiltroFirebaseHotel;
 import com.taxi.gestion.security.FiltroFotoClienteFirebase;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -94,6 +95,63 @@ public class SecurityConfig {
                     .authenticationEntryPoint((req, res, fallo) -> FiltroSuperadminFirebase.responder(
                             json, req, res, HttpStatus.UNAUTHORIZED,
                             "Inicia sesion de nuevo para cancelar el taxi")))
+            .addFilterBefore(new FiltroClienteFirebase(verificador, json),
+                    UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+    /**
+     * Lectura de servicios: exige estar autenticado, con JWT del conductor o
+     * ID token Firebase del cliente/administrador. Un anónimo ya no puede
+     * recorrer IDs y leer recorridos.
+     */
+    @Bean
+    @org.springframework.core.annotation.Order(-1)
+    public SecurityFilterChain lecturaServiciosFilterChain(HttpSecurity http,
+            VerificadorClienteFirebase verificador, JwtAuthenticationFilter jwt,
+            ObjectMapper json) throws Exception {
+        http.securityMatcher(new AntPathRequestMatcher("/api/servicios/**", "GET"))
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(sm -> sm.sessionCreationPolicy(
+                    org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
+            .requestCache(cache -> cache.disable())
+            .formLogin(form -> form.disable())
+            .httpBasic(basic -> basic.disable())
+            .logout(logout -> logout.disable())
+            .authorizeHttpRequests(auth -> auth.anyRequest()
+                    .hasAnyRole("CLIENTE_FIREBASE", "TAXISTA"))
+            .exceptionHandling(errores -> errores
+                    .authenticationEntryPoint((req, res, fallo) ->
+                            FiltroSuperadminFirebase.responder(json, req, res,
+                                    HttpStatus.UNAUTHORIZED,
+                                    "Inicia sesión para consultar el traslado")))
+            .addFilterBefore(jwt, UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(new FiltroClienteFirebaseOpcional(verificador),
+                    JwtAuthenticationFilter.class);
+        return http.build();
+    }
+
+    /**
+     * La creación de un servicio exige el ID token Firebase del cliente. Así el
+     * clienteId no puede suplantarse desde fuera de la app.
+     */
+    @Bean
+    @org.springframework.core.annotation.Order(-1)
+    public SecurityFilterChain crearServicioClienteFilterChain(HttpSecurity http,
+            VerificadorClienteFirebase verificador, ObjectMapper json) throws Exception {
+        http.securityMatcher(new AntPathRequestMatcher("/api/servicios", "POST"))
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(sm -> sm.sessionCreationPolicy(
+                    org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
+            .requestCache(cache -> cache.disable())
+            .formLogin(form -> form.disable())
+            .httpBasic(basic -> basic.disable())
+            .logout(logout -> logout.disable())
+            .authorizeHttpRequests(auth -> auth.anyRequest().hasRole("CLIENTE_FIREBASE"))
+            .exceptionHandling(errores -> errores
+                    .authenticationEntryPoint((req, res, fallo) -> FiltroSuperadminFirebase.responder(
+                            json, req, res, HttpStatus.UNAUTHORIZED,
+                            "Inicia sesión como cliente para solicitar el traslado")))
             .addFilterBefore(new FiltroClienteFirebase(verificador, json),
                     UsernamePasswordAuthenticationFilter.class);
         return http.build();

@@ -35,7 +35,8 @@ public final class HotelFirebase {
         datos.put("nombre", obligatorio(borrador.getNombre(), 120, "Indica el nombre del hotel."));
         datos.put("ciudad", obligatorio(borrador.getCiudad(), 120, "Indica la ciudad del hotel."));
         datos.put("distrito", obligatorio(borrador.getDistrito(), 120, "Indica el distrito del hotel."));
-        datos.put("direccion", limitado(borrador.getDireccion(), 240, "La dirección"));
+        datos.put("direccion", obligatorio(borrador.getDireccion(), 240,
+                "Indica la dirección del hotel."));
         datos.put("latitud", borrador.getLatitud());
         datos.put("longitud", borrador.getLongitud());
         datos.put("publicado", false);
@@ -152,7 +153,10 @@ public final class HotelFirebase {
         if (rating > 0) hotel.setRating((float) rating);
         hotel.setNumReviews(entero(datos, "numReviews", 0, Integer.MAX_VALUE, true));
         hotel.setPrecioDesde(noNegativo(datos, "precioDesde"));
-        hotel.setMontoMinimoTaxi(noNegativo(datos, "montoMinimoTaxi"));
+        // Sin el campo no hay umbral: -1 evita que un hotel antiguo regale el
+        // traslado por no haber configurado nunca el mínimo.
+        hotel.setMontoMinimoTaxi(datos.containsKey("montoMinimoTaxi")
+                ? noNegativo(datos, "montoMinimoTaxi") : -1d);
         for (String foto : fotosDesde(datos, "fotos", MAX_FOTOS, "El hotel")) hotel.addFoto(foto);
 
         Set<String> roomIds = new HashSet<>();

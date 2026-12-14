@@ -25,13 +25,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = AdminAdministradorHotelRestController.class,
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = FotosLocalWebConfig.class),
-        properties = {"app.admin.usuario=web-test", "app.admin.password=solo-prueba-local"})
+        properties = {"app.admin.usuario=web-test", "app.admin.password=Solo-Prueba-Local1"})
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, GlobalExceptionHandler.class})
 class AdminAdministradorHotelRestControllerTest {
     private static final String RUTA = "/api/admin/administradores-hoteles";
     private static final String BODY = """
             {"solicitudId":"123e4567-e89b-12d3-a456-426614174000","nombres":"Ana","apellidos":"Perez",
-             "email":"ana@example.test","telefono":"123456789","contrasena":"solo-prueba-local"}
+             "email":"ana@example.test","telefono":"123456789","contrasena":"Solo-Prueba-Local1"}
             """;
     @Autowired MockMvc mvc;
     @MockBean RegistroAdministradoresService servicio;
@@ -67,13 +67,13 @@ class AdminAdministradorHotelRestControllerTest {
                 .andExpect(jsonPath("$.activo").value(true))
                 .andExpect(jsonPath("$.contrasena").doesNotExist())
                 .andExpect(jsonPath("$.passwordHash").doesNotExist());
-        verify(servicio).registrar(argThat(request -> "solo-prueba-local".equals(request.getContrasena())), eq("sa-uid"));
+        verify(servicio).registrar(argThat(request -> "Solo-Prueba-Local1".equals(request.getContrasena())), eq("sa-uid"));
     }
 
     @Test void datosInvalidosSeRechazanAntesDeConsultarFirebase() throws Exception {
         when(verificador.verificar("valido")).thenReturn("sa-uid");
         mvc.perform(post(RUTA).header("Authorization", "Bearer valido").contentType(MediaType.APPLICATION_JSON)
-                .content(BODY.replace("solo-prueba-local", "corta")))
+                .content(BODY.replace("Solo-Prueba-Local1", "corta")))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erroresCampo.contrasena").exists());
         verifyNoInteractions(servicio);
     }

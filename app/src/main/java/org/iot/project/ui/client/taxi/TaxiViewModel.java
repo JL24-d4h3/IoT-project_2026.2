@@ -17,6 +17,7 @@ import org.iot.project.models.BookingStatus;
 import org.iot.project.models.Hotel;
 import org.iot.project.models.Role;
 import org.iot.project.models.TaxiService;
+import org.iot.project.models.ZonaAeropuerto;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,7 +32,7 @@ import java.util.UUID;
 /** Solicitud y seguimiento del taxi, conservando el borrador durante una recreación. */
 public class TaxiViewModel extends ViewModel {
 
-    private static final String ESTADO_INICIAL_DESTINO = "Aeropuerto Jorge Chávez - Lima";
+    private static final String ESTADO_INICIAL_DESTINO = "Aeropuerto";
 
     public static final class Estado {
         @Nullable public final TaxiService activo;
@@ -291,6 +292,7 @@ public class TaxiViewModel extends ViewModel {
         if (!misma) {
             guardado.set("taxiBorradorId", UUID.randomUUID().toString());
             guardado.set("taxiOrigen", "");
+            guardado.remove("taxiDestino");
             guardado.set("taxiPasajeros", 1);
             guardado.set("taxiFecha", elegida.getFechaSalida().toEpochDay());
             LocalTime sugerida = LocalTime.of(9, 0);
@@ -321,7 +323,11 @@ public class TaxiViewModel extends ViewModel {
         });
     }
 
-    public boolean puedeSolicitar() { return reserva != null && hotel != null && !enviando; }
+    public boolean puedeSolicitar() {
+        return reserva != null && hotel != null && !enviando && esGratuito();
+    }
+
+    /** El traslado es un beneficio: solo se ofrece si la reserva alcanza el mínimo. */
     public boolean esGratuito() {
         return reserva != null && hotel != null
                 && reserva.calificaParaTaxiGratuito(hotel.getMontoMinimoTaxi());
@@ -331,8 +337,13 @@ public class TaxiViewModel extends ViewModel {
                           @NonNull LocalDate fecha, @NonNull LocalTime hora,
                           int pasajeros, boolean idaYVuelta) {
         if (enviando) return;
-        if (!puedeSolicitar() || cuentaId == null) {
+        if (reserva == null || hotel == null || enviando || cuentaId == null) {
             solicitud.setValue(UiState.error("Elige una reserva y espera a que cargue su hotel."));
+            return;
+        }
+        if (!esGratuito()) {
+            solicitud.setValue(UiState.error(
+                    "Tu reserva no alcanza el monto mínimo del hotel, así que el traslado no está incluido."));
             return;
         }
         if (origen.trim().isEmpty() || destino.trim().isEmpty()
@@ -359,7 +370,7 @@ public class TaxiViewModel extends ViewModel {
                 .withRuta(origen.trim(), destino.trim())
                 .withRecojo(hotel.getLatitud(), hotel.getLongitud())
                 .withProgramacion(fecha, hora, idaYVuelta).withPasajeros(pasajeros)
-                .withPrecio(esGratuito() ? 0d : TaxiService.TARIFA_AEROPUERTO);
+                .withPrecio(0d);
         String uid = cuentaId;
         long version = generacion;
         solicitudPendienteId = null;
@@ -384,6 +395,28 @@ public class TaxiViewModel extends ViewModel {
     }
 
     /** Reutiliza el mismo documento; el repositorio decide si el POST es seguro. */
+    /** Borra una solicitud local rechazada o que nunca llegó a enviarse. */
+    public void descartarPendiente(@NonNull String taxiId) {
+        if (enviando || cuentaId == null) return;
+        UiState<Estado> actual = contenido.getValue();
+        TaxiService pendiente = null;
+        if (actual != null && actual.getData() != null) {
+            for (TaxiService taxi : actual.getData().pendientesEnvio) {
+                if (taxiId.equals(taxi.getId())) pendiente = taxi;
+            }
+        }
+        if (pendiente == null || !cuentaId.equals(pendiente.getClienteId())) return;
+        ServiceLocator.taxis().descartarSolicitudLocal(taxiId, new ResultCallback<TaxiService>() {
+            @Override public void onExito(@NonNull TaxiService dato) {
+                reintentar();
+            }
+
+            @Override public void onError(@NonNull String mensaje) {
+                solicitud.setValue(UiState.error(mensaje));
+            }
+        });
+    }
+
     public void reintentarSolicitud(@NonNull String taxiId) {
         if (enviando || cuentaId == null) return;
         UiState<Estado> actual = contenido.getValue();
@@ -510,7 +543,14 @@ public class TaxiViewModel extends ViewModel {
      */
     public String getDestino() {
         String valor = guardado.get("taxiDestino");
-        return valor == null ? ESTADO_INICIAL_DESTINO : valor;
+        if (valor != null) return valor;
+        return hotel != null ? ZonaAeropuerto.paraHotel(hotel) : ESTADO_INICIAL_DESTINO;
+    }
+
+    /** Ciudad del hotel que define la zona de funcionamiento del traslado. */
+    @NonNull
+    public String getZona() {
+        return ZonaAeropuerto.zona(hotel);
     }
     public LocalDate getFecha() { Long valor = guardado.get("taxiFecha"); return valor == null ? LocalDate.now().plusDays(1) : LocalDate.ofEpochDay(valor); }
     public LocalTime getHora() { Integer valor = guardado.get("taxiHora"); return valor == null ? LocalTime.of(9, 0) : LocalTime.ofSecondOfDay(valor); }

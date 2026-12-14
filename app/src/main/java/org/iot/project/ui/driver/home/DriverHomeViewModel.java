@@ -271,6 +271,13 @@ public class DriverHomeViewModel extends ViewModel {
         ServiceLocator.taxis().avanzarComoConductor(taxiId, SessionManager.getConductorId(), terminarAccion(null));
     }
 
+    /** Libera un servicio aceptado antes de iniciar el recorrido. */
+    public void cancelar(@NonNull String taxiId) {
+        if (!iniciarAccion()) return;
+        ServiceLocator.taxis().cancelarComoConductor(taxiId,
+                SessionManager.getConductorId(), terminarAccion(null));
+    }
+
     /** Envía únicamente la posición real obtenida tras una acción explícita del conductor. */
     public void actualizarUbicacion(double latitud, double longitud, long capturaElapsedMs) {
         if (!Double.isFinite(latitud) || !Double.isFinite(longitud)

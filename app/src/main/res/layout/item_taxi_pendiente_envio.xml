@@ -40,5 +40,15 @@
             android:layout_height="@dimen/button_height"
             android:layout_marginTop="@dimen/space_md"
             android:text="@string/taxi_api_reintentar_solicitud" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/pendiente_descartar"
+            style="@style/Widget.App.Button.Destructive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:minHeight="@dimen/button_height_sm"
+            android:text="@string/taxi_api_descartar_solicitud"
+            android:visibility="gone" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

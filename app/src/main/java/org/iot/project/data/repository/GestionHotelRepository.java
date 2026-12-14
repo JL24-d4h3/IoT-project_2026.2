@@ -176,6 +176,13 @@ public interface GestionHotelRepository {
                          double latitud, double longitud,
                          @NonNull ResultCallback<Hotel> callback);
 
+    /** Datos generales y monto mínimo de taxi en una sola escritura. */
+    void actualizarDatos(@NonNull String hotelId, @NonNull String nombre,
+                         @NonNull String descripcion, @NonNull String direccion,
+                         @NonNull String ciudad, @NonNull String distrito,
+                         double montoMinimoTaxi, double latitud, double longitud,
+                         @NonNull ResultCallback<Hotel> callback);
+
     /**
      * Publica el hotel o lo retira del catalogo (RF-007).
      *

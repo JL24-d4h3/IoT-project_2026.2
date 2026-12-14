@@ -138,6 +138,24 @@
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/hotel_monto_taxi_campo"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_base"
+                android:hint="@string/admin_hotel_monto_taxi"
+                app:helperText="@string/admin_hotel_monto_taxi_ayuda">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/hotel_monto_taxi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="numberDecimal"
+                    android:maxLength="10"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/hotel_ubicacion_mapa"
                 style="@style/Widget.App.Button.Secondary"

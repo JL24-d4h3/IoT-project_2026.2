@@ -13,8 +13,8 @@
     <!-- ==================== BOTONES ==================== -->
 
     <style name="Widget.App.Button.Primary" parent="Widget.Material3.Button">
-        <item name="backgroundTint">@color/colorPrimary</item>
-        <item name="android:textColor">@color/colorOnPrimary</item>
+        <item name="backgroundTint">@color/selector_boton_primario_fondo</item>
+        <item name="android:textColor">@color/selector_boton_primario_texto</item>
         <item name="android:textAppearance">@style/TextAppearance.App.Button</item>
         <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:minWidth">@dimen/touch_target_min</item>
@@ -31,7 +31,7 @@
     <style name="Widget.App.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
         <item name="strokeColor">@color/colorBorder</item>
         <item name="strokeWidth">@dimen/border_width</item>
-        <item name="android:textColor">@color/colorPrimary</item>
+        <item name="android:textColor">@color/selector_boton_secundario_texto</item>
         <item name="android:textAppearance">@style/TextAppearance.App.Button</item>
         <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:insetTop">0dp</item>
@@ -54,6 +54,30 @@
         <item name="iconGravity">textStart</item>
     </style>
 
+    <!-- Acceso con Google: mismo contorno que el secundario, pero sobre papel
+         blanco para que la marca de Google no compita con el fondo. -->
+    <style name="Widget.App.Button.Google" parent="Widget.App.Button.Secondary">
+        <item name="backgroundTint">@color/colorSurface</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <!-- Enlaces de apoyo del formulario: bajos, sin relleno y sin el alto de
+         un botón de acción, para que no compitan con "Iniciar sesión". -->
+    <style name="Widget.App.Button.Link" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/colorPrimary</item>
+        <item name="android:textAppearance">@style/TextAppearance.App.Label</item>
+        <item name="android:minHeight">@dimen/button_height_sm</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+    </style>
+
+    <style name="Widget.App.Button.Link.Muted" parent="Widget.App.Button.Link">
+        <item name="android:textColor">@color/colorTextSecondary</item>
+    </style>
+
     <!-- Para acciones irreversibles: cancelar reserva, eliminar -->
     <style name="Widget.App.Button.Destructive" parent="Widget.App.Button.Secondary">
         <item name="strokeColor">@color/colorError</item>
@@ -71,10 +95,10 @@
          Se separan con borde de 1dp y sin sombra: la jerarquia la hace el
          espaciado y el peso tipografico (§6.4). -->
 
-    <style name="Widget.App.Card" parent="Widget.Material3.CardView.Outlined">
+    <style name="Widget.App.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/colorSurface</item>
         <item name="cardCornerRadius">@dimen/radius_card</item>
-        <item name="cardElevation">@dimen/elevation_flat</item>
+        <item name="cardElevation">@dimen/elevation_raised</item>
         <item name="strokeColor">@color/colorBorder</item>
         <item name="strokeWidth">@dimen/border_width</item>
         <item name="cardPreventCornerOverlap">true</item>
@@ -120,7 +144,7 @@
         <item name="chipStrokeColor">@color/colorBorder</item>
         <item name="chipStrokeWidth">@dimen/border_width</item>
         <item name="chipCornerRadius">@dimen/radius_chip</item>
-        <item name="chipMinHeight">36dp</item>
+        <item name="chipMinHeight">38dp</item>
         <item name="checkedIconVisible">true</item>
         <item name="chipIconSize">@dimen/icon_xs</item>
     </style>
@@ -150,7 +174,7 @@
         <item name="chipStrokeColor">@color/colorBorder</item>
         <item name="chipStrokeWidth">@dimen/border_width</item>
         <item name="chipCornerRadius">@dimen/radius_chip</item>
-        <item name="chipMinHeight">36dp</item>
+        <item name="chipMinHeight">38dp</item>
         <item name="chipIconSize">@dimen/icon_xs</item>
         <item name="android:checkable">false</item>
     </style>
@@ -162,7 +186,7 @@
         <item name="boxCornerRadiusTopEnd">@dimen/radius_control</item>
         <item name="boxCornerRadiusBottomStart">@dimen/radius_control</item>
         <item name="boxCornerRadiusBottomEnd">@dimen/radius_control</item>
-        <item name="boxStrokeColor">@color/colorPrimary</item>
+        <item name="boxStrokeColor">@color/selector_campo_borde</item>
         <item name="boxStrokeWidth">@dimen/border_width</item>
         <item name="hintTextColor">@color/colorTextSecondary</item>
         <item name="android:textColorHint">@color/colorTextSecondary</item>
@@ -185,13 +209,13 @@
         <item name="itemTextColor">@color/selector_bottom_nav</item>
         <item name="itemActiveIndicatorStyle">@style/Widget.App.BottomNav.Indicator</item>
         <item name="labelVisibilityMode">labeled</item>
-        <item name="elevation">@dimen/elevation_flat</item>
+        <item name="elevation">@dimen/elevation_raised</item>
     </style>
 
     <style name="Widget.App.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/colorPrimaryContainer</item>
-        <item name="android:width">64dp</item>
-        <item name="android:height">32dp</item>
+        <item name="android:width">60dp</item>
+        <item name="android:height">34dp</item>
     </style>
 
     <!-- ==================== VARIOS ==================== -->

@@ -64,7 +64,9 @@ public class ServicioTaxiRestController {
                     content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     public ServicioResponse detalle(@PathVariable Long id) {
-        return mapper.aDetalle(servicioService.obtener(id));
+        ServicioTaxi servicio = servicioService.obtener(id);
+        seguridadUtils.exigirDetalleServicio(servicio);
+        return mapper.aDetalle(servicio);
     }
 
     @GetMapping("/pendientes")
@@ -72,6 +74,7 @@ public class ServicioTaxiRestController {
             description = "Bolsa de viajes sin taxista asignado que la app ofrece a los "
                     + "taxistas conectados.")
     public List<ServicioResponse> pendientes() {
+        seguridadUtils.taxistaAutenticadoId();
         return servicioService.listarPendientes().stream().map(mapper::aDetalle).toList();
     }
 
@@ -88,6 +91,16 @@ public class ServicioTaxiRestController {
         return mapper.aDetalle(servicioService.cancelar(id, seguridadUtils.clienteFirebaseAutenticadoUid()));
     }
 
+    @PutMapping("/{id}/cancelar-conductor")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Cancelar un servicio ya aceptado antes de iniciar el traslado",
+            description = "El conductor asignado libera el viaje y vuelve a quedar disponible. "
+                    + "Solo se permite en ASIGNADO; una vez iniciado el traslado, no.")
+    public ServicioResponse cancelarConductor(@PathVariable Long id) {
+        return mapper.aDetalle(servicioService.cancelarPorConductor(
+                id, seguridadUtils.taxistaAutenticadoId()));
+    }
+
     @PostMapping(consumes = "application/json")
     @Operation(summary = "Crear un servicio",
             description = "Nace en estado SOLICITADO. Esta es la unica respuesta que "
@@ -100,6 +113,13 @@ public class ServicioTaxiRestController {
     })
     public ResponseEntity<ServicioResponse> crear(@Valid @RequestBody CrearServicioRequest request,
                                                   UriComponentsBuilder uriBuilder) {
+        String uid = seguridadUtils.clienteFirebaseAutenticadoUid();
+        if (request.getClienteId() != null && !request.getClienteId().isBlank()
+                && !request.getClienteId().equals(uid)) {
+            throw new com.taxi.gestion.exception.AccesoNoAutorizadoException(
+                    "El cliente del servicio no coincide con la sesión autenticada");
+        }
+        request.setClienteId(uid);
         ServicioTaxi creado = servicioService.crear(request);
         return ResponseEntity
                 .created(uriBuilder.path("/api/servicios/{id}").buildAndExpand(creado.getId()).toUri())

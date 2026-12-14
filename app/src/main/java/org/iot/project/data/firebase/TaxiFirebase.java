@@ -65,8 +65,11 @@ public final class TaxiFirebase {
             throw new IllegalArgumentException("Los pasajeros no pueden superar los huéspedes de tu reserva.");
         }
         coordenadas(hotel.getLatitud(), hotel.getLongitud());
-        double precio = reserva.calificaParaTaxiGratuito(hotel.getMontoMinimoTaxi())
-                ? 0d : TaxiService.TARIFA_AEROPUERTO;
+        if (!reserva.calificaParaTaxiGratuito(hotel.getMontoMinimoTaxi())) {
+            throw new IllegalArgumentException(
+                    "Tu reserva no alcanza el monto mínimo del hotel, así que el traslado no está incluido.");
+        }
+        double precio = 0d;
         if (Math.abs(precio - pedido.getPrecio()) > 0.001) {
             throw new IllegalArgumentException("La tarifa del traslado cambió. Vuelve a elegir tu reserva para revisar el precio.");
         }

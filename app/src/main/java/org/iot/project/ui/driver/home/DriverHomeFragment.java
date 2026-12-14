@@ -234,6 +234,12 @@ public class DriverHomeFragment extends Fragment {
                     if (cerrar) abrirValidacion(servicio.getId());
                     else viewModel.avanzar(servicio.getId());
                 });
+                tarjeta.servicioCancelar.setVisibility(status == TaxiStatus.ASIGNADO
+                        ? View.VISIBLE : View.GONE);
+                tarjeta.servicioCancelar.setEnabled(
+                        !Boolean.TRUE.equals(viewModel.getOperando().getValue()));
+                tarjeta.servicioCancelar.setOnClickListener(v ->
+                        confirmarCancelacion(servicio.getId()));
             }
         }
         pintarOfertas();
@@ -584,6 +590,16 @@ public class DriverHomeFragment extends Fragment {
                 }
             }
         }
+    }
+
+    private void confirmarCancelacion(@NonNull String taxiId) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.api_driver_cancelar_titulo)
+                .setMessage(R.string.api_driver_cancelar_mensaje)
+                .setNegativeButton(R.string.api_driver_cancelar_conservar, null)
+                .setPositiveButton(R.string.api_driver_cancelar_servicio,
+                        (dialogo, cual) -> viewModel.cancelar(taxiId))
+                .show();
     }
 
     private void confirmarCierre() {

@@ -53,6 +53,6 @@
         android:contentDescription="@string/cd_quitar_foto"
         android:padding="@dimen/space_md"
         android:src="@drawable/ic_close"
-        app:tint="@color/colorSurface" />
+        app:tint="@color/colorOnPhoto" />
 
 </FrameLayout>

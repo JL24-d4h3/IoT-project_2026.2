@@ -257,6 +257,19 @@ public final class FirebaseGestionHotelRepository implements GestionHotelReposit
                                       boolean disponible, @NonNull ResultCallback<Room> callback) {
         modificar(hotelId, "ACTUALIZAR_HOTEL", "Cambió la disponibilidad de una habitación",
                 (original, hotel) -> {
+                    if (!disponible && hotel.isPublicado()) {
+                        int disponibles = 0;
+                        for (Room habitacion : hotel.getHabitaciones()) {
+                            if (!habitacion.getId().equals(roomId) && habitacion.isDisponible()) {
+                                disponibles++;
+                            }
+                        }
+                        if (disponibles == 0) {
+                            throw new IllegalArgumentException(
+                                    "Un hotel publicado necesita al menos una habitación disponible. "
+                                            + "Retíralo del catálogo antes de apagar la última.");
+                        }
+                    }
                     List<Map<String, Object>> habitaciones = mapas(original, "habitaciones");
                     int posicion = posicion(habitaciones, "id", roomId);
                     if (posicion < 0) throw new IllegalArgumentException("No encontramos esa habitación.");
@@ -340,6 +353,30 @@ public final class FirebaseGestionHotelRepository implements GestionHotelReposit
             return;
         }
         modificar(hotelId, "ACTUALIZAR_HOTEL", "Actualizó los datos y ubicación",
+                (original, hotel) -> new HashMap<>(datos), callback);
+    }
+
+    @Override
+    public void actualizarDatos(@NonNull String hotelId, @NonNull String nombre,
+                               @NonNull String descripcion, @NonNull String direccion,
+                               @NonNull String ciudad, @NonNull String distrito,
+                               double montoMinimoTaxi, double latitud, double longitud,
+                               @NonNull ResultCallback<Hotel> callback) {
+        if (!Double.isFinite(montoMinimoTaxi) || montoMinimoTaxi < 0
+                || montoMinimoTaxi > 1_000_000d) {
+            callback.onError("El monto mínimo de taxi debe estar entre 0 y 1 000 000.");
+            return;
+        }
+        final Map<String, Object> datos;
+        try {
+            datos = HotelFirebase.actualizacionDatos(nombre, descripcion, direccion,
+                    ciudad, distrito, latitud, longitud);
+            datos.put("montoMinimoTaxi", montoMinimoTaxi);
+        } catch (IllegalArgumentException error) {
+            callback.onError(mensaje(error));
+            return;
+        }
+        modificar(hotelId, "ACTUALIZAR_HOTEL", "Actualizó los datos y el mínimo de taxi",
                 (original, hotel) -> new HashMap<>(datos), callback);
     }
 

@@ -150,7 +150,19 @@ public final class FirebaseUserRepository implements UserRepository {
     @Override
     public void eliminarTarjeta(@NonNull String usuarioId, @NonNull String tarjetaId,
                                 @NonNull ResultCallback<User> callback) {
-        callback.onError(TARJETAS_PENDIENTES);
+        if (!mismaSesion(usuarioId)) {
+            callback.onError(SESION_REQUERIDA);
+            return;
+        }
+        if (tarjetaId == null || tarjetaId.isBlank()) {
+            callback.onError("No encontramos esa tarjeta.");
+            return;
+        }
+        FirebaseFirestore.getInstance().collection("usuarios").document(usuarioId)
+                .collection("tarjetas").document(tarjetaId).delete()
+                .addOnSuccessListener(ignorado -> usuario(usuarioId, callback))
+                .addOnFailureListener(error -> callback.onError(mismaSesion(usuarioId)
+                        ? FirebaseErrores.mensaje(error) : SESION_CAMBIADA));
     }
 
     @Override

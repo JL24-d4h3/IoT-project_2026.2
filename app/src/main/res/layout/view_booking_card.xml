@@ -32,7 +32,7 @@
 
                 <TextView
                     android:id="@+id/booking_hotel"
-                    style="@style/TextAppearance.App.H3"
+                    style="@style/TextAppearance.App.HotelNameSmall"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"

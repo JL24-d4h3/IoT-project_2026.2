@@ -14,14 +14,19 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
-/** Solo protege la cancelacion del cliente; no acepta el JWT de los taxistas ni la sesion web. */
-public class FiltroClienteFirebase extends OncePerRequestFilter {
+/**
+ * Autentica al cliente de la app con su ID token de Firebase.
+ *
+ * <p>Se usa en la creación de servicios de taxi: el {@code clienteId} deja de
+ * ser un dato que el cliente puede inventar y pasa a ser el UID del token.
+ */
+public final class FiltroClienteFirebase extends OncePerRequestFilter {
 
-    private final VerificadorClienteFirebase verificador;
+    private final VerificadorClienteFirebase tokens;
     private final ObjectMapper json;
 
-    public FiltroClienteFirebase(VerificadorClienteFirebase verificador, ObjectMapper json) {
-        this.verificador = verificador;
+    public FiltroClienteFirebase(VerificadorClienteFirebase tokens, ObjectMapper json) {
+        this.tokens = tokens;
         this.json = json;
     }
 
@@ -35,19 +40,19 @@ public class FiltroClienteFirebase extends OncePerRequestFilter {
             if (header == null || !header.startsWith("Bearer ") || header.substring(7).isBlank()) {
                 throw FalloAutenticacionAdmin.noAutenticado();
             }
-            uid = verificador.verificar(header.substring(7));
+            uid = tokens.verificar(header.substring(7));
             if (uid == null || uid.isBlank()) throw FalloAutenticacionAdmin.noAutenticado();
         } catch (FalloAutenticacionAdmin fallo) {
             SecurityContextHolder.clearContext();
             FiltroSuperadminFirebase.responder(json, request, response, fallo.getStatus(),
                     fallo.getStatus() == HttpStatus.SERVICE_UNAVAILABLE
                             ? "La verificacion de tu cuenta no esta disponible"
-                            : "Inicia sesion de nuevo para cancelar el taxi");
+                            : "Inicia sesión de nuevo para continuar.");
             return;
         }
         var contexto = SecurityContextHolder.createEmptyContext();
-        contexto.setAuthentication(new UsernamePasswordAuthenticationToken(
-                uid, null, List.of(new SimpleGrantedAuthority("ROLE_CLIENTE_FIREBASE"))));
+        contexto.setAuthentication(new UsernamePasswordAuthenticationToken(uid, null,
+                List.of(new SimpleGrantedAuthority("ROLE_CLIENTE_FIREBASE"))));
         SecurityContextHolder.setContext(contexto);
         chain.doFilter(request, response);
     }

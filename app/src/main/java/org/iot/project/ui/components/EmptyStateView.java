@@ -28,6 +28,7 @@ public class EmptyStateView extends StateView {
     public EmptyStateView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         conIcono(R.drawable.ic_search_off);
+        conAnimacion(R.raw.lottie_empty_pin);
         conTitulo(R.string.estado_vacio_titulo);
         conMensaje(R.string.estado_vacio_mensaje);
     }

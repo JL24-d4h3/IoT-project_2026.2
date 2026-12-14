@@ -257,7 +257,9 @@ public class Booking {
 
     /** RF-084, RT-012: el taxi gratuito depende del monto minimo del hotel. */
     public boolean calificaParaTaxiGratuito(double montoMinimoHotel) {
-        return getTotal() >= montoMinimoHotel;
+        // -1 significa "sin mínimo configurado": el traslado se cobra. Un 0
+        // explícito sí es un umbral válido y mantiene el taxi incluido.
+        return montoMinimoHotel >= 0 && getTotal() >= montoMinimoHotel;
     }
 
     /**

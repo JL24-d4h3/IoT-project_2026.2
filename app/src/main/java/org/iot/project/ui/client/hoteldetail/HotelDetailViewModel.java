@@ -1,6 +1,7 @@
 package org.iot.project.ui.client.hoteldetail;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -12,9 +13,11 @@ import org.iot.project.models.Hotel;
 import org.iot.project.models.Review;
 import org.iot.project.models.Room;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 /** Ficha revalidada contra el servidor cada vez que vuelve a estar visible. */
 public class HotelDetailViewModel extends ViewModel {
@@ -25,6 +28,10 @@ public class HotelDetailViewModel extends ViewModel {
     private String hotelId;
     private int generacion;
     private boolean cargando;
+    @Nullable private LocalDate fechaEntrada;
+    @Nullable private LocalDate fechaSalida;
+    private int adultos = 1;
+    private int ninos;
 
     public LiveData<UiState<Hotel>> getHotel() { return hotel; }
     public LiveData<UiState<List<Room>>> getHabitaciones() { return habitaciones; }
@@ -33,10 +40,29 @@ public class HotelDetailViewModel extends ViewModel {
 
     /** onResume inicia la carga; onViewCreated solo monta los observadores. */
     public void cargar(@NonNull String id) {
-        if (!id.equals(hotelId)) {
+        cargar(id, null, null, 1, 0);
+    }
+
+    /**
+     * La ficha revalida el inventario para las fechas y huéspedes de la
+     * búsqueda. Sin fechas se muestra el inventario habilitado, pero siempre
+     * se descartan las habitaciones que no admiten al grupo.
+     */
+    public void cargar(@NonNull String id, @Nullable LocalDate entrada, @Nullable LocalDate salida,
+                       int adultos, int ninos) {
+        boolean distintoHotel = !id.equals(hotelId);
+        boolean cambio = distintoHotel
+                || !Objects.equals(entrada, fechaEntrada)
+                || !Objects.equals(salida, fechaSalida)
+                || adultos != this.adultos || ninos != this.ninos;
+        if (cambio) {
             suspender();
             hotelId = id;
-            esFavorito.setValue(false);
+            fechaEntrada = entrada;
+            fechaSalida = salida;
+            this.adultos = Math.max(1, adultos);
+            this.ninos = Math.max(0, ninos);
+            if (distintoHotel) esFavorito.setValue(false);
         }
         recargar();
     }
@@ -54,15 +80,7 @@ public class HotelDetailViewModel extends ViewModel {
                 if (solicitud != generacion) return;
                 cargando = false;
                 hotel.setValue(UiState.success(datos));
-                // Sin fechas seleccionadas se muestra el inventario habilitado.
-                // El formulario consulta el calendario para el período elegido.
-                List<Room> disponibles = new ArrayList<>();
-                for (Room habitacion : datos.getHabitaciones()) {
-                    if (habitacion.isDisponible()) disponibles.add(habitacion);
-                }
-                disponibles.sort(Comparator.comparingDouble(Room::getPrecioNoche));
-                habitaciones.setValue(disponibles.isEmpty()
-                        ? UiState.empty() : UiState.success(disponibles));
+                cargarHabitaciones(solicitud, datos);
                 cargarResenas(solicitud);
             }
 
@@ -75,6 +93,43 @@ public class HotelDetailViewModel extends ViewModel {
                 resenas.setValue(UiState.error(mensaje));
             }
         });
+    }
+
+    private void cargarHabitaciones(int solicitud, @NonNull Hotel datos) {
+        if (fechaEntrada == null || fechaSalida == null) {
+            publicarHabitaciones(solicitud, datos.getHabitaciones());
+            return;
+        }
+        ServiceLocator.hoteles().habitacionesDisponibles(hotelId, fechaEntrada, fechaSalida,
+                new ResultCallback<List<Room>>() {
+                    @Override
+                    public void onExito(@NonNull List<Room> libres) {
+                        if (solicitud != generacion) return;
+                        publicarHabitaciones(solicitud, libres);
+                    }
+
+                    @Override
+                    public void onError(@NonNull String mensaje) {
+                        if (solicitud != generacion) return;
+                        habitaciones.setValue(UiState.error(mensaje));
+                    }
+                });
+    }
+
+    private void publicarHabitaciones(int solicitud, @NonNull List<Room> habitacionesHotel) {
+        if (solicitud != generacion) return;
+        List<Room> disponibles = new ArrayList<>();
+        for (Room habitacion : habitacionesHotel) {
+            if (habitacion.isDisponible() && cabe(habitacion)) disponibles.add(habitacion);
+        }
+        disponibles.sort(Comparator.comparingDouble(Room::getPrecioNoche));
+        habitaciones.setValue(disponibles.isEmpty()
+                ? UiState.empty() : UiState.success(disponibles));
+    }
+
+    private boolean cabe(@NonNull Room habitacion) {
+        return habitacion.getCapacidadAdultos() >= adultos
+                && habitacion.getCapacidadTotal() >= adultos + ninos;
     }
 
     public void suspender() {

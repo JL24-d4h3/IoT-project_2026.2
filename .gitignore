@@ -53,6 +53,9 @@ target/
 /docs/views_prompt.txt
 /tools/firebase/perfiles-iniciales.json
 
+# Material de trabajo: documentos, capturas y prototipos
+/temp/
+
 # Exclusiones de publicación
 *.env
 *.patch

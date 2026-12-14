@@ -114,13 +114,39 @@ public class ServicioTaxiService {
             throw new AccesoNoAutorizadoException("No puedes cancelar la solicitud de otro cliente");
         }
         if (servicio.getEstado() == EstadoServicio.CANCELADO) return servicio;
-        if (servicio.getEstado() != EstadoServicio.SOLICITADO || servicio.getTaxista() != null) {
+        if (servicio.getEstado() != EstadoServicio.SOLICITADO
+                && servicio.getEstado() != EstadoServicio.ASIGNADO) {
             throw new ConflictoEstadoException(
-                    "La solicitud ya fue asignada o cerrada y no se puede cancelar");
+                    "El traslado ya comenzó o terminó y no se puede cancelar");
         }
+        Taxista taxista = servicio.getTaxista();
         servicio.setEstado(EstadoServicio.CANCELADO);
         servicio.setFechaFinalizacion(LocalDateTime.now());
+        if (taxista != null) {
+            taxista.setDisponibilidad(Disponibilidad.DISPONIBLE);
+        }
         log.info("Servicio {} cancelado por su cliente", servicioId);
+        return servicio;
+    }
+
+    /**
+     * El conductor asignado libera el viaje antes de iniciar el recorrido.
+     * El cliente puede volver a solicitar otro traslado.
+     */
+    @Transactional
+    public ServicioTaxi cancelarPorConductor(Long servicioId, Long taxistaId) {
+        ServicioTaxi servicio = servicioRepository.findByIdParaActualizar(servicioId)
+                .orElseThrow(() -> RecursoNoEncontradoException.servicio(servicioId));
+        exigirTaxistaAsignado(servicio, taxistaId);
+        if (servicio.getEstado() != EstadoServicio.ASIGNADO) {
+            throw new ConflictoEstadoException(
+                    "Solo puedes cancelar el servicio antes de iniciar el traslado");
+        }
+        Taxista taxista = servicio.getTaxista();
+        servicio.setEstado(EstadoServicio.CANCELADO);
+        servicio.setFechaFinalizacion(LocalDateTime.now());
+        if (taxista != null) taxista.setDisponibilidad(Disponibilidad.DISPONIBLE);
+        log.info("Servicio {} cancelado por el taxista {}", servicioId, taxistaId);
         return servicio;
     }
 
@@ -171,7 +197,7 @@ public class ServicioTaxiService {
         exigirTaxistaAsignado(servicio, solicitanteTaxistaId);
 
         if (destino == EstadoServicio.CANCELADO) {
-            throw new ReglaNegocioException("Solo el cliente puede cancelar una solicitud sin asignar");
+            throw new ReglaNegocioException("Solo el cliente puede cancelar antes de que comience el traslado");
         }
 
         if (destino == EstadoServicio.FINALIZADO) {

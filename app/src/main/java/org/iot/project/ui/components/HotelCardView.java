@@ -50,6 +50,7 @@ public class HotelCardView extends MaterialCardView {
 
     private Hotel hotel;
     private boolean esFavorito;
+    private boolean mostrarServicios = true;
     private OnFavoriteClickListener oyenteFavorito;
 
     /** Se avisa con el estado ya cambiado, para que quien escuche solo guarde. */
@@ -67,7 +68,6 @@ public class HotelCardView extends MaterialCardView {
 
     public HotelCardView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-
         LayoutInflater.from(context).inflate(R.layout.view_hotel_card, this, true);
 
         imagen = findViewById(R.id.hotel_image);
@@ -98,7 +98,11 @@ public class HotelCardView extends MaterialCardView {
         precio.setText(getContext().getString(R.string.hotel_precio_desde,
                 PriceFormatter.format(hotel.getPrecioDesde())));
 
-        mostrarServicios(hotel);
+        if (mostrarServicios) {
+            mostrarServicios(hotel);
+        } else {
+            filaServicios.setVisibility(GONE);
+        }
 
         // El distintivo de disponibilidad lo enciende quien usa la tarjeta,
         // porque solo tiene sentido cuando la búsqueda llevó fechas.
@@ -107,7 +111,9 @@ public class HotelCardView extends MaterialCardView {
         Glide.with(this)
                 .load(hotel.getFotos().isEmpty() ? null : hotel.getFotos().get(0))
                 .placeholder(R.drawable.bg_skeleton)
-                .error(R.drawable.ic_search_off)
+                // Si la foto falla, un bloque neutro; un icono de búsqueda
+                // ampliado a toda la tarjeta parece un error de la pantalla.
+                .error(R.drawable.bg_skeleton)
                 .centerCrop()
                 .transition(DrawableTransitionOptions.withCrossFade())
                 .into(imagen);
@@ -176,6 +182,16 @@ public class HotelCardView extends MaterialCardView {
         precio.setVisibility(mostrar ? VISIBLE : GONE);
     }
 
+    /**
+     * Permite ocultar la fila de servicios. En la portada la tarjeta se lee
+     * como una recomendación editorial —foto, nombre, lugar y precio— y los
+     * iconos añaden ruido antes de que el usuario abra la ficha.
+     */
+    public void setMostrarServicios(boolean mostrar) {
+        this.mostrarServicios = mostrar;
+        if (!mostrar) filaServicios.setVisibility(GONE);
+    }
+
     public void setEsFavorito(boolean esFavorito) {
         this.esFavorito = esFavorito;
         aplicarEstadoFavorito();
@@ -209,7 +225,7 @@ public class HotelCardView extends MaterialCardView {
     private void aplicarEstadoFavorito() {
         favorito.setImageTintList(ColorStateList.valueOf(
                 ContextCompat.getColor(getContext(),
-                        esFavorito ? R.color.colorAccent : R.color.colorSurface)));
+                        esFavorito ? R.color.colorAccent : R.color.colorOnPhoto)));
         favorito.setContentDescription(getContext().getString(
                 esFavorito ? R.string.cd_quitar_favorito : R.string.cd_favorito));
     }

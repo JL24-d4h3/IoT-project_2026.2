@@ -194,6 +194,7 @@ public class HotelLocationMapView extends FrameLayout {
                 if (destruida || vistaMapa != nueva) return;
                 try {
                     mapa = googleMap;
+                    MapaEstilo.aplicar(googleMap, getContext());
                     googleMap.getUiSettings().setMyLocationButtonEnabled(false);
                     googleMap.getUiSettings().setMapToolbarEnabled(false);
                     googleMap.setOnMapLoadedCallback(() -> {

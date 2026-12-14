@@ -391,6 +391,32 @@ public class MockGestionHotelRepository extends MockRepository
     }
 
     @Override
+    public void actualizarDatos(@NonNull String hotelId, @NonNull String nombre,
+                                @NonNull String descripcion, @NonNull String direccion,
+                                @NonNull String ciudad, @NonNull String distrito,
+                                double montoMinimoTaxi, double latitud, double longitud,
+                                @NonNull ResultCallback<Hotel> callback) {
+        if (!Double.isFinite(montoMinimoTaxi) || montoMinimoTaxi < 0
+                || montoMinimoTaxi > 1_000_000d) {
+            callback.onError("El monto mínimo de taxi debe estar entre 0 y 1 000 000.");
+            return;
+        }
+        ejecutar(callback, () -> {
+            Hotel hotel = exigirHotel(hotelId);
+            java.util.Map<String, Object> datos = org.iot.project.data.firebase.HotelFirebase
+                    .actualizacionDatos(nombre, descripcion, direccion, ciudad, distrito, latitud, longitud);
+            hotel.setNombre((String) datos.get("nombre"));
+            hotel.setDescripcion((String) datos.get("descripcion"));
+            hotel.setDireccion((String) datos.get("direccion"));
+            hotel.setLocalidad((String) datos.get("ciudad"), (String) datos.get("distrito"));
+            hotel.setMontoMinimoTaxi(montoMinimoTaxi);
+            hotel.setUbicacion(latitud, longitud);
+            registrar("Actualizó los datos, ubicación y mínimo de taxi del " + hotel.getNombre() + ".");
+            return hotel;
+        });
+    }
+
+    @Override
     public void agregarFoto(@NonNull String hotelId, @NonNull String url,
                             @NonNull ResultCallback<Hotel> callback) {
         ejecutar(callback, () -> {

@@ -54,6 +54,25 @@ public final class InsetUtils {
     }
 
     /**
+     * Reserva el inset inferior y el del teclado, pero deja el superior en
+     * cero. Se usa en pantallas cuya cabecera se dibuja a sangre bajo la barra
+     * de estado, como el acceso: la fotografia tiene que llegar al borde y el
+     * contenido que debe quedar visible se separa aparte con
+     * {@link #applyTopPadding(View)}.
+     */
+    public static void applyImeAndBottomBarsPadding(@NonNull View view) {
+        final int initialBottom = view.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets teclado = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(),
+                    v.getPaddingRight(), initialBottom + Math.max(bars.bottom, teclado.bottom));
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(view);
+    }
+
+    /**
      * Aplica ambos insets. Se usa en el contenedor raiz de una pantalla cuyo
      * contenido no se dibuja a sangre.
      */

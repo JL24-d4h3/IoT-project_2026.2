@@ -25,10 +25,9 @@ import org.iot.project.models.SearchQuery;
  */
 public class GuestSelectorView extends LinearLayout {
 
-    /** Mas de este numero de personas no cabe en ninguna habitacion del catalogo. */
-    private static final int MAX_ADULTOS = 8;
-    private static final int MAX_NINOS = 6;
-    private static final int MAX_HABITACIONES = 4;
+    private static final int MAX_ADULTOS = SearchQuery.MAX_ADULTOS;
+    private static final int MAX_NINOS = SearchQuery.MAX_NINOS;
+    private static final int MAX_HABITACIONES = SearchQuery.MAX_HABITACIONES;
 
     private final StepperView adultos;
     private final StepperView ninos;

@@ -4,8 +4,10 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,17 +16,29 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
+import com.bumptech.glide.Glide;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
 import org.iot.project.R;
+import org.iot.project.core.ResultCallback;
+import org.iot.project.core.ServiceLocator;
 import org.iot.project.core.SessionManager;
 import org.iot.project.core.UiState;
 import org.iot.project.databinding.FragmentProfileBinding;
 import org.iot.project.models.Card;
 import org.iot.project.models.User;
+import org.iot.project.ui.client.payment.TarjetaSimulada;
+import org.iot.project.utils.DateFormatter;
 import org.iot.project.utils.InsetUtils;
 import org.iot.project.utils.VersionDeLaApp;
 
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Perfil del cliente (§40). Prioridad 8 de §79.
@@ -59,6 +73,7 @@ public class ProfileFragment extends Fragment {
 
         binding.perfilFilaNotificaciones.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.notificationsFragment));
+        binding.perfilAgregarTarjeta.setOnClickListener(v -> agregarTarjeta());
         binding.perfilCerrarSesion.setOnClickListener(v -> confirmarCierre());
 
         // Idioma y moneda no dependen del usuario: la aplicacion tiene uno solo
@@ -121,6 +136,7 @@ public class ProfileFragment extends Fragment {
         binding.perfilIniciales.setText(usuario.getIniciales());
         binding.perfilNombre.setText(usuario.getNombreCompleto());
         binding.perfilCorreoCabecera.setText(usuario.getEmail());
+        pintarFoto(usuario);
 
         binding.perfilFilaDocumento.bind(R.string.perfil_documento,
                 documento(usuario), R.string.perfil_sin_dato);
@@ -136,21 +152,50 @@ public class ProfileFragment extends Fragment {
         pintarTarjetas(usuario);
     }
 
-    /** "DNI 45872310", o solo el numero si el tipo no esta registrado. */
+    private void pintarFoto(@NonNull User usuario) {
+        String foto = usuario.getFotoUrl();
+        boolean hay = foto != null && !foto.trim().isEmpty();
+        binding.perfilFoto.setVisibility(hay ? View.VISIBLE : View.GONE);
+        binding.perfilIniciales.setVisibility(hay ? View.GONE : View.VISIBLE);
+        if (hay) {
+            Glide.with(this).load(foto).circleCrop()
+                    .placeholder(R.drawable.ic_person)
+                    .error(R.drawable.ic_person)
+                    .into(binding.perfilFoto);
+        } else {
+            Glide.with(this).clear(binding.perfilFoto);
+        }
+    }
+
+    /** "DNI 45872310", con la etiqueta legible del tipo de documento. */
     @Nullable
     private CharSequence documento(@NonNull User usuario) {
         String numero = usuario.getNumeroDocumento();
         if (numero == null || numero.isEmpty()) {
             return null;
         }
-        String tipo = usuario.getTipoDocumento();
-        return tipo == null || tipo.isEmpty() ? numero : tipo + " " + numero;
+        String tipo = tipoDocumento(usuario.getTipoDocumento());
+        return tipo == null ? numero : tipo + " " + numero;
+    }
+
+    @Nullable
+    private String tipoDocumento(@Nullable String tipo) {
+        if (tipo == null || tipo.isEmpty()) return null;
+        if ("DNI".equalsIgnoreCase(tipo)) return getString(R.string.perfil_tipo_dni);
+        if ("PASAPORTE".equalsIgnoreCase(tipo)) return getString(R.string.perfil_tipo_pasaporte);
+        if ("CARNET_EXTRANJERIA".equalsIgnoreCase(tipo)) return getString(R.string.perfil_tipo_carnet);
+        return tipo;
     }
 
     @Nullable
     private CharSequence fechaNacimiento(@NonNull User usuario) {
         String fecha = usuario.getFechaNacimiento();
-        return fecha == null || fecha.isEmpty() ? null : fecha;
+        if (fecha == null || fecha.isEmpty()) return null;
+        try {
+            return DateFormatter.fechaLarga(LocalDate.parse(fecha));
+        } catch (java.time.format.DateTimeParseException error) {
+            return fecha;
+        }
     }
 
     private void pintarTarjetas(@NonNull User usuario) {
@@ -170,10 +215,20 @@ public class ProfileFragment extends Fragment {
 
             ((TextView) fila.findViewById(R.id.tarjeta_nombre))
                     .setText(tarjeta.getDisplayName());
-            ((TextView) fila.findViewById(R.id.tarjeta_titular))
-                    .setText(tarjeta.getTitular());
-            ((TextView) fila.findViewById(R.id.tarjeta_vence))
-                    .setText(getString(R.string.tarjeta_vence, tarjeta.getExpiracion()));
+            TextView titular = fila.findViewById(R.id.tarjeta_titular);
+            boolean hayTitular = tarjeta.getTitular() != null
+                    && !tarjeta.getTitular().trim().isEmpty();
+            titular.setText(hayTitular ? tarjeta.getTitular() : "");
+            titular.setVisibility(hayTitular ? View.VISIBLE : View.GONE);
+            TextView vence = fila.findViewById(R.id.tarjeta_vence);
+            boolean hayVencimiento = tarjeta.getExpiracion() != null
+                    && !tarjeta.getExpiracion().trim().isEmpty();
+            vence.setText(hayVencimiento
+                    ? getString(R.string.tarjeta_vence, tarjeta.getExpiracion()) : "");
+            vence.setVisibility(hayVencimiento ? View.VISIBLE : View.GONE);
+
+            fila.findViewById(R.id.tarjeta_eliminar).setOnClickListener(v ->
+                    confirmarEliminarTarjeta(tarjeta));
 
             LinearLayout.LayoutParams parametros = (LinearLayout.LayoutParams)
                     fila.getLayoutParams();
@@ -203,6 +258,112 @@ public class ProfileFragment extends Fragment {
     }
 
     // ------------------------------------------------------------------ Sesion
+
+    private void confirmarEliminarTarjeta(@NonNull Card tarjeta) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.tarjeta_eliminar_titulo)
+                .setMessage(R.string.tarjeta_eliminar_mensaje)
+                .setNegativeButton(R.string.accion_cancelar, null)
+                .setPositiveButton(R.string.tarjeta_eliminar, (dialogo, cual) -> {
+                    String uid = SessionManager.getUsuarioId();
+                    if (uid == null) return;
+                    ServiceLocator.usuarios().eliminarTarjeta(uid, tarjeta.getId(),
+                            new ResultCallback<User>() {
+                                @Override public void onExito(@NonNull User datos) {
+                                    if (!isAdded()) return;
+                                    Toast.makeText(requireContext(), R.string.tarjeta_eliminada,
+                                            Toast.LENGTH_SHORT).show();
+                                    viewModel.cargar();
+                                }
+
+                                @Override public void onError(@NonNull String mensaje) {
+                                    if (isAdded()) {
+                                        Toast.makeText(requireContext(), mensaje,
+                                                Toast.LENGTH_LONG).show();
+                                    }
+                                }
+                            });
+                })
+                .show();
+    }
+
+    /**
+     * Alta de un método de pago desde el perfil. Solo se guardan marca,
+     * últimos cuatro, titular y vencimiento; número y CVV se validan y se
+     * descartan.
+     */
+    private void agregarTarjeta() {
+        View vista = getLayoutInflater().inflate(R.layout.dialog_agregar_tarjeta, null);
+        TextInputLayout numeroCampo = vista.findViewById(R.id.tarjeta_numero_campo);
+        TextInputLayout venceCampo = vista.findViewById(R.id.tarjeta_vencimiento_campo);
+        TextInputLayout cvvCampo = vista.findViewById(R.id.tarjeta_cvv_campo);
+        TextInputLayout titularCampo = vista.findViewById(R.id.tarjeta_titular_campo);
+        TextInputEditText numero = vista.findViewById(R.id.tarjeta_numero);
+        TextInputEditText vence = vista.findViewById(R.id.tarjeta_vencimiento);
+        TextInputEditText cvv = vista.findViewById(R.id.tarjeta_cvv);
+        TextInputEditText titular = vista.findViewById(R.id.tarjeta_titular);
+
+        AlertDialog dialogo = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.perfil_agregar_tarjeta)
+                .setView(vista)
+                .setNegativeButton(R.string.accion_cancelar, null)
+                .setPositiveButton(R.string.accion_guardar, null)
+                .create();
+
+        dialogo.setOnShowListener(ignorado -> dialogo.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String textoNumero = texto(numero);
+                    String textoVence = texto(vence);
+                    String textoCvv = texto(cvv);
+                    String textoTitular = texto(titular).trim();
+
+                    boolean numeroOk = TarjetaSimulada.numeroValido(textoNumero);
+                    boolean venceOk = TarjetaSimulada.vencimientoValido(textoVence, YearMonth.now());
+                    boolean cvvOk = TarjetaSimulada.cvvValido(textoCvv, textoNumero);
+                    boolean titularOk = !textoTitular.isEmpty();
+                    numeroCampo.setError(numeroOk ? null : getString(R.string.pago_tarjeta_error_numero));
+                    venceCampo.setError(venceOk ? null : getString(R.string.pago_tarjeta_error_vencimiento));
+                    cvvCampo.setError(cvvOk ? null : getString(R.string.pago_tarjeta_error_cvv));
+                    titularCampo.setError(titularOk ? null
+                            : getString(R.string.tarjeta_titular_requerido));
+                    if (!numeroOk || !venceOk || !cvvOk || !titularOk) return;
+
+                    String uid = SessionManager.getUsuarioId();
+                    if (uid == null) {
+                        Toast.makeText(requireContext(), R.string.perfil_sesion_requerida,
+                                Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+                    Card tarjeta = new Card(UUID.randomUUID().toString(),
+                            TarjetaSimulada.marca(textoNumero),
+                            TarjetaSimulada.ultimos4(textoNumero), textoTitular,
+                            textoVence.trim());
+                    ServiceLocator.usuarios().guardarTarjeta(uid, tarjeta,
+                            new ResultCallback<User>() {
+                                @Override public void onExito(@NonNull User datos) {
+                                    if (!isAdded()) return;
+                                    dialogo.dismiss();
+                                    Toast.makeText(requireContext(), R.string.tarjeta_guardada,
+                                            Toast.LENGTH_SHORT).show();
+                                    viewModel.cargar();
+                                }
+
+                                @Override public void onError(@NonNull String mensaje) {
+                                    if (!isAdded()) return;
+                                    dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                                    Toast.makeText(requireContext(), mensaje,
+                                            Toast.LENGTH_LONG).show();
+                                }
+                            });
+                }));
+        dialogo.show();
+    }
+
+    @NonNull
+    private static String texto(@Nullable TextView campo) {
+        return campo == null || campo.getText() == null ? "" : campo.getText().toString();
+    }
 
     /**
      * Cerrar sesion se pregunta antes.

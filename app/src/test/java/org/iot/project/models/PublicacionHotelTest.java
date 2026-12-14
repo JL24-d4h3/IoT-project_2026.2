@@ -60,6 +60,15 @@ public class PublicacionHotelTest {
         assertTrue(hotel.aptoParaPublicar());
     }
 
+    @Test
+    public void sinNingunaHabitacionDisponibleNoEsPublicable() {
+        Hotel hotel = nuevo();
+        conFotos(hotel);
+        conHabitacion(hotel);
+        hotel.getHabitaciones().get(0).setDisponible(false);
+        assertFalse(hotel.aptoParaPublicar());
+    }
+
     /**
      * Retirar no tiene condiciones: un hotel publicado al que despues se le
      * quitan las fotos se puede retirar igual. Lo que no puede es volver a

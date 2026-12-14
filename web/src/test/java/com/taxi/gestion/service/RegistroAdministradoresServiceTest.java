@@ -40,11 +40,11 @@ class RegistroAdministradoresServiceTest {
 
     @Test void reintentarNoDuplicaCuentaNiCambiaLaContrasena() {
         var primero = servicio.registrar(request(), "sa-1");
-        RegistrarAdministradorRequest repetido = request(); repetido.setContrasena("otra-contrasena-de-prueba");
+        RegistrarAdministradorRequest repetido = request(); repetido.setContrasena("Otra-Contrasena-De-Prueba1");
         var segundo = servicio.registrar(repetido, "sa-1");
         assertEquals(primero, segundo);
         assertEquals(1, firebase.creadas); assertEquals(1, firebase.activadas);
-        assertEquals("contrasena-para-test", firebase.passwordInicial);
+        assertEquals("Contrasena-Para-Test1", firebase.passwordInicial);
     }
 
     @Test void falloDePerfilConservaAuthDeshabilitadoYElMismoIdPermiteCompletarlo() {
@@ -141,14 +141,14 @@ class RegistroAdministradoresServiceTest {
 
     @Test void dtoNoSerializaLaContrasenaNiLaIncluyeEnToString() throws Exception {
         assertFalse(new ObjectMapper().writeValueAsString(request()).contains("contrasena"));
-        assertFalse(request().toString().contains("contrasena-para-test"));
+        assertFalse(request().toString().contains("Contrasena-Para-Test1"));
     }
 
     static RegistrarAdministradorRequest request() {
         var request = new RegistrarAdministradorRequest(); request.setSolicitudId(ID);
         request.setNombres(" Ana "); request.setApellidos("Perez");
         request.setEmail("ANA@example.test"); request.setTelefono(" 123456789 ");
-        request.setContrasena("contrasena-para-test"); return request;
+        request.setContrasena("Contrasena-Para-Test1"); return request;
     }
 
     static class Memoria implements RegistroAdministradoresGateway {

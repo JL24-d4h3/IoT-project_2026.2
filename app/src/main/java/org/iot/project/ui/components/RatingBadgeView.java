@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import org.iot.project.R;
 
@@ -45,8 +46,8 @@ public class RatingBadgeView extends AppCompatTextView {
         fondo.setColor(ContextCompat.getColor(context, R.color.colorAccentContainer));
         setBackground(fondo);
         setTextColor(ContextCompat.getColor(context, R.color.colorOnAccentContainer));
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        setTypeface(getTypeface(), android.graphics.Typeface.BOLD);
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        setTypeface(ResourcesCompat.getFont(context, R.font.manrope_700));
         setGravity(android.view.Gravity.CENTER);
         int h = (int) dp(6);
         int v = (int) dp(2);

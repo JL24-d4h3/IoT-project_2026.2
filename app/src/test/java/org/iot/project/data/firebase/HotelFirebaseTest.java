@@ -62,13 +62,11 @@ public class HotelFirebaseTest {
     }
 
     @Test
-    public void direccionEsOpcional() {
+    public void direccionEsObligatoria() {
         Hotel hotel = borrador();
         hotel.setDireccion(null);
-        Map<String, Object> datos = HotelFirebase.nuevo(hotel, "uid-superadmin");
-
-        assertEquals("", datos.get("direccion"));
-        assertEquals("", HotelFirebase.desde("hotel-remoto", datos).getDireccion());
+        assertThrows(IllegalArgumentException.class,
+                () -> HotelFirebase.nuevo(hotel, "uid-superadmin"));
     }
 
     @Test

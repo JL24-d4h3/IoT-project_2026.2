@@ -1,0 +1,848 @@
+[
+  {
+    "id": "H1",
+    "nombre": "Casa del Mar",
+    "ciudad": "Lima",
+    "distrito": "Miraflores",
+    "direccion": "Av. Malecón Cisneros 1240",
+    "latitud": -12.1219,
+    "longitud": -77.0297,
+    "descripcion": "Casona frente al malecón con vistas abiertas al océano. Ambientes amplios, terraza con piscina y un restaurante que trabaja producto de mercado. A diez minutos a pie del Parque Kennedy.",
+    "rating": 9.2,
+    "numReviews": 284,
+    "precioDesde": 320,
+    "montoMinimoTaxi": 1200,
+    "fotos": [
+      "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "servicios": [
+      {
+        "serviceId": "WIFI",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "DESAYUNO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "PISCINA",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "GIMNASIO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "AIRE_ACONDICIONADO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "RECEPCION_24H",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "RESTAURANTE",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "BAR",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "ESTACIONAMIENTO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "SPA",
+        "included": false,
+        "price": 120
+      },
+      {
+        "serviceId": "LAVANDERIA",
+        "included": false,
+        "price": 35
+      },
+      {
+        "serviceId": "TRASLADO_AEROPUERTO",
+        "included": false,
+        "price": 80
+      }
+    ],
+    "habitaciones": [
+      {
+        "id": "H1-R1",
+        "hotelId": "H1",
+        "tipo": "Doble superior con vista al mar",
+        "numero": "601",
+        "piso": 6,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 1,
+        "areaM2": 32,
+        "precioNoche": 480,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80"
+        ]
+      },
+      {
+        "id": "H1-R2",
+        "hotelId": "H1",
+        "tipo": "Suite familiar",
+        "numero": "602",
+        "piso": 6,
+        "capacidadAdultos": 3,
+        "capacidadNinos": 2,
+        "areaM2": 48,
+        "precioNoche": 720,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80"
+        ]
+      },
+      {
+        "id": "H1-R3",
+        "hotelId": "H1",
+        "tipo": "Individual ejecutiva",
+        "numero": "505",
+        "piso": 5,
+        "capacidadAdultos": 1,
+        "capacidadNinos": 0,
+        "areaM2": 22,
+        "precioNoche": 320,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80"
+        ]
+      }
+    ],
+    "lugaresCercanos": [
+      {
+        "nombre": "Parque Kennedy",
+        "tipo": "Parque",
+        "distanciaKm": 0.8
+      },
+      {
+        "nombre": "Playa Waikiki",
+        "tipo": "Playa",
+        "distanciaKm": 1.2
+      },
+      {
+        "nombre": "Larcomar",
+        "tipo": "Centro comercial",
+        "distanciaKm": 1.5
+      }
+    ],
+    "creadoPor": "seed",
+    "ultimoEventoId": "seed-H1"
+  },
+  {
+    "id": "H2",
+    "nombre": "Barranco Art Hotel",
+    "ciudad": "Lima",
+    "distrito": "Barranco",
+    "direccion": "Jr. Unión 185",
+    "latitud": -12.1478,
+    "longitud": -77.0207,
+    "descripcion": "Hotel boutique en una casona republicana restaurada, a dos cuadras del Puente de los Suspiros. Cada piso está dedicado a un artista distinto y las paredes exhiben obra original.",
+    "rating": 8.4,
+    "numReviews": 167,
+    "precioDesde": 310,
+    "montoMinimoTaxi": 900,
+    "fotos": [
+      "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "servicios": [
+      {
+        "serviceId": "WIFI",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "DESAYUNO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "AIRE_ACONDICIONADO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "RECEPCION_24H",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "LAVANDERIA",
+        "included": false,
+        "price": 30
+      },
+      {
+        "serviceId": "TRASLADO_AEROPUERTO",
+        "included": false,
+        "price": 70
+      }
+    ],
+    "habitaciones": [
+      {
+        "id": "H2-R1",
+        "hotelId": "H2",
+        "tipo": "Doble clásica",
+        "numero": "201",
+        "piso": 2,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 1,
+        "areaM2": 26,
+        "precioNoche": 310,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80"
+        ]
+      },
+      {
+        "id": "H2-R2",
+        "hotelId": "H2",
+        "tipo": "Loft con terraza",
+        "numero": "301",
+        "piso": 3,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 0,
+        "areaM2": 38,
+        "precioNoche": 430,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80"
+        ]
+      }
+    ],
+    "lugaresCercanos": [
+      {
+        "nombre": "Puente de los Suspiros",
+        "tipo": "Mirador",
+        "distanciaKm": 0.3
+      },
+      {
+        "nombre": "Museo de Arte Contemporáneo",
+        "tipo": "Museo",
+        "distanciaKm": 0.9
+      }
+    ],
+    "creadoPor": "seed",
+    "ultimoEventoId": "seed-H2"
+  },
+  {
+    "id": "H3",
+    "nombre": "San Isidro Business",
+    "ciudad": "Lima",
+    "distrito": "San Isidro",
+    "direccion": "Calle Los Libertadores 320",
+    "latitud": -12.0972,
+    "longitud": -77.0365,
+    "descripcion": "Orientado a viaje de trabajo: salas de reunión, escritorio amplio en cada habitación y desayuno desde las cinco de la mañana. A cuatro cuadras del centro financiero.",
+    "rating": 7.9,
+    "numReviews": 96,
+    "precioDesde": 340,
+    "montoMinimoTaxi": 1100,
+    "fotos": [
+      "https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "servicios": [
+      {
+        "serviceId": "WIFI",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "DESAYUNO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "AIRE_ACONDICIONADO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "SALA_REUNIONES",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "ESTACIONAMIENTO",
+        "included": false,
+        "price": 25
+      },
+      {
+        "serviceId": "LAVANDERIA",
+        "included": false,
+        "price": 28
+      }
+    ],
+    "habitaciones": [
+      {
+        "id": "H3-R1",
+        "hotelId": "H3",
+        "tipo": "Superior ejecutiva",
+        "numero": "801",
+        "piso": 8,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 0,
+        "areaM2": 30,
+        "precioNoche": 420,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80"
+        ]
+      },
+      {
+        "id": "H3-R2",
+        "hotelId": "H3",
+        "tipo": "Doble estándar",
+        "numero": "402",
+        "piso": 4,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 1,
+        "areaM2": 24,
+        "precioNoche": 340,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80"
+        ]
+      }
+    ],
+    "lugaresCercanos": [
+      {
+        "nombre": "Centro Financiero",
+        "tipo": "Zona de oficinas",
+        "distanciaKm": 0.4
+      },
+      {
+        "nombre": "Parque El Olivar",
+        "tipo": "Parque",
+        "distanciaKm": 1.1
+      }
+    ],
+    "creadoPor": "seed",
+    "ultimoEventoId": "seed-H3"
+  },
+  {
+    "id": "H4",
+    "nombre": "Posada Cusco Centro",
+    "ciudad": "Cusco",
+    "distrito": "Centro Histórico",
+    "direccion": "Calle Hatunrumiyoc 480",
+    "latitud": -13.5164,
+    "longitud": -71.9786,
+    "descripcion": "Posada de piedra a una cuadra de la Plaza de Armas, con patio interior y habitaciones alrededor. Desayuno andino, té de coca de bienvenida y recepción que ayuda a organizar el Valle Sagrado.",
+    "rating": 9.6,
+    "numReviews": 312,
+    "precioDesde": 260,
+    "montoMinimoTaxi": 700,
+    "fotos": [
+      "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "servicios": [
+      {
+        "serviceId": "WIFI",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "DESAYUNO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "RECEPCION_24H",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "AIRE_ACONDICIONADO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "TRASLADO_AEROPUERTO",
+        "included": false,
+        "price": 60
+      },
+      {
+        "serviceId": "LAVANDERIA",
+        "included": false,
+        "price": 25
+      }
+    ],
+    "habitaciones": [
+      {
+        "id": "H4-R1",
+        "hotelId": "H4",
+        "tipo": "Doble colonial",
+        "numero": "104",
+        "piso": 1,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 0,
+        "areaM2": 24,
+        "precioNoche": 260,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80"
+        ]
+      },
+      {
+        "id": "H4-R2",
+        "hotelId": "H4",
+        "tipo": "Superior con balcón",
+        "numero": "205",
+        "piso": 2,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 1,
+        "areaM2": 32,
+        "precioNoche": 390,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80"
+        ]
+      }
+    ],
+    "lugaresCercanos": [
+      {
+        "nombre": "Plaza de Armas",
+        "tipo": "Plaza",
+        "distanciaKm": 0.2
+      },
+      {
+        "nombre": "Qorikancha",
+        "tipo": "Sitio arqueológico",
+        "distanciaKm": 0.7
+      }
+    ],
+    "creadoPor": "seed",
+    "ultimoEventoId": "seed-H4"
+  },
+  {
+    "id": "H5",
+    "nombre": "Valle Sagrado Lodge",
+    "ciudad": "Cusco",
+    "distrito": "Urubamba",
+    "direccion": "Km 68 Carretera Urubamba-Ollantaytambo",
+    "latitud": -13.305,
+    "longitud": -72.116,
+    "descripcion": "Lodge entre andenes y eucaliptos, con habitaciones orientadas al valle. Desayuno con productos de la zona, chimenea en el salón y traslados coordinados a Ollantaytambo.",
+    "rating": 9.4,
+    "numReviews": 198,
+    "precioDesde": 540,
+    "montoMinimoTaxi": 1400,
+    "fotos": [
+      "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "servicios": [
+      {
+        "serviceId": "WIFI",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "DESAYUNO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "RESTAURANTE",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "ESTACIONAMIENTO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "RECEPCION_24H",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "SPA",
+        "included": false,
+        "price": 150
+      },
+      {
+        "serviceId": "TRASLADO_AEROPUERTO",
+        "included": false,
+        "price": 120
+      }
+    ],
+    "habitaciones": [
+      {
+        "id": "H5-R1",
+        "hotelId": "H5",
+        "tipo": "Cabaña con vista al valle",
+        "numero": "C1",
+        "piso": 1,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 1,
+        "areaM2": 40,
+        "precioNoche": 540,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80"
+        ]
+      },
+      {
+        "id": "H5-R2",
+        "hotelId": "H5",
+        "tipo": "Suite familiar",
+        "numero": "C2",
+        "piso": 1,
+        "capacidadAdultos": 4,
+        "capacidadNinos": 2,
+        "areaM2": 62,
+        "precioNoche": 780,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80"
+        ]
+      }
+    ],
+    "lugaresCercanos": [
+      {
+        "nombre": "Ollantaytambo",
+        "tipo": "Sitio arqueológico",
+        "distanciaKm": 18.0
+      },
+      {
+        "nombre": "Mercado de Urubamba",
+        "tipo": "Mercado",
+        "distanciaKm": 2.4
+      }
+    ],
+    "creadoPor": "seed",
+    "ultimoEventoId": "seed-H5"
+  },
+  {
+    "id": "H6",
+    "nombre": "Arequipa Plaza Boutique",
+    "ciudad": "Arequipa",
+    "distrito": "Centro Histórico",
+    "direccion": "Calle Santa Catalina 210",
+    "latitud": -16.3989,
+    "longitud": -71.535,
+    "descripcion": "Casona de sillar a tres cuadras de la Plaza de Armas. Patio con fuente, habitaciones altas y un mirador con vista al Misti. Ideal para caminar el centro sin auto.",
+    "rating": 8.8,
+    "numReviews": 154,
+    "precioDesde": 230,
+    "montoMinimoTaxi": 650,
+    "fotos": [
+      "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "servicios": [
+      {
+        "serviceId": "WIFI",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "DESAYUNO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "AIRE_ACONDICIONADO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "RECEPCION_24H",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "LAVANDERIA",
+        "included": false,
+        "price": 22
+      },
+      {
+        "serviceId": "TRASLADO_AEROPUERTO",
+        "included": false,
+        "price": 50
+      }
+    ],
+    "habitaciones": [
+      {
+        "id": "H6-R1",
+        "hotelId": "H6",
+        "tipo": "Doble con patio",
+        "numero": "102",
+        "piso": 1,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 0,
+        "areaM2": 26,
+        "precioNoche": 230,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80"
+        ]
+      },
+      {
+        "id": "H6-R2",
+        "hotelId": "H6",
+        "tipo": "Suite con mirador",
+        "numero": "301",
+        "piso": 3,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 1,
+        "areaM2": 38,
+        "precioNoche": 360,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80"
+        ]
+      }
+    ],
+    "lugaresCercanos": [
+      {
+        "nombre": "Plaza de Armas",
+        "tipo": "Plaza",
+        "distanciaKm": 0.4
+      },
+      {
+        "nombre": "Monasterio de Santa Catalina",
+        "tipo": "Monasterio",
+        "distanciaKm": 0.2
+      }
+    ],
+    "creadoPor": "seed",
+    "ultimoEventoId": "seed-H6"
+  },
+  {
+    "id": "H7",
+    "nombre": "Trujillo Costa Norte",
+    "ciudad": "Trujillo",
+    "distrito": "Víctor Larco",
+    "direccion": "Av. Larco 1250",
+    "latitud": -8.1116,
+    "longitud": -79.028,
+    "descripcion": "Hotel fresco a diez minutos de la plaza y cerca de la costa. Habitaciones amplias, piscina pequeña y desayuno con fruta de la región. Buena base para Chan Chan y Huanchaco.",
+    "rating": 8.1,
+    "numReviews": 88,
+    "precioDesde": 180,
+    "montoMinimoTaxi": 500,
+    "fotos": [
+      "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "servicios": [
+      {
+        "serviceId": "WIFI",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "DESAYUNO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "PISCINA",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "AIRE_ACONDICIONADO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "ESTACIONAMIENTO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "LAVANDERIA",
+        "included": false,
+        "price": 20
+      }
+    ],
+    "habitaciones": [
+      {
+        "id": "H7-R1",
+        "hotelId": "H7",
+        "tipo": "Doble estándar",
+        "numero": "203",
+        "piso": 2,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 1,
+        "areaM2": 25,
+        "precioNoche": 180,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80"
+        ]
+      },
+      {
+        "id": "H7-R2",
+        "hotelId": "H7",
+        "tipo": "Triple familiar",
+        "numero": "305",
+        "piso": 3,
+        "capacidadAdultos": 3,
+        "capacidadNinos": 1,
+        "areaM2": 34,
+        "precioNoche": 280,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80"
+        ]
+      }
+    ],
+    "lugaresCercanos": [
+      {
+        "nombre": "Plaza de Armas de Trujillo",
+        "tipo": "Plaza",
+        "distanciaKm": 2.8
+      },
+      {
+        "nombre": "Huanchaco",
+        "tipo": "Playa",
+        "distanciaKm": 8.5
+      }
+    ],
+    "creadoPor": "seed",
+    "ultimoEventoId": "seed-H7"
+  },
+  {
+    "id": "H8",
+    "nombre": "Puno Titicaca View",
+    "ciudad": "Puno",
+    "distrito": "Centro",
+    "direccion": "Jr. Lima 780",
+    "latitud": -15.8402,
+    "longitud": -70.0219,
+    "descripcion": "Hotel de altura con vista al lago Titicaca desde los pisos superiores. Calefacción en las habitaciones, desayuno temprano y coordinación de tours a las islas.",
+    "rating": 8.6,
+    "numReviews": 121,
+    "precioDesde": 210,
+    "montoMinimoTaxi": 600,
+    "fotos": [
+      "https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "servicios": [
+      {
+        "serviceId": "WIFI",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "DESAYUNO",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "RECEPCION_24H",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "RESTAURANTE",
+        "included": true,
+        "price": 0
+      },
+      {
+        "serviceId": "LAVANDERIA",
+        "included": false,
+        "price": 18
+      },
+      {
+        "serviceId": "TRASLADO_AEROPUERTO",
+        "included": false,
+        "price": 55
+      }
+    ],
+    "habitaciones": [
+      {
+        "id": "H8-R1",
+        "hotelId": "H8",
+        "tipo": "Doble con vista al lago",
+        "numero": "401",
+        "piso": 4,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 0,
+        "areaM2": 26,
+        "precioNoche": 210,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80"
+        ]
+      },
+      {
+        "id": "H8-R2",
+        "hotelId": "H8",
+        "tipo": "Suite panorámica",
+        "numero": "501",
+        "piso": 5,
+        "capacidadAdultos": 2,
+        "capacidadNinos": 1,
+        "areaM2": 36,
+        "precioNoche": 340,
+        "disponible": true,
+        "fotos": [
+          "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80"
+        ]
+      }
+    ],
+    "lugaresCercanos": [
+      {
+        "nombre": "Plaza de Armas de Puno",
+        "tipo": "Plaza",
+        "distanciaKm": 0.5
+      },
+      {
+        "nombre": "Puerto del Lago",
+        "tipo": "Muelle",
+        "distanciaKm": 0.9
+      }
+    ],
+    "creadoPor": "seed",
+    "ultimoEventoId": "seed-H8"
+  }
+]

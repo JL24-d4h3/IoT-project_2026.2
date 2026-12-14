@@ -603,6 +603,18 @@ public class ReservaAdminFragment extends Fragment {
         confirmacionIngreso.show();
     }
 
+    private boolean puedeCobrar(@NonNull ReservaDeHotel detalle) {
+        Booking reserva = detalle.getReserva();
+        return bookingId != null && bookingId.equals(reserva.getId())
+                && reserva.getEstado() == BookingStatus.FINALIZADA && !reserva.isCobrado();
+    }
+
+    private boolean puedeCancelar(@NonNull ReservaDeHotel detalle) {
+        Booking reserva = detalle.getReserva();
+        return bookingId != null && bookingId.equals(reserva.getId())
+                && reserva.getEstado().allowsCancellation();
+    }
+
     private boolean puedeRegistrarIngreso() {
         UiState<ReservaDeHotel> actual = viewModel.getReserva().getValue();
         if (bookingId == null || actual == null || !actual.isSuccess()) return false;
@@ -622,7 +634,7 @@ public class ReservaAdminFragment extends Fragment {
     private void confirmarCobro() {
         UiState<ReservaDeHotel> estado = viewModel.getReserva().getValue();
         ReservaDeHotel detalle = estado == null ? null : estado.getData();
-        if (viewModel.estaOcupado() || detalle == null) return;
+        if (viewModel.estaOcupado() || detalle == null || !puedeCobrar(detalle)) return;
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(getString(R.string.admin_firestore_cobro_titulo,
                         PriceFormatter.format(detalle.getReserva().getTotal())))
@@ -637,7 +649,7 @@ public class ReservaAdminFragment extends Fragment {
         if (viewModel.estaOcupado()) return;
         UiState<ReservaDeHotel> estado = viewModel.getReserva().getValue();
         ReservaDeHotel detalle = estado != null ? estado.getData() : null;
-        if (detalle == null) {
+        if (detalle == null || !puedeCancelar(detalle)) {
             return;
         }
         new MaterialAlertDialogBuilder(requireContext())

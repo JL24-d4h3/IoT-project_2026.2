@@ -146,7 +146,10 @@ public class User {
      * prueba sin levantar el repositorio entero.
      */
     public boolean esDesactivable() {
-        return rol != Role.SUPERADMIN;
+        if (rol == Role.SUPERADMIN) return false;
+        // Un administrador con hotel asignado debe reasignarse antes de
+        // desactivar su cuenta: si no, el hotel queda sin quien lo gestione.
+        return rol != Role.ADMIN_HOTEL || hotelId == null || hotelId.trim().isEmpty();
     }
 
     public List<Card> getTarjetas() {

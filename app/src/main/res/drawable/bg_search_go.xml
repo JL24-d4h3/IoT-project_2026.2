@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cuadrado de la accion de busqueda, el unico relleno solido de la tarjeta. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/colorPrimary" />
+    <corners android:radius="@dimen/radius_control" />
+</shape>

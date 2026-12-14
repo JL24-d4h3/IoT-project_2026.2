@@ -16,6 +16,8 @@ public class RegistrarAdministradorRequest {
     @NotBlank @Email @Size(max = 254) private String email;
     @Size(max = 30) private String telefono;
     @NotBlank @Size(min = 8, max = 128, message = "La contrasena debe tener entre 8 y 128 caracteres")
+    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,128}$",
+            message = "La contrasena debe incluir mayuscula, minuscula y numero")
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String contrasena;
 

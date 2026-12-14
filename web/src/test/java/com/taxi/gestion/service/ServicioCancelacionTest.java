@@ -48,7 +48,7 @@ class ServicioCancelacionTest {
     }
 
     @Test
-    void aceptarPrimeroImpideCancelacionDeClienteSinLiberarTaxista() {
+    void clientePuedeCancelarUnServicioYaAsignadoYLiberaAlTaxista() {
         ServicioTaxi solicitud = solicitud(EstadoServicio.SOLICITADO);
         Taxista conductor = Taxista.builder().id(8L).cuentaActiva(true)
                 .estadoHabilitacion(EstadoHabilitacion.HABILITADO)
@@ -56,9 +56,25 @@ class ServicioCancelacionTest {
         when(repositorio.findByIdParaActualizar(12L)).thenReturn(Optional.of(solicitud));
         when(taxistas.findByIdParaActualizar(8L)).thenReturn(Optional.of(conductor));
         servicio.aceptar(12L, 8L);
-        assertThrows(ConflictoEstadoException.class, () -> servicio.cancelar(12L, "cliente-1"));
-        assertEquals(EstadoServicio.ASIGNADO, solicitud.getEstado());
-        assertEquals(Disponibilidad.OCUPADO, conductor.getDisponibilidad());
+        assertSame(solicitud, servicio.cancelar(12L, "cliente-1"));
+        assertEquals(EstadoServicio.CANCELADO, solicitud.getEstado());
+        assertEquals(Disponibilidad.DISPONIBLE, conductor.getDisponibilidad());
+    }
+
+    @Test
+    void elConductorAsignadoPuedeLiberarElViajeAntesDeIniciarlo() {
+        ServicioTaxi solicitud = solicitud(EstadoServicio.SOLICITADO);
+        Taxista conductor = Taxista.builder().id(8L).cuentaActiva(true)
+                .estadoHabilitacion(EstadoHabilitacion.HABILITADO)
+                .disponibilidad(Disponibilidad.DISPONIBLE).build();
+        when(repositorio.findByIdParaActualizar(12L)).thenReturn(Optional.of(solicitud));
+        when(taxistas.findByIdParaActualizar(8L)).thenReturn(Optional.of(conductor));
+        servicio.aceptar(12L, 8L);
+        ServicioTaxi cancelado = servicio.cancelarPorConductor(12L, 8L);
+        assertEquals(EstadoServicio.CANCELADO, cancelado.getEstado());
+        assertEquals(Disponibilidad.DISPONIBLE, conductor.getDisponibilidad());
+        assertThrows(ConflictoEstadoException.class,
+                () -> servicio.cancelarPorConductor(12L, 8L));
     }
 
     @Test
@@ -78,7 +94,7 @@ class ServicioCancelacionTest {
 
     @Test
     void ningunEstadoPosteriorSeCancela() {
-        for (EstadoServicio estado : new EstadoServicio[]{EstadoServicio.ASIGNADO,
+        for (EstadoServicio estado : new EstadoServicio[]{
                 EstadoServicio.EN_CAMINO, EstadoServicio.EN_TRASLADO, EstadoServicio.FINALIZADO}) {
             ServicioTaxi solicitud = solicitud(estado);
             when(repositorio.findByIdParaActualizar(12L)).thenReturn(Optional.of(solicitud));

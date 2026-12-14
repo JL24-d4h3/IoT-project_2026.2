@@ -25,7 +25,7 @@
         android:id="@+id/sa_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/colorSurface" />
+        android:background="@color/colorBackground" />
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/sa_alta_contenido"

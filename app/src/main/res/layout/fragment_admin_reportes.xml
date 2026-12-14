@@ -25,7 +25,7 @@
         android:id="@+id/admin_reportes_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/colorSurface" />
+        android:background="@color/colorBackground" />
 
     <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/admin_reportes_selector"

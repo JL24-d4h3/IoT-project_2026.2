@@ -64,11 +64,11 @@ class FirebaseRegistroAdministradoresGatewayTest {
         when(error.getAuthErrorCode()).thenReturn(AuthErrorCode.EMAIL_ALREADY_EXISTS);
         when(auth.createUser(any())).thenThrow(error);
         var adapter = gateway();
-        assertThrows(RecursoDuplicadoException.class, () -> adapter.crearCuenta("uid", "Ana Perez", "ana@example.test", "solo-prueba-local"));
+        assertThrows(RecursoDuplicadoException.class, () -> adapter.crearCuenta("uid", "Ana Perez", "ana@example.test", "Solo-Prueba-Local1"));
         when(error.getAuthErrorCode()).thenReturn(null);
         when(error.getErrorCode()).thenReturn(com.google.firebase.ErrorCode.PERMISSION_DENIED);
         assertThrows(RegistroAdministradorNoDisponibleException.class,
-                () -> adapter.crearCuenta("uid", "Ana Perez", "ana@example.test", "solo-prueba-local"));
+                () -> adapter.crearCuenta("uid", "Ana Perez", "ana@example.test", "Solo-Prueba-Local1"));
         verify(auth, never()).deleteUser(anyString());
     }
 }

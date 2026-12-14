@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = ServicioTaxiRestController.class,
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = FotosLocalWebConfig.class), properties = {
-        "app.admin.usuario=web-test", "app.admin.password=solo-prueba-local"})
+        "app.admin.usuario=web-test", "app.admin.password=Solo-Prueba-Local1"})
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, ServicioMapper.class,
         SeguridadUtils.class, GlobalExceptionHandler.class})
 class ClienteTaxiCancelacionRestTest {
@@ -101,10 +101,8 @@ class ClienteTaxiCancelacionRestTest {
     }
 
     @Test
-    void lecturaPublicaExistenteNoPideTokenCliente() throws Exception {
-        when(servicio.obtener(12L)).thenReturn(ServicioTaxi.builder()
-                .id(12L).estado(EstadoServicio.SOLICITADO).build());
-        mvc.perform(get("/api/servicios/12")).andExpect(status().isOk());
-        verifyNoInteractions(clientes, administradores);
+    void lecturaAnonimaDelDetalleSeRechaza() throws Exception {
+        mvc.perform(get("/api/servicios/12")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(servicio, clientes, administradores);
     }
 }

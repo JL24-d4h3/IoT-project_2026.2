@@ -54,9 +54,9 @@ public class TaxiStatusTest {
     }
 
     @Test
-    public void elQrSoloSeMuestraCuandoElConductorEstaEnCaminoOEnTraslado() {
+    public void elQrSeMuestraDesdeQueHayConductorAsignado() {
         assertFalse(TaxiStatus.SOLICITADO.allowsQrDisplay());
-        assertFalse(TaxiStatus.ASIGNADO.allowsQrDisplay());
+        assertTrue(TaxiStatus.ASIGNADO.allowsQrDisplay());
         assertTrue(TaxiStatus.EN_CAMINO.allowsQrDisplay());
         assertTrue(TaxiStatus.EN_TRASLADO.allowsQrDisplay());
 
@@ -72,10 +72,13 @@ public class TaxiStatusTest {
     }
 
     @Test
-    public void cancelacionSoloAntesDeAsignarYEsTerminalSinQrNiValoracion() {
+    public void cancelacionAntesDeQueElTrasladoComienceYEsTerminalSinQrNiValoracion() {
         assertTrue(TaxiStatus.SOLICITADO.canTransitionTo(TaxiStatus.CANCELADO));
+        assertTrue(TaxiStatus.ASIGNADO.canTransitionTo(TaxiStatus.CANCELADO));
         for (TaxiStatus estado : TaxiStatus.values()) {
-            if (estado != TaxiStatus.SOLICITADO) assertFalse(estado.canTransitionTo(TaxiStatus.CANCELADO));
+            if (estado != TaxiStatus.SOLICITADO && estado != TaxiStatus.ASIGNADO) {
+                assertFalse(estado.canTransitionTo(TaxiStatus.CANCELADO));
+            }
             assertFalse(TaxiStatus.CANCELADO.canTransitionTo(estado));
         }
         assertEquals(TaxiStatus.CANCELADO, TaxiStatus.CANCELADO.next());

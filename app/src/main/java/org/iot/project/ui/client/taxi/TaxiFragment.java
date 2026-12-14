@@ -273,6 +273,9 @@ public class TaxiFragment extends Fragment {
             tarjeta.pendienteReintentar.setText(esSolicitud && viewModel.isEnviando()
                     ? R.string.taxi_real_guardando : R.string.taxi_api_reintentar_solicitud);
             tarjeta.pendienteReintentar.setOnClickListener(v -> viewModel.reintentarSolicitud(servicio.getId()));
+            tarjeta.pendienteDescartar.setVisibility(reintentable ? View.VISIBLE : View.GONE);
+            tarjeta.pendienteDescartar.setOnClickListener(v ->
+                    viewModel.descartarPendiente(servicio.getId()));
             binding.taxiPendientesEnvio.addView(tarjeta.getRoot());
             if (servicio.getId().equals(enfoquePendiente)) {
                 enfoquePendiente = null;
@@ -324,7 +327,9 @@ public class TaxiFragment extends Fragment {
         // RF-101: el QR solo cuando el conductor ya llego a recoger.
         binding.taxiQr.setVisibility(servicio.getApiId() != null && servicio.debeMostrarQr() ? View.VISIBLE : View.GONE);
         binding.taxiCancelarSolicitud.setVisibility(servicio.getApiId() != null
-                && servicio.getEstado() == TaxiStatus.SOLICITADO ? View.VISIBLE : View.GONE);
+                && (servicio.getEstado() == TaxiStatus.SOLICITADO
+                || servicio.getEstado() == TaxiStatus.ASIGNADO)
+                ? View.VISIBLE : View.GONE);
         binding.taxiCancelarSolicitud.setEnabled(!viewModel.isCancelando());
 
         pintarConductor(servicio);
@@ -577,11 +582,12 @@ public class TaxiFragment extends Fragment {
                 binding.taxiCampoRecogida.setError(null);
                 binding.taxiFormPrecio.setText(viewModel.esGratuito()
                         ? getString(R.string.taxi_real_precio_gratis)
-                        : getString(R.string.taxi_real_precio_fijo,
-                        PriceFormatter.format(TaxiService.TARIFA_AEROPUERTO)));
+                        : getString(R.string.taxi_real_precio_no_incluido));
                 reservaElegida = viewModel.getReservaElegida();
                 restaurarBorrador();
                 configurarPasajeros();
+                binding.taxiConfirmar.setEnabled(viewModel.puedeSolicitar()
+                        && !viewModel.isEnviando());
                 // Siempre es el hotel (RT-011): aquí se confirma visualmente, no se elige.
                 binding.taxiMapaFormularioCard.setVisibility(View.VISIBLE);
                 binding.taxiMapaFormulario.setRecojo(estado.getData().getLatitud(),
@@ -704,7 +710,7 @@ public class TaxiFragment extends Fragment {
 
     private void pintarSolicitud(@Nullable UiState<TaxiService> estado) {
         boolean cargando = estado != null && estado.isLoading();
-        binding.taxiConfirmar.setEnabled(!cargando);
+        binding.taxiConfirmar.setEnabled(!cargando && viewModel.puedeSolicitar());
         binding.taxiCancelar.setEnabled(!cargando);
         binding.taxiRecogida.setEnabled(!cargando);
         binding.taxiDestino.setEnabled(!cargando);
@@ -736,7 +742,9 @@ public class TaxiFragment extends Fragment {
         UiState<TaxiViewModel.Estado> estado = viewModel.getContenido().getValue();
         TaxiService principal = estado == null || estado.getData() == null ? null : estado.getData().principal;
         if (principal == null || principal.getApiId() == null
-                || principal.getEstado() != TaxiStatus.SOLICITADO || viewModel.isCancelando()) return;
+                || (principal.getEstado() != TaxiStatus.SOLICITADO
+                && principal.getEstado() != TaxiStatus.ASIGNADO)
+                || viewModel.isCancelando()) return;
         String taxiId = principal.getId();
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.taxi_cancelacion_confirmar_titulo)
@@ -796,6 +804,9 @@ public class TaxiFragment extends Fragment {
         hora = viewModel.getHora();
         binding.taxiRecogida.setText(viewModel.getOrigen());
         binding.taxiDestino.setText(viewModel.getDestino());
+        String zona = viewModel.getZona();
+        binding.taxiZona.setVisibility(zona.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.taxiZona.setText(getString(R.string.taxi_zona, zona));
         binding.taxiPasajeros.setValor(pasajeros);
         binding.taxiIdaVueltaSwitch.setChecked(viewModel.isIdaYVuelta());
         pintarFechaHora();

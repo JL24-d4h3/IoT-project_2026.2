@@ -24,7 +24,7 @@
         android:id="@+id/admin_servicios_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/colorSurface" />
+        android:background="@color/colorBackground" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/admin_servicios_agregar"

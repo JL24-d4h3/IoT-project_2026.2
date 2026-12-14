@@ -21,7 +21,7 @@
         android:id="@+id/sa_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/colorSurface" />
+        android:background="@color/colorBackground" />
 
     <org.iot.project.ui.components.SearchFieldView
         android:id="@+id/sa_bitacora_busqueda"

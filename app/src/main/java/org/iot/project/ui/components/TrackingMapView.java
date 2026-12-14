@@ -87,6 +87,7 @@ public class TrackingMapView extends FrameLayout {
             vistaMapa.getMapAsync(googleMap -> {
                 if (destruida || vistaMapa == null) return;
                 mapa = googleMap;
+                MapaEstilo.aplicar(googleMap, getContext());
                 googleMap.getUiSettings().setMyLocationButtonEnabled(false);
                 googleMap.getUiSettings().setMapToolbarEnabled(false);
                 // Ver al taxista no requiere acceder al GPS del teléfono del cliente.

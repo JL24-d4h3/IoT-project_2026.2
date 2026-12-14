@@ -1,9 +1,11 @@
 package org.iot.project.ui.client.hoteldetail;
 
+import android.animation.ValueAnimator;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -31,6 +33,8 @@ import org.iot.project.ui.common.RoomAdapter;
 import org.iot.project.ui.components.ServiceChipView;
 import org.iot.project.utils.InsetUtils;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Locale;
 
@@ -48,6 +52,11 @@ public class HotelDetailFragment extends Fragment {
     private RoomAdapter adaptadorHabitaciones;
     private ReviewAdapter adaptadorResenas;
     private String hotelId;
+    private LocalDate fechaEntrada;
+    private LocalDate fechaSalida;
+    private int adultos = 1;
+    private int ninos;
+    private boolean galeriaRevelada;
 
     @Nullable
     @Override
@@ -69,8 +78,12 @@ public class HotelDetailFragment extends Fragment {
         prepararListas();
         observar();
 
-        hotelId = getArguments() != null
-                ? getArguments().getString("hotelId") : null;
+        Bundle argumentos = getArguments();
+        hotelId = argumentos != null ? argumentos.getString("hotelId") : null;
+        fechaEntrada = fecha(argumentos != null ? argumentos.getString("fechaEntrada") : null);
+        fechaSalida = fecha(argumentos != null ? argumentos.getString("fechaSalida") : null);
+        adultos = argumentos != null ? Math.max(1, argumentos.getInt("adultos", 1)) : 1;
+        ninos = argumentos != null ? Math.max(0, argumentos.getInt("ninos", 0)) : 0;
         if (hotelId == null) {
             // Sin identificador no hay nada que pedir: mejor decirlo que dejar
             // la pantalla cargando para siempre.
@@ -90,7 +103,19 @@ public class HotelDetailFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (binding != null) binding.detalleMapa.onResume();
-        if (hotelId != null) viewModel.cargar(hotelId);
+        if (hotelId != null) {
+            viewModel.cargar(hotelId, fechaEntrada, fechaSalida, adultos, ninos);
+        }
+    }
+
+    @Nullable
+    private static LocalDate fecha(@Nullable String valor) {
+        if (valor == null || valor.trim().isEmpty()) return null;
+        try {
+            return LocalDate.parse(valor);
+        } catch (DateTimeParseException error) {
+            return null;
+        }
     }
 
     @Override
@@ -190,11 +215,33 @@ public class HotelDetailFragment extends Fragment {
                         : descripcion);
 
         binding.detalleGaleria.setFotos(hotel.getFotos());
+        revelarGaleria();
         binding.detalleMapaDireccion.setText(getString(R.string.detalle_ubicacion,
                 hotel.getDistrito(), hotel.getCiudad(), hotel.getDireccion()));
         binding.detalleMapa.mostrarHotel(hotel);
         pintarServicios(hotel.getServicios());
         pintarLugaresCercanos(hotel.getLugaresCercanos());
+    }
+
+    /**
+     * La foto es el argumento principal de la ficha: en vez de aparecer de
+     * golpe cuando llega Firestore, entra con un aumento breve. Se hace una
+     * sola vez para no repetir el gesto al recargar favoritos.
+     */
+    private void revelarGaleria() {
+        if (galeriaRevelada) return;
+        galeriaRevelada = true;
+        if (!ValueAnimator.areAnimatorsEnabled()) return;
+        binding.detalleGaleria.setAlpha(0f);
+        binding.detalleGaleria.setScaleX(0.97f);
+        binding.detalleGaleria.setScaleY(0.97f);
+        binding.detalleGaleria.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(480L)
+                .setInterpolator(new DecelerateInterpolator())
+                .start();
     }
 
     private void pintarServicios(@NonNull List<HotelService> servicios) {
@@ -282,6 +329,8 @@ public class HotelDetailFragment extends Fragment {
         if (origen != null) {
             argumentos.putString("fechaEntrada", origen.getString("fechaEntrada"));
             argumentos.putString("fechaSalida", origen.getString("fechaSalida"));
+            argumentos.putInt("adultos", adultos);
+            argumentos.putInt("ninos", ninos);
         }
         Navigation.findNavController(requireView())
                 .navigate(R.id.bookingFlowFragment, argumentos);

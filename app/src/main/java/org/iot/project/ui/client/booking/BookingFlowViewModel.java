@@ -60,6 +60,16 @@ public class BookingFlowViewModel extends ViewModel {
 
     public void cargar(@NonNull String hotelId, @NonNull String roomId,
                        @Nullable LocalDate entradaInicial, @Nullable LocalDate salidaInicial) {
+        cargar(hotelId, roomId, entradaInicial, salidaInicial, 1, 0);
+    }
+
+    /**
+     * Carga la reserva conservando a los huéspedes elegidos en la búsqueda.
+     * La habitación recorta después ambos valores a su capacidad real.
+     */
+    public void cargar(@NonNull String hotelId, @NonNull String roomId,
+                       @Nullable LocalDate entradaInicial, @Nullable LocalDate salidaInicial,
+                       int adultosIniciales, int ninosIniciales) {
         String uid = SessionManager.getUsuarioId();
         if (uid == null || SessionManager.getRolActivo() != Role.CLIENTE) {
             hotel.setValue(UiState.error("Inicia sesión como cliente para reservar."));
@@ -86,6 +96,8 @@ public class BookingFlowViewModel extends ViewModel {
             estado.remove("reservaNinos");
             estado.remove("reservaIntentada");
             estado.remove("reservaIntentoFirma");
+            if (adultosIniciales > 0) estado.set("reservaAdultos", adultosIniciales);
+            if (ninosIniciales >= 0) estado.set("reservaNinos", ninosIniciales);
         }
         if (estado.get("reservaBorradorId") == null) {
             estado.set("reservaBorradorId", UUID.randomUUID().toString());
@@ -188,8 +200,18 @@ public class BookingFlowViewModel extends ViewModel {
     private String firmaActual() {
         Room cuarto = habitacion.getValue();
         return hotelId + "|" + roomId + "|" + entrada.getValue() + "|" + salida.getValue()
-                + "|" + getHuespedesActuales() + "|"
+                + "|" + getAdultosActuales() + "|" + getNinosActuales() + "|"
                 + (cuarto != null ? Double.toString(cuarto.getPrecioNoche()) : "");
+    }
+
+    /**
+     * Un cambio de fechas o de huéspedes invalida el reintento anterior: la
+     * firma ya no representa lo que se intentó guardar y la disponibilidad
+     * debe volver a consultarse.
+     */
+    private void olvidarIntento() {
+        estado.remove("reservaIntentada");
+        estado.remove("reservaIntentoFirma");
     }
 
     public void reintentarDisponibilidad() {
@@ -268,6 +290,7 @@ public class BookingFlowViewModel extends ViewModel {
         consultaCalendario++;
         disponibilidad.setValue(UiState.loading());
         guardarFechas(desde, hasta);
+        olvidarIntento();
         limpiarCreacion();
         consultarDisponibilidad();
     }
@@ -282,15 +305,19 @@ public class BookingFlowViewModel extends ViewModel {
     /** Adultos: de 1 hasta la capacidad de adultos de la habitación. */
     public void setAdultos(int cantidad) {
         if (estaConfirmando() || reservaCreada()) return;
+        int anterior = getAdultosActuales();
         estado.set("reservaAdultos", Math.max(1, Math.min(cantidad, maxAdultos())));
         huespedes.setValue(getAdultosActuales() + getNinosActuales());
+        if (getAdultosActuales() != anterior) olvidarIntento();
     }
 
     /** Niños: de 0 hasta la capacidad de niños de la habitación. */
     public void setNinos(int cantidad) {
         if (estaConfirmando() || reservaCreada()) return;
+        int anterior = getNinosActuales();
         estado.set("reservaNinos", Math.max(0, Math.min(cantidad, maxNinos())));
         huespedes.setValue(getAdultosActuales() + getNinosActuales());
+        if (getNinosActuales() != anterior) olvidarIntento();
     }
 
     public int getAdultosActuales() {
@@ -350,13 +377,19 @@ public class BookingFlowViewModel extends ViewModel {
     public boolean puedeConfirmar() {
         Room cuarto = habitacion.getValue();
         UiState<Boolean> calendario = disponibilidad.getValue();
+        // Un "ocupada" explícito nunca se sustituye por el reintento. Solo se
+        // acepta reintentar una escritura cuya respuesta se desconoce (error o
+        // consulta aún sin resolver).
+        boolean libre = calendario != null && calendario.isSuccess()
+                && Boolean.TRUE.equals(calendario.getData());
+        boolean reintentoPermitido = esReintentoMismoBorrador()
+                && (calendario == null || calendario.isError());
         return !estaConfirmando() && !reservaCreada()
                 && Objects.equals(cuentaId, SessionManager.getUsuarioId())
                 && SessionManager.getRolActivo() == Role.CLIENTE
                 && hotel.getValue() != null && hotel.getValue().isSuccess()
                 && cuarto != null && cuarto.isDisponible()
-                && ((calendario != null && calendario.isSuccess() && calendario.requireData())
-                || esReintentoMismoBorrador())
+                && (libre || reintentoPermitido)
                 && getAdultosActuales() >= 1
                 && getAdultosActuales() <= maxAdultos()
                 && getNinosActuales() >= 0
@@ -403,9 +436,34 @@ public class BookingFlowViewModel extends ViewModel {
             @Override public void onError(@NonNull String mensaje) {
                 if (!vigente(uid, solicitud)) return;
                 guardando = false;
+                // Un rechazo de negocio (fechas ocupadas, capacidad o precio)
+                // no se puede reintentar con la misma firma. Un fallo de red
+                // conserva el reintento porque la escritura pudo completarse.
+                if (errorDefinitivo(mensaje)) {
+                    olvidarIntento();
+                    consultarDisponibilidad();
+                }
                 creacion.setValue(UiState.error(mensaje));
             }
         });
+    }
+
+    private static boolean errorDefinitivo(@Nullable String mensaje) {
+        if (mensaje == null) return false;
+        String texto = mensaje.toLowerCase(java.util.Locale.ROOT);
+        return texto.contains("reservada") || texto.contains("ocupad")
+                || texto.contains("disponible") || texto.contains("capacidad")
+                || texto.contains("precio") || texto.contains("fechas")
+                || texto.contains("huéspedes") || texto.contains("huespedes");
+    }
+
+    /** Revalida el calendario al volver a la pantalla; un resultado viejo no basta. */
+    public void refrescarDisponibilidad() {
+        UiState<Boolean> actual = disponibilidad.getValue();
+        if (!estaConfirmando() && !reservaCreada() && cuentaId != null
+                && (actual == null || !actual.isLoading())) {
+            consultarDisponibilidad();
+        }
     }
 
     public void limpiarCreacion() {

@@ -12,7 +12,8 @@ await copyFile(new URL('../../../firestore.rules', import.meta.url), new URL('fi
 const resultado = spawnSync(process.execPath, [
   fileURLToPath(new URL('./node_modules/firebase-tools/lib/bin/firebase.js', import.meta.url)),
   'emulators:exec', '--project', 'demo-iot-hoteles', '--config', 'firebase.json',
-  '--only', 'firestore', 'node --test --test-concurrency=1 hoteles.test.mjs',
+  '--only', 'firestore',
+  'node --test --test-concurrency=1 hoteles.test.mjs tarjetas_taxis.test.mjs',
 ], {
   cwd: raiz, stdio: 'inherit',
   env: {

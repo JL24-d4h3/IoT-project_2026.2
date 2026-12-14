@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Acceso (§74). La primera pantalla del producto, así que dice lo que es la
-    aplicación antes de pedir nada.
+    Acceso (§74). La primera pantalla del producto, así que abre con la
+    fotografía a sangre y deja que la hoja de papel suba sobre ella: la marca
+    y el destino primero, el formulario después.
 
-    El formulario va arriba y no centrado: al abrir el teclado, centrado
-    obligaría a reacomodar todo, y así el campo que se está escribiendo se
-    queda donde estaba.
+    El formulario va arriba dentro de la hoja y no centrado: al abrir el
+    teclado, centrado obligaría a reacomodar todo, y así el campo que se está
+    escribiendo se queda donde estaba.
+
+    El acceso de taxistas no es un selector visible porque usa otro proveedor
+    (JWT del sistema web, no Firebase). Se entra por el enlace del final, que
+    cambia el mismo formulario sin añadir un control permanente a la vista.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -18,207 +23,304 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="@dimen/screen_margin"
-        android:paddingTop="@dimen/space_3xl"
-        android:paddingEnd="@dimen/screen_margin"
-        android:paddingBottom="@dimen/space_2xl">
+        android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/login_marca"
-            style="@style/TextAppearance.App.Display"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            android:textColor="@color/colorPrimary" />
-
-        <TextView
-            style="@style/TextAppearance.App.H1"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:text="@string/acceso_titulo" />
+            android:layout_height="@dimen/login_hero_height"
+            android:background="@color/colorPrimary">
 
-        <TextView
-            style="@style/TextAppearance.App.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:text="@string/acceso_mensaje" />
+            <ImageView
+                android:id="@+id/login_hero_imagen"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:src="@drawable/login_hero" />
 
-        <RadioGroup
-            android:id="@+id/login_tipo_cuenta"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:checkedButton="@id/login_modo_normal"
-            android:orientation="horizontal">
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_login_scrim" />
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/login_modo_normal"
-                android:layout_width="0dp"
+            <!-- La marca queda bajo la barra de estado; el fondo de la foto sí
+                 llega hasta el borde. El inset se suma en LoginFragment. -->
+            <LinearLayout
+                android:id="@+id/login_marca_contenedor"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="48dp"
-                android:text="@string/acceso_cuenta_reservas_opcion" />
+                android:layout_gravity="top"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_xl"
+                android:paddingTop="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_xl">
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/login_modo_taxista"
-                android:layout_width="0dp"
+                <TextView
+                    android:id="@+id/login_marca"
+                    style="@style/TextAppearance.App.Display"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="-0.03"
+                    android:text="@string/acceso_marca"
+                    android:textColor="@color/colorOnPhoto"
+                    android:textSize="28sp" />
+
+                <TextView
+                    style="@style/TextAppearance.App.Display"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0"
+                    android:text="@string/acceso_marca_punto"
+                    android:textColor="@color/colorAccent"
+                    android:textSize="28sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="48dp"
-                android:text="@string/api_acceso_taxista" />
-        </RadioGroup>
+                android:layout_gravity="bottom"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/space_xl"
+                android:paddingEnd="@dimen/space_xl"
+                android:paddingBottom="@dimen/space_3xl">
 
-        <TextView
-            android:id="@+id/login_cuenta_reservas"
-            style="@style/TextAppearance.App.BodySecondary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm"
-            android:text="@string/acceso_cuenta_reservas_ayuda" />
+                <TextView
+                    android:id="@+id/login_hero_kicker"
+                    style="@style/TextAppearance.App.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.02"
+                    android:text="@string/acceso_hero_kicker"
+                    android:textColor="#D1FFFFFF" />
 
-        <TextView
-            android:id="@+id/login_cuenta_web"
-            style="@style/TextAppearance.App.BodySecondary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm"
-            android:text="@string/api_acceso_cuenta_web"
-            android:visibility="gone" />
+                <TextView
+                    android:id="@+id/login_hero_tagline"
+                    style="@style/TextAppearance.App.H1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:lineSpacingMultiplier="0.95"
+                    android:maxWidth="310dp"
+                    android:text="@string/acceso_hero_tagline"
+                    android:textColor="@color/colorOnPhoto"
+                    android:textSize="30sp" />
+            </LinearLayout>
+        </FrameLayout>
 
         <LinearLayout
-            android:id="@+id/login_google_acciones"
+            android:id="@+id/login_hoja"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:orientation="vertical">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/login_google"
-                style="@style/Widget.App.Button.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height"
-                android:text="@string/acceso_google_continuar"
-                app:icon="@drawable/ic_google"
-                app:iconTint="@null" />
+            android:layout_marginTop="@dimen/login_sheet_overlap"
+            android:background="@drawable/bg_detail_sheet"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/space_xl"
+            android:paddingTop="@dimen/space_lg"
+            android:paddingEnd="@dimen/space_xl"
+            android:paddingBottom="@dimen/space_2xl">
 
             <TextView
+                android:id="@+id/login_titulo"
+                style="@style/TextAppearance.App.H1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/acceso_titulo" />
+
+            <TextView
+                android:id="@+id/login_subtitulo"
                 style="@style/TextAppearance.App.BodySecondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:maxWidth="320dp"
+                android:text="@string/acceso_mensaje" />
+
+            <TextView
+                android:id="@+id/login_cuenta_web"
+                style="@style/TextAppearance.App.BodySecondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/api_acceso_cuenta_web"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <LinearLayout
+                android:id="@+id/login_google_acciones"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:orientation="vertical">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/login_google"
+                    style="@style/Widget.App.Button.Google"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/button_height"
+                    android:gravity="center"
+                    android:text="@string/acceso_google_continuar"
+                    app:icon="@drawable/ic_google"
+                    app:iconPadding="@dimen/space_sm"
+                    app:iconTint="@null" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_base"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/divider_thickness"
+                        android:layout_weight="1"
+                        android:background="@color/colorBorder" />
+
+                    <TextView
+                        style="@style/TextAppearance.App.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_md"
+                        android:layout_marginEnd="@dimen/space_md"
+                        android:text="@string/acceso_google_o_correo" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/divider_thickness"
+                        android:layout_weight="1"
+                        android:background="@color/colorBorder" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/login_correo_etiqueta"
+                style="@style/TextAppearance.App.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_base"
+                android:labelFor="@id/login_correo"
+                android:text="@string/acceso_correo" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/login_correo_campo"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/login_correo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/acceso_correo_placeholder"
+                    android:imeOptions="actionNext"
+                    android:inputType="textEmailAddress"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/login_contrasena_etiqueta"
+                style="@style/TextAppearance.App.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_base"
+                android:labelFor="@id/login_contrasena"
+                android:text="@string/acceso_contrasena" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/login_contrasena_campo"
+                style="@style/Widget.App.TextInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                app:endIconMode="password_toggle"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/login_contrasena"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/acceso_contrasena_placeholder"
+                    android:imeOptions="actionDone"
+                    android:inputType="textPassword"
+                    android:maxLines="1"
+                    android:saveEnabled="false" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- El fallo del acceso va aquí y no en un aviso pasajero: puede ser
+                 "tu cuenta está deshabilitada", que hay que poder volver a leer. -->
+            <LinearLayout
+                android:id="@+id/login_aviso"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_base"
+                android:background="@drawable/bg_aviso_error"
+                android:orientation="horizontal"
+                android:padding="@dimen/space_md"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:layout_width="@dimen/icon_sm"
+                    android:layout_height="@dimen/icon_sm"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_alert"
+                    app:tint="@color/colorOnErrorContainer" />
+
+                <TextView
+                    android:id="@+id/login_aviso_texto"
+                    style="@style/TextAppearance.App.BodySecondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:layout_weight="1"
+                    android:textColor="@color/colorOnErrorContainer"
+                    tools:text="No encontramos una cuenta con ese correo." />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/login_entrar"
+                style="@style/Widget.App.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/acceso_entrar" />
+
+            <LinearLayout
+                android:id="@+id/login_registro_acciones"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
-                android:gravity="center"
-                android:text="@string/acceso_google_o_correo" />
-        </LinearLayout>
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/login_correo_campo"
-            style="@style/Widget.App.TextInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:hint="@string/acceso_correo">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/login_olvide"
+                    style="@style/Widget.App.Button.Link"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="start|center_vertical"
+                    android:text="@string/acceso_olvide" />
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/login_correo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:imeOptions="actionNext"
-                android:inputType="textEmailAddress"
-                android:maxLines="1" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/login_contrasena_campo"
-            style="@style/Widget.App.TextInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:hint="@string/acceso_contrasena"
-            app:endIconMode="password_toggle">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/login_contrasena"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:imeOptions="actionDone"
-                android:inputType="textPassword"
-                android:saveEnabled="false"
-                android:maxLines="1" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- El fallo del acceso va aquí y no en un aviso pasajero: puede ser
-             "tu cuenta está deshabilitada", que hay que poder volver a leer. -->
-        <LinearLayout
-            android:id="@+id/login_aviso"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:background="@drawable/bg_aviso_error"
-            android:orientation="horizontal"
-            android:padding="@dimen/space_md"
-            android:visibility="gone"
-            tools:visibility="visible">
-
-            <ImageView
-                android:layout_width="@dimen/icon_sm"
-                android:layout_height="@dimen/icon_sm"
-                android:contentDescription="@null"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_alert"
-                app:tint="@color/colorOnErrorContainer" />
-
-            <TextView
-                android:id="@+id/login_aviso_texto"
-                style="@style/TextAppearance.App.BodySecondary"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_sm"
-                android:layout_weight="1"
-                android:textColor="@color/colorOnErrorContainer"
-                tools:text="No encontramos una cuenta con ese correo." />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/login_entrar"
-            style="@style/Widget.App.Button.Primary"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/button_height"
-            android:layout_marginTop="@dimen/space_lg"
-            android:text="@string/acceso_entrar" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/login_olvide"
-            style="@style/Widget.App.Button.Text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="@dimen/space_xs"
-            android:text="@string/acceso_olvide" />
-
-        <LinearLayout
-            android:id="@+id/login_registro_acciones"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <TextView
-                style="@style/TextAppearance.App.BodySecondary"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/acceso_sin_cuenta" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/login_crear"
+                    style="@style/Widget.App.Button.Link"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/acceso_crear_cuenta" />
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/login_crear"
-                style="@style/Widget.App.Button.Text"
+                android:id="@+id/login_modo_taxista"
+                style="@style/Widget.App.Button.Link.Muted"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_xs"
-                android:text="@string/acceso_crear_cuenta" />
+                android:layout_gravity="center_horizontal"
+                android:text="@string/acceso_taxista_entrar" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

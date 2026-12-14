@@ -39,7 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = AdminTaxistaRestController.class,
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = FotosLocalWebConfig.class), properties = {
-        "app.admin.usuario=web-test", "app.admin.password=solo-prueba-local"})
+        "app.admin.usuario=web-test", "app.admin.password=Solo-Prueba-Local1"})
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, TaxistaMapper.class,
         GlobalExceptionHandler.class})
 class AdminTaxistaRestControllerTest {

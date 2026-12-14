@@ -23,10 +23,10 @@
     <dimen name="screen_margin">16dp</dimen>
 
     <!-- ==================== RADIOS (§6.4) ==================== -->
-    <dimen name="radius_chip">8dp</dimen>
-    <dimen name="radius_control">12dp</dimen>
-    <dimen name="radius_card">16dp</dimen>
-    <dimen name="radius_sheet">24dp</dimen>
+    <dimen name="radius_chip">10dp</dimen>
+    <dimen name="radius_control">14dp</dimen>
+    <dimen name="radius_card">20dp</dimen>
+    <dimen name="radius_sheet">28dp</dimen>
     <dimen name="radius_circle">999dp</dimen>
 
     <!-- ==================== BORDES Y ELEVACION ====================
@@ -37,12 +37,18 @@
     <dimen name="elevation_raised">2dp</dimen>
 
     <!-- ==================== COMPONENTES ==================== -->
-    <dimen name="button_height">48dp</dimen>
-    <dimen name="button_height_sm">40dp</dimen>
+    <!-- El acceso abre con fotografia a sangre: la altura deja ver el destino
+         sin empujar el formulario fuera de la primera pantalla. La hoja sube
+         sobre la foto para que el formulario empiece antes. -->
+    <dimen name="login_hero_height">300dp</dimen>
+    <dimen name="login_sheet_overlap">-28dp</dimen>
+
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="button_height_sm">44dp</dimen>
     <dimen name="input_height">52dp</dimen>
     <dimen name="touch_target_min">48dp</dimen>
-    <dimen name="header_height">56dp</dimen>
-    <dimen name="bottom_nav_height">64dp</dimen>
+    <dimen name="header_height">64dp</dimen>
+    <dimen name="bottom_nav_height">72dp</dimen>
     <dimen name="divider_thickness">1dp</dimen>
 
     <!-- ==================== ICONOS (§6.5) ====================
@@ -54,24 +60,27 @@
     <!-- ==================== FOTOGRAFIA (§6.6) ==================== -->
     <dimen name="avatar_sm">32dp</dimen>
     <dimen name="avatar_md">40dp</dimen>
-    <dimen name="avatar_lg">64dp</dimen>
+    <dimen name="avatar_lg">68dp</dimen>
     <dimen name="thumbnail_sm">64dp</dimen>
     <dimen name="thumbnail_md">88dp</dimen>
 
     <!-- ==================== ESTADOS VACIOS Y SKELETON ==================== -->
-    <dimen name="empty_state_icon">72dp</dimen>
+    <dimen name="empty_state_icon">44dp</dimen>
+    <dimen name="empty_state_circle">88dp</dimen>
+    <!-- El pin animado necesita algo más de lienzo para que el pulso respire. -->
+    <dimen name="empty_state_lottie">136dp</dimen>
     <dimen name="skeleton_radius">8dp</dimen>
 
     <!-- ==================== TARJETA DE HOTEL ==================== -->
     <!-- Proporción cercana a 16:9 sobre el ancho típico de un teléfono.
          Da a la fotografía peso suficiente sin comerse la lista entera. -->
-    <dimen name="hotel_card_image_height">168dp</dimen>
+    <dimen name="hotel_card_image_height">196dp</dimen>
 
     <!-- ==================== GALERIA DE FOTOS ==================== -->
     <!-- Ocupa algo mas de un tercio de la pantalla: las fotos son el
          argumento principal de la ficha (RF-013), pero hay que dejar ver
          el nombre y el precio sin desplazar. -->
-    <dimen name="gallery_height">260dp</dimen>
+    <dimen name="gallery_height">300dp</dimen>
     <dimen name="gallery_dot">6dp</dimen>
 
     <!-- ==================== TIRA DE FOTOGRAFIAS DEL ADMINISTRADOR ============ -->
@@ -89,7 +98,7 @@
     <dimen name="circulo_sobre_foto">32dp</dimen>
 
     <!-- ==================== TARJETA DE HABITACION ==================== -->
-    <dimen name="room_card_image_height">140dp</dimen>
+    <dimen name="room_card_image_height">148dp</dimen>
 
     <!-- ==================== CHAT ==================== -->
     <!-- Tope del ancho de una burbuja. Deja siempre ver el fondo de la

@@ -7,6 +7,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/colorSurface"
         android:orientation="vertical">
 
         <org.iot.project.ui.components.HotelImageGalleryView
@@ -24,7 +25,7 @@
 
             <TextView
                 android:id="@+id/room_name"
-                style="@style/TextAppearance.App.H3"
+                style="@style/TextAppearance.App.HotelNameSmall"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 tools:text="Doble superior con vista al mar" />

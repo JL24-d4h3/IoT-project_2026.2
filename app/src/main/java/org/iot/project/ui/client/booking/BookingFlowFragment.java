@@ -97,7 +97,9 @@ public class BookingFlowFragment extends Fragment {
         }
         viewModel.cargar(hotelId, roomId,
                 fechaInicial(argumentos.getString("fechaEntrada")),
-                fechaInicial(argumentos.getString("fechaSalida")));
+                fechaInicial(argumentos.getString("fechaSalida")),
+                argumentos.getInt("adultos", 1),
+                argumentos.getInt("ninos", 0));
     }
 
     @Nullable private LocalDate fechaInicial(@Nullable String valor) {
@@ -112,7 +114,10 @@ public class BookingFlowFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (viewModel != null) viewModel.refrescarReservaCreada();
+        if (viewModel != null) {
+            viewModel.refrescarReservaCreada();
+            viewModel.refrescarDisponibilidad();
+        }
     }
 
     private void observar() {
@@ -205,34 +210,52 @@ public class BookingFlowFragment extends Fragment {
 
     private void actualizarBoton() {
         boolean cargando = viewModel.estaConfirmando();
-        binding.reservaConfirmar.setEnabled(viewModel.puedeConfirmar());
+        boolean puede = viewModel.puedeConfirmar();
+        binding.reservaConfirmar.setEnabled(puede);
+        binding.reservaConfirmar.setAlpha(puede ? 1f : 0.5f);
+        UiState<Boolean> calendario = viewModel.getDisponibilidad().getValue();
+        boolean ocupada = calendario != null && calendario.isSuccess()
+                && !Boolean.TRUE.equals(calendario.getData());
         binding.reservaConfirmar.setText(cargando
-                ? R.string.reserva_firebase_guardando : viewModel.esReintentoMismoBorrador()
+                ? R.string.reserva_firebase_guardando
+                : ocupada ? R.string.reserva_fechas_ocupadas_accion
+                : viewModel.esReintentoMismoBorrador()
                 ? R.string.reserva_firebase_reintentar : R.string.reserva_confirmar);
         binding.reservaContinuarPago.setEnabled(!cargando);
         binding.reservaCampoEntrada.setEnabled(!cargando);
         binding.reservaCampoSalida.setEnabled(!cargando);
         Room room = viewModel.getHabitacion().getValue();
-        binding.reservaMas.setEnabled(!cargando && room != null
-                && viewModel.getAdultosActuales() < viewModel.maxAdultos());
-        binding.reservaMenos.setEnabled(!cargando && viewModel.getAdultosActuales() > 1);
-        binding.reservaNinoMas.setEnabled(!cargando && room != null
-                && viewModel.getNinosActuales() < viewModel.maxNinos());
-        binding.reservaNinoMenos.setEnabled(!cargando && viewModel.getNinosActuales() > 0);
+        boolean masAdultos = !cargando && room != null
+                && viewModel.getAdultosActuales() < viewModel.maxAdultos();
+        boolean menosAdultos = !cargando && viewModel.getAdultosActuales() > 1;
+        boolean masNinos = !cargando && room != null
+                && viewModel.getNinosActuales() < viewModel.maxNinos();
+        boolean menosNinos = !cargando && viewModel.getNinosActuales() > 0;
+        binding.reservaMas.setEnabled(masAdultos);
+        binding.reservaMas.setAlpha(masAdultos ? 1f : 0.35f);
+        binding.reservaMenos.setEnabled(menosAdultos);
+        binding.reservaMenos.setAlpha(menosAdultos ? 1f : 0.35f);
+        binding.reservaNinoMas.setEnabled(masNinos);
+        binding.reservaNinoMas.setAlpha(masNinos ? 1f : 0.35f);
+        binding.reservaNinoMenos.setEnabled(menosNinos);
+        binding.reservaNinoMenos.setAlpha(menosNinos ? 1f : 0.35f);
     }
 
     private void pintarDisponibilidad(@Nullable UiState<Boolean> estado) {
         boolean error = estado != null && estado.isError();
-        if (viewModel.esReintentoMismoBorrador()) {
-            binding.reservaDisponibilidad.setText(R.string.reserva_firebase_recuperar_intento);
+        if (estado != null && estado.isSuccess()) {
+            // Un "ocupada" confirmado manda sobre cualquier reintento anterior.
+            binding.reservaDisponibilidad.setText(estado.requireData()
+                    ? R.string.reserva_firebase_disponible : R.string.reserva_firebase_ocupada);
         } else if (estado == null || estado.isLoading()) {
             binding.reservaDisponibilidad.setText(R.string.reserva_firebase_consultando);
         } else if (error) {
-            binding.reservaDisponibilidad.setText(getString(
-                    R.string.reserva_firebase_disponibilidad_error, estado.getMessage()));
-        } else {
-            binding.reservaDisponibilidad.setText(estado.isSuccess() && estado.requireData()
-                    ? R.string.reserva_firebase_disponible : R.string.reserva_firebase_ocupada);
+            if (viewModel.esReintentoMismoBorrador()) {
+                binding.reservaDisponibilidad.setText(R.string.reserva_firebase_recuperar_intento);
+            } else {
+                binding.reservaDisponibilidad.setText(getString(
+                        R.string.reserva_firebase_disponibilidad_error, estado.getMessage()));
+            }
         }
         binding.reservaDisponibilidad.setEnabled(!viewModel.estaConfirmando());
         binding.reservaDisponibilidad.setClickable(error && !viewModel.estaConfirmando());

@@ -13,8 +13,6 @@ public record ServicioResponse(
         Long taxistaId,
         String taxistaNombre,
         String taxistaPlaca,
-        String nombreCliente,
-        String telefonoCliente,
         String direccionOrigen,
         Double latitudOrigen,
         Double longitudOrigen,

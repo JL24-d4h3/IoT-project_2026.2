@@ -32,11 +32,12 @@ class EstadoServicioTest {
     }
 
     @Test
-    void soloSolicitudPuedeCancelarseYCanceladoEsTerminal() {
+    void solicitudYAsignadoPuedenCancelarseYCanceladoEsTerminal() {
         assertTrue(EstadoServicio.SOLICITADO.permiteTransicionA(EstadoServicio.CANCELADO));
+        assertTrue(EstadoServicio.ASIGNADO.permiteTransicionA(EstadoServicio.CANCELADO));
         assertTrue(EstadoServicio.CANCELADO.esTerminal());
         for (EstadoServicio estado : EstadoServicio.values()) {
-            if (estado != EstadoServicio.SOLICITADO) {
+            if (estado != EstadoServicio.SOLICITADO && estado != EstadoServicio.ASIGNADO) {
                 assertFalse(estado.permiteTransicionA(EstadoServicio.CANCELADO));
             }
         }

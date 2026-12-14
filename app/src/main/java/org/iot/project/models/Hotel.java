@@ -260,7 +260,14 @@ public class Hotel {
      * superadministrador al mirar la ficha.
      */
     public boolean aptoParaPublicar() {
-        return cumpleMinimoFotos() && !habitaciones.isEmpty();
+        boolean hayHabitacionDisponible = false;
+        for (Room habitacion : habitaciones) {
+            if (habitacion.isDisponible()) {
+                hayHabitacionDisponible = true;
+                break;
+            }
+        }
+        return cumpleMinimoFotos() && hayHabitacionDisponible;
     }
 
     /** "Miraflores · Lima", el subtitulo que acompana al nombre en la HotelCard. */

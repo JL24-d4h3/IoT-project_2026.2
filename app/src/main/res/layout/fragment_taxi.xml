@@ -21,7 +21,7 @@
         android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/colorSurface" />
+        android:background="@color/colorBackground" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -485,6 +485,14 @@
                         android:maxLines="2"
                         tools:text="Aeropuerto Jorge Chávez" />
                 </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:id="@+id/taxi_zona"
+                    style="@style/TextAppearance.App.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    tools:text="Zona de funcionamiento: Lima" />
 
                 <!-- Fecha y hora, cada una en su mitad: son dos datos cortos y
                      apilarlos alarga el formulario sin motivo. -->

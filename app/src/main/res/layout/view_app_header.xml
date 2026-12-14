@@ -27,7 +27,7 @@
 
         <TextView
             android:id="@+id/header_title"
-            style="@style/TextAppearance.App.H2"
+            style="@style/TextAppearance.App.HotelName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"

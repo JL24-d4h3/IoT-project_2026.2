@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.WindowCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
@@ -68,6 +69,14 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        // Papel de día, superficie profunda de noche: los iconos acompañan.
+        boolean noche = (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        if (getActivity() != null && getView() != null) {
+            WindowCompat.getInsetsController(getActivity().getWindow(), getView())
+                    .setAppearanceLightStatusBars(!noche);
+        }
         viewModel.cargar();
         favoritosViewModel.iniciar();
     }
@@ -81,6 +90,9 @@ public class HomeFragment extends Fragment {
 
     private void configurarLista() {
         adaptador = new HotelAdapter(this::abrirHotel);
+        // La portada recomienda, no compara: sin la fila de servicios la
+        // tarjeta se lee como una pieza editorial y no como una ficha técnica.
+        adaptador.setMostrarServicios(false);
         adaptador.setOnFavoriteClickListener((hotel, esFavorito) ->
                 favoritosViewModel.alternar(hotel.getId()));
         binding.listHotels.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -92,6 +104,8 @@ public class HomeFragment extends Fragment {
         // Inicio no busca: manda a la pantalla de búsqueda, que es la que
         // tiene los filtros y las fechas.
         binding.searchField.setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.searchFragment));
+        binding.homeVerTodos.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.searchFragment));
 
         binding.actionNotifications.setOnClickListener(v ->

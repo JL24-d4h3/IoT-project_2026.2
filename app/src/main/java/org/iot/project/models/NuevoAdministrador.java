@@ -20,8 +20,8 @@ public final class NuevoAdministrador {
             throw new IllegalArgumentException("Escribe un correo válido.");
         if (this.telefono.length() > 30)
             throw new IllegalArgumentException("El teléfono debe tener como máximo 30 caracteres.");
-        if (contrasena == null || contrasena.isBlank() || contrasena.length() < 8 || contrasena.length() > 128)
-            throw new IllegalArgumentException("La contraseña debe tener entre 8 y 128 caracteres.");
+        if (!org.iot.project.core.PasswordPolicy.valida(contrasena))
+            throw new IllegalArgumentException(org.iot.project.core.PasswordPolicy.requisitos());
         if (!contrasena.equals(confirmacion))
             throw new IllegalArgumentException("Las contraseñas no coinciden.");
         this.contrasena = contrasena;

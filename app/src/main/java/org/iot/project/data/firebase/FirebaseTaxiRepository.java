@@ -373,6 +373,34 @@ public final class FirebaseTaxiRepository implements TaxiRepository {
         }).addOnFailureListener(error -> fallo(acceso, error, callback));
     }
 
+    @Override
+    public void descartarSolicitudLocal(@NonNull String taxiId,
+                                        @NonNull ResultCallback<TaxiService> callback) {
+        Acceso acceso = cliente(callback);
+        if (acceso == null || !idValido(taxiId, callback)) return;
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        DocumentReference referencia = referencia(taxiId);
+        db.runTransaction(transaccion -> {
+            exigirSesion(acceso);
+            perfil(transaccion.get(db.collection("usuarios").document(acceso.uid)), acceso.uid);
+            DocumentSnapshot documento = transaccion.get(referencia);
+            TaxiService taxi = leerPropio(documento, acceso.uid);
+            if (taxi.getApiId() != null || taxi.getEstado() != TaxiStatus.SOLICITADO) {
+                throw new IllegalArgumentException("Este traslado ya fue confirmado; no se puede descartar.");
+            }
+            String envio = documento.getString("apiEnvio");
+            if ("ENVIADO_SIN_CONFIRMAR".equals(envio)) {
+                throw new IllegalArgumentException("El envío anterior quedó sin confirmar. "
+                        + "Revisa el servicio en la web antes de descartarlo.");
+            }
+            exigirSesion(acceso);
+            transaccion.delete(referencia);
+            return taxi;
+        }).addOnSuccessListener(taxi -> {
+            if (vigente(acceso, callback)) callback.onExito(taxi);
+        }).addOnFailureListener(error -> fallo(acceso, error, callback));
+    }
+
     /**
      * Reclama el único envío al backend antes de hacer el POST. El marcador se
      * conserva si se pierde su respuesta: leer o volver a abrir la app nunca

@@ -1,12 +1,18 @@
 package org.iot.project.ui.auth.login;
 
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.ValueAnimator;
 import android.content.MutableContextWrapper;
+import android.content.res.Configuration;
 import android.graphics.Rect;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 
@@ -14,6 +20,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
@@ -83,6 +90,7 @@ public class LoginFragment extends Fragment {
     private OnBackPressedCallback bloqueoRetroceso;
     @Nullable private CancellationSignal solicitudGoogle;
     @Nullable private MutableContextWrapper contextoGoogle;
+    @Nullable private ObjectAnimator animacionHeroe;
     private long generacionGoogle;
 
     @Nullable
@@ -96,7 +104,10 @@ public class LoginFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View vista, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(vista, savedInstanceState);
-        InsetUtils.applyImeAndSystemBarsPadding(binding.getRoot());
+        // La fotografia llega hasta el borde superior: la raiz no reserva el
+        // inset de la barra de estado, solo la marca se separa de ella.
+        InsetUtils.applyImeAndBottomBarsPadding(binding.getRoot());
+        InsetUtils.applyTopPadding(binding.loginMarcaContenedor);
         asegurarVisibleAlEnfocar(binding.loginContrasena);
         asegurarVisibleAlEnfocar(binding.loginCorreo);
 
@@ -111,17 +122,9 @@ public class LoginFragment extends Fragment {
                 .addCallback(getViewLifecycleOwner(), bloqueoRetroceso);
         viewModel.getAcceso().observe(getViewLifecycleOwner(), this::pintarAcceso);
         viewModel.getModoTaxista().observe(getViewLifecycleOwner(), this::pintarModo);
-        binding.loginTipoCuenta.setOnCheckedChangeListener((grupo, id) -> {
-            boolean taxista = id == R.id.login_modo_taxista;
-            if (taxista != viewModel.esModoTaxista() && !viewModel.estaCargando()) {
-                // No reutiliza la contraseña de una cuenta al cambiar de proveedor.
-                binding.loginContrasena.setText(null);
-                binding.loginAviso.setVisibility(View.GONE);
-                binding.loginCorreoCampo.setError(null);
-                binding.loginContrasenaCampo.setError(null);
-                viewModel.seleccionarModoTaxista(taxista);
-            }
-        });
+        // El acceso de taxistas usa otro proveedor, no otro formulario: el
+        // enlace cambia el mismo formulario sin dejar un selector permanente.
+        binding.loginModoTaxista.setOnClickListener(v -> alternarModo());
 
         binding.loginEntrar.setOnClickListener(v -> enviar());
         binding.loginGoogle.setOnClickListener(v -> iniciarGoogle());
@@ -159,6 +162,93 @@ public class LoginFragment extends Fragment {
             binding.loginCorreo.setText(correo);
             binding.loginContrasena.requestFocus();
         }
+    }
+
+    /**
+     * Cambia entre el acceso de clientes/administradores y el de taxistas.
+     *
+     * <p>No reutiliza la contraseña al cambiar de proveedor, y no se puede
+     * cambiar mientras hay una petición en curso: el resultado que llegue
+     * tiene que corresponder al formulario que lo pidió.
+     */
+    private void alternarModo() {
+        if (viewModel.estaCargando()) return;
+        binding.loginContrasena.setText(null);
+        binding.loginAviso.setVisibility(View.GONE);
+        binding.loginCorreoCampo.setError(null);
+        binding.loginContrasenaCampo.setError(null);
+        viewModel.seleccionarModoTaxista(!viewModel.esModoTaxista());
+    }
+
+    // ------------------------------------------------------------ Barra de estado
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Sobre la fotografía los iconos del sistema tienen que ser claros.
+        pintarIconosBarra(false);
+        iniciarMovimientoHeroe();
+    }
+
+    @Override
+    public void onPause() {
+        // Al salir a una pantalla de papel, vuelven a ser oscuros.
+        pintarIconosBarra(!esNoche());
+        detenerMovimientoHeroe();
+        super.onPause();
+    }
+
+    /**
+     * Un único movimiento lento sobre la fotografía. No es decoración
+     * dispersa: da profundidad a la primera pantalla sin tocar el formulario.
+     * Se detiene al salir y no arranca si el sistema desactiva animaciones.
+     */
+    private void iniciarMovimientoHeroe() {
+        if (binding == null || !ValueAnimator.areAnimatorsEnabled()) return;
+        detenerMovimientoHeroe();
+        PropertyValuesHolder escalaX = PropertyValuesHolder.ofFloat(
+                View.SCALE_X, 1f, 1.07f);
+        PropertyValuesHolder escalaY = PropertyValuesHolder.ofFloat(
+                View.SCALE_Y, 1f, 1.07f);
+        animacionHeroe = ObjectAnimator.ofPropertyValuesHolder(
+                binding.loginHeroImagen, escalaX, escalaY);
+        animacionHeroe.setDuration(16000L);
+        animacionHeroe.setRepeatCount(ValueAnimator.INFINITE);
+        animacionHeroe.setRepeatMode(ValueAnimator.REVERSE);
+        animacionHeroe.setInterpolator(new AccelerateDecelerateInterpolator());
+        animacionHeroe.start();
+    }
+
+    private void detenerMovimientoHeroe() {
+        if (animacionHeroe != null) {
+            animacionHeroe.cancel();
+            animacionHeroe = null;
+        }
+        if (binding != null) {
+            binding.loginHeroImagen.setScaleX(1f);
+            binding.loginHeroImagen.setScaleY(1f);
+        }
+    }
+
+    private boolean esNoche() {
+        return (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    @SuppressWarnings("deprecation")
+    private void pintarIconosBarra(boolean fondoClaro) {
+        if (getActivity() == null) return;
+        View vista = getView();
+        if (vista == null) return;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            // Hasta Android 14 la barra de estado conserva su propio color. El
+            // resto de pantallas la quieren de papel; el acceso, de petroleo.
+            getActivity().getWindow().setStatusBarColor(ContextCompat.getColor(
+                    requireContext(), fondoClaro
+                            ? R.color.colorBackground : R.color.colorPrimaryDark));
+        }
+        WindowCompat.getInsetsController(getActivity().getWindow(), vista)
+                .setAppearanceLightStatusBars(fondoClaro);
     }
 
     // ----------------------------------------------------------------- Enviar
@@ -338,24 +428,28 @@ public class LoginFragment extends Fragment {
         binding.loginContrasenaCampo.setEnabled(habilitado);
         binding.loginOlvide.setEnabled(habilitado);
         binding.loginCrear.setEnabled(habilitado);
-        binding.loginModoNormal.setEnabled(habilitado);
         binding.loginModoTaxista.setEnabled(habilitado);
         binding.loginGoogle.setEnabled(habilitado);
     }
 
     private void pintarModo(@Nullable Boolean modoTaxista) {
         boolean taxista = Boolean.TRUE.equals(modoTaxista);
-        binding.loginTipoCuenta.check(taxista ? R.id.login_modo_taxista : R.id.login_modo_normal);
+        binding.loginTitulo.setText(taxista
+                ? R.string.api_acceso_titulo : R.string.acceso_titulo);
+        binding.loginSubtitulo.setVisibility(taxista ? View.GONE : View.VISIBLE);
         binding.loginCuentaWeb.setVisibility(taxista ? View.VISIBLE : View.GONE);
-        binding.loginCuentaReservas.setVisibility(taxista ? View.GONE : View.VISIBLE);
+        // Google, la recuperación y el registro son del acceso Firebase. El
+        // taxista entra solo con la cuenta del sistema web.
         binding.loginGoogleAcciones.setVisibility(taxista ? View.GONE : View.VISIBLE);
-        binding.loginOlvide.setVisibility(taxista ? View.GONE : View.VISIBLE);
         binding.loginRegistroAcciones.setVisibility(taxista ? View.GONE : View.VISIBLE);
+        binding.loginModoTaxista.setText(taxista
+                ? R.string.acceso_volver_clientes : R.string.acceso_taxista_entrar);
     }
 
     @Override
     public void onDestroyView() {
         generacionGoogle++;
+        detenerMovimientoHeroe();
         if (solicitudGoogle != null) solicitudGoogle.cancel();
         liberarSelectorGoogle();
         // Tras entregar el token, Firebase puede terminar durante una recreación.

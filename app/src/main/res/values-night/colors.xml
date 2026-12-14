@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Sereno de noche. Mantiene la misma jerarquía: el petróleo no desaparece,
+    se oscurece; el latón sube de luminosidad para seguir siendo visible y la
+    niebla se convierte en superficie profunda. Ningún texto baja del
+    contraste del modo claro.
+-->
+<resources>
+
+    <!-- ==================== MARCA ==================== -->
+    <color name="colorPrimary">#8FD3CB</color>
+    <color name="colorPrimaryDark">#061E22</color>
+    <color name="colorPrimaryContainer">#143C40</color>
+    <color name="colorOnPrimary">#062B2E</color>
+    <color name="colorOnPrimaryContainer">#C9E9E4</color>
+    <color name="colorOnPhoto">#FFFFFF</color>
+
+    <color name="colorAccent">#D2AE78</color>
+    <color name="colorAccentContainer">#3B2F1F</color>
+    <color name="colorOnAccentContainer">#F3E2C6</color>
+
+    <color name="colorSecondary">#8FD3CB</color>
+    <color name="colorOnSecondary">#062B2E</color>
+    <color name="colorSecondaryContainer">#143C40</color>
+    <color name="colorOnSecondaryContainer">#C9E9E4</color>
+
+    <!-- ==================== NEUTROS ==================== -->
+    <color name="colorBackground">#0C1312</color>
+    <color name="colorSurface">#121B19</color>
+    <color name="colorSurfaceVariant">#1B2624</color>
+    <color name="colorBorder">#2C3A37</color>
+
+    <color name="colorTextPrimary">#E9F0EE</color>
+    <color name="colorTextSecondary">#A6B4B0</color>
+    <color name="colorTextDisabled">#6D7B77</color>
+
+    <color name="colorOnSurface">#E9F0EE</color>
+    <color name="colorOnSurfaceVariant">#A6B4B0</color>
+
+    <!-- ==================== SEMANTICOS ==================== -->
+    <color name="colorSuccess">#7BD3A3</color>
+    <color name="colorSuccessContainer">#163A29</color>
+    <color name="colorOnSuccessContainer">#BCEBCF</color>
+
+    <color name="colorWarning">#E5BE67</color>
+    <color name="colorWarningContainer">#3A2E16</color>
+    <color name="colorOnWarningContainer">#F2DFB0</color>
+
+    <color name="colorError">#E98D7D</color>
+    <color name="colorErrorContainer">#3D211C</color>
+    <color name="colorOnErrorContainer">#F4C4BA</color>
+    <color name="colorOnError">#2B0F0B</color>
+
+    <color name="colorInfo">#82C6E1</color>
+    <color name="colorInfoContainer">#16303A</color>
+    <color name="colorOnInfoContainer">#BFE3F0</color>
+
+    <!-- ==================== SUPERFICIES Y OVERLAYS ==================== -->
+    <color name="colorScrim">#66000000</color>
+    <color name="colorScrimStrong">#99000000</color>
+    <color name="colorSkeleton">#1B2624</color>
+    <color name="colorDivider">#2C3A37</color>
+    <color name="colorTransparent">#00000000</color>
+
+</resources>

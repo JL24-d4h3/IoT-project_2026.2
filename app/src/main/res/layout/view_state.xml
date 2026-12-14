@@ -4,20 +4,43 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:parentTag="android.widget.LinearLayout">
 
-    <ImageView
-        android:id="@+id/state_icon"
-        android:layout_width="@dimen/empty_state_icon"
-        android:layout_height="@dimen/empty_state_icon"
-        android:importantForAccessibility="no"
-        app:tint="@color/colorTextDisabled"
-        tools:src="@drawable/ic_search_off" />
+    <FrameLayout
+        android:layout_width="@dimen/empty_state_lottie"
+        android:layout_height="@dimen/empty_state_lottie"
+        android:layout_gravity="center_horizontal">
+
+        <View
+            android:layout_width="@dimen/empty_state_circle"
+            android:layout_height="@dimen/empty_state_circle"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_state_circle" />
+
+        <ImageView
+            android:id="@+id/state_icon"
+            android:layout_width="@dimen/empty_state_icon"
+            android:layout_height="@dimen/empty_state_icon"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/colorPrimary"
+            tools:src="@drawable/ic_search_off" />
+
+        <!-- Animación opcional; si el archivo no carga, queda el icono. -->
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/state_lottie"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:lottie_autoPlay="false"
+            app:lottie_loop="true" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/state_title"
         style="@style/TextAppearance.App.H3"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_lg"
+        android:layout_marginTop="@dimen/space_sm"
         android:gravity="center"
         tools:text="Sin resultados" />
 

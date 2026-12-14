@@ -1,5 +1,6 @@
 package org.iot.project.ui.components;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.util.AttributeSet;
@@ -12,9 +13,11 @@ import android.widget.TextView;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RawRes;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
+import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.button.MaterialButton;
 
 import org.iot.project.R;
@@ -33,6 +36,7 @@ import org.iot.project.R;
 public class StateView extends LinearLayout {
 
     private final ImageView icono;
+    private final LottieAnimationView animacion;
     private final TextView titulo;
     private final TextView mensaje;
     private final MaterialButton accion;
@@ -55,9 +59,30 @@ public class StateView extends LinearLayout {
         LayoutInflater.from(context).inflate(R.layout.view_state, this, true);
 
         icono = findViewById(R.id.state_icon);
+        animacion = findViewById(R.id.state_lottie);
         titulo = findViewById(R.id.state_title);
         mensaje = findViewById(R.id.state_message);
         accion = findViewById(R.id.state_action);
+    }
+
+    /**
+     * Sustituye el icono por una ilustración animada. Si el dispositivo tiene
+     * las animaciones desactivadas o el archivo no carga, se conserva el icono:
+     * el estado sigue siendo legible sin movimiento.
+     */
+    public StateView conAnimacion(@RawRes int rawRes) {
+        if (!ValueAnimator.areAnimatorsEnabled()) return this;
+        animacion.setFailureListener(error -> {
+            animacion.setVisibility(GONE);
+            icono.setVisibility(VISIBLE);
+        });
+        animacion.addLottieOnCompositionLoadedListener(composicion -> {
+            icono.setVisibility(INVISIBLE);
+            animacion.setVisibility(VISIBLE);
+            animacion.playAnimation();
+        });
+        animacion.setAnimation(rawRes);
+        return this;
     }
 
     public StateView conIcono(@DrawableRes int drawable) {

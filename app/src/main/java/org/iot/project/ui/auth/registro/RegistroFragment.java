@@ -26,6 +26,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.bumptech.glide.Glide;
 
 import org.iot.project.R;
+import org.iot.project.core.PasswordPolicy;
 import org.iot.project.core.UiState;
 import org.iot.project.databinding.FragmentRegistroBinding;
 import org.iot.project.models.Cuenta;
@@ -48,8 +49,8 @@ import java.util.Locale;
  */
 public class RegistroFragment extends Fragment {
 
-    /** Validacion local; Firebase aplica tambien su politica de contrasenas. */
-    private static final int LARGO_MINIMO_CONTRASENA = 8;
+    /** Validacion local; Firebase y la API aplican la misma politica. */
+    private static final int LARGO_MAXIMO_CONTRASENA = 128;
 
     private FragmentRegistroBinding binding;
     private RegistroViewModel viewModel;
@@ -207,14 +208,14 @@ public class RegistroFragment extends Fragment {
         String repetida = binding.registroContrasenaRepetir.getText() == null
                 ? "" : binding.registroContrasenaRepetir.getText().toString();
 
-        if (contrasena.isEmpty()) {
+        if (contrasena.trim().isEmpty()) {
             marcarError(binding.registroContrasenaCampo, binding.registroContrasena,
                     R.string.acceso_error_contrasena_vacia);
             return false;
         }
-        if (contrasena.length() < LARGO_MINIMO_CONTRASENA) {
+        if (contrasena.length() > LARGO_MAXIMO_CONTRASENA || !PasswordPolicy.valida(contrasena)) {
             marcarError(binding.registroContrasenaCampo, binding.registroContrasena,
-                    R.string.registro_error_contrasena_corta);
+                    R.string.registro_error_contrasena_debil);
             return false;
         }
         if (!contrasena.equals(repetida)) {

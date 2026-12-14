@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accion circular sobre el papel: el blanco la separa del fondo sin
+     introducir otro color. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/colorSurface" />
+    <stroke android:width="@dimen/border_width" android:color="@color/colorBorder" />
+</shape>

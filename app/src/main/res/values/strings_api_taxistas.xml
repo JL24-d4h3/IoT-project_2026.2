@@ -2,6 +2,7 @@
 <resources>
     <string name="api_acceso_normal">Cliente / Hotel</string>
     <string name="api_acceso_taxista">Taxista</string>
+    <string name="api_acceso_titulo">Acceso para taxistas</string>
     <string name="api_acceso_cuenta_web">Ingresa con tu cuenta del sistema web de taxistas. El registro y la recuperación de contraseña se realizan en la página web.</string>
     <string name="api_driver_actualizar">Actualizar servicios</string>
     <string name="api_driver_cargando">Consultando servicios…</string>
@@ -9,7 +10,7 @@
     <string name="api_driver_sin_activo">Todavía no tienes un servicio en curso.</string>
     <string name="api_driver_ocupado">Completa tu servicio en curso para aceptar otra solicitud.</string>
     <string name="api_driver_horario">%1$s a las %2$s</string>
-    <string name="api_driver_ruta">Recojo: %1$s\nDestino: %2$s</string>
+    <string name="api_driver_ruta">Recojo: %1$s\nLugar: %2$s</string>
     <string name="api_driver_horario_pendiente">Horario por confirmar</string>
     <string name="api_driver_tarifa">Tarifa: %1$s</string>
     <string name="api_driver_tarifa_pendiente">Tarifa por confirmar</string>
@@ -29,4 +30,9 @@
     <string name="api_driver_ofertas_bloqueadas">Las solicitudes se mostrarán cuando tengas ubicación precisa, GPS activado y una posición reciente. Puedes gestionar tu viaje en curso.</string>
     <string name="api_driver_seguimiento_pausado">La ubicación del viaje está pausada. Activa el permiso preciso y el GPS para compartirla; puedes seguir gestionando el servicio.</string>
     <string name="api_driver_seguimiento_preparando">Preparando la ubicación del viaje…</string>
+    <string name="api_driver_cancelar_servicio">Cancelar servicio</string>
+    <string name="api_driver_cancelar_titulo">¿Cancelar el servicio?</string>
+    <string name="api_driver_cancelar_mensaje">Liberarás el viaje y volverás a estar disponible. Solo se puede antes de iniciar el traslado.</string>
+    <string name="api_driver_cancelar_conservar">Conservar servicio</string>
+    <string name="api_driver_cancelar_guardando">Cancelando…</string>
 </resources>

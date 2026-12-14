@@ -7,6 +7,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/colorSurface"
         android:orientation="vertical">
 
         <!-- La fotografía y el favorito van juntos: el corazón tiene que
@@ -33,7 +34,7 @@
                 android:contentDescription="@string/cd_favorito"
                 android:padding="@dimen/space_sm"
                 android:src="@drawable/ic_heart"
-                app:tint="@color/colorSurface" />
+                app:tint="@color/colorOnPhoto" />
 
             <!-- Distintivo de disponibilidad: solo aparece cuando la búsqueda
                  trajo fechas y la habitación está libre. -->
@@ -59,7 +60,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/space_md">
+            android:padding="@dimen/space_base">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -70,7 +71,7 @@
 
                 <TextView
                     android:id="@+id/hotel_name"
-                    style="@style/TextAppearance.App.H3"
+                    style="@style/TextAppearance.App.HotelName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"

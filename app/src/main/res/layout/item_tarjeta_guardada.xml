@@ -55,4 +55,14 @@
         android:layout_marginStart="@dimen/space_md"
         tools:text="vence 09/28" />
 
+    <ImageButton
+        android:id="@+id/tarjeta_eliminar"
+        android:layout_width="@dimen/touch_target_min"
+        android:layout_height="@dimen/touch_target_min"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/tarjeta_eliminar"
+        android:padding="@dimen/space_sm"
+        android:src="@drawable/ic_remove"
+        app:tint="@color/colorError" />
+
 </LinearLayout>

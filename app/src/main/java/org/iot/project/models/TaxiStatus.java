@@ -26,10 +26,11 @@ public enum TaxiStatus {
     /**
      * Un estado solo puede avanzar al inmediatamente siguiente: el flujo es
      * SOLICITADO -> ASIGNADO -> EN CAMINO -> EN TRASLADO -> FINALIZADO.
-     * SOLICITADO también permite cancelar. Cualquier otro salto se rechaza.
+     * SOLICITADO y ASIGNADO permiten cancelar antes de que el traslado
+     * comience. Cualquier otro salto se rechaza.
      */
     public boolean canTransitionTo(TaxiStatus next) {
-        if (next == CANCELADO) return this == SOLICITADO;
+        if (next == CANCELADO) return this == SOLICITADO || this == ASIGNADO;
         return isActive() && next != null && next != CANCELADO
                 && next.ordinal() == this.ordinal() + 1;
     }
@@ -49,10 +50,10 @@ public enum TaxiStatus {
     }
 
     /**
-     * El QR del cliente solo aparece cuando el conductor ya llego al punto de
-     * recogida, es decir a partir de EN CAMINO (RF-101).
+     * El QR del cliente se muestra desde que hay conductor asignado. El cierre
+     * sigue exigiendo EN_TRASLADO y la validación del backend.
      */
     public boolean allowsQrDisplay() {
-        return this == EN_CAMINO || this == EN_TRASLADO;
+        return this == ASIGNADO || this == EN_CAMINO || this == EN_TRASLADO;
     }
 }

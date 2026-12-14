@@ -13,6 +13,12 @@ Authentication y Cloud Firestore.
 3. Sincronizar Gradle y ejecutar la aplicación. Usar un JDK compatible con la
    versión del Android Gradle Plugin, por ejemplo el incluido con Android Studio.
 
+La aplicación instala desde **Android 13 (API 33)**. Para un teléfono físico,
+`10.0.2.2` no existe: configura `taxistas.api.baseUrl` con la IP de tu equipo en
+la misma Wi-Fi o con el dominio HTTPS del backend, y vuelve a compilar. Para
+cargar hoteles de demostración con descripciones y fotos, sigue
+[`tools/firebase/seed/README.md`](tools/firebase/seed/README.md).
+
 No subir claves, cuentas de servicio, archivos de firma ni configuraciones
 personales. `tools/firebase/perfiles-ejemplo.json` contiene únicamente datos
 ficticios para documentar la estructura de los perfiles.

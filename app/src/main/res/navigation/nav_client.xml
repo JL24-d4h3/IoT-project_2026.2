@@ -80,6 +80,14 @@
             android:defaultValue="@null"
             app:argType="string"
             app:nullable="true" />
+        <argument
+            android:name="adultos"
+            android:defaultValue="1"
+            app:argType="integer" />
+        <argument
+            android:name="ninos"
+            android:defaultValue="0"
+            app:argType="integer" />
     </fragment>
 
     <fragment
@@ -109,6 +117,14 @@
             android:defaultValue="@null"
             app:argType="string"
             app:nullable="true" />
+        <argument
+            android:name="adultos"
+            android:defaultValue="1"
+            app:argType="integer" />
+        <argument
+            android:name="ninos"
+            android:defaultValue="0"
+            app:argType="integer" />
     </fragment>
 
     <!-- Todas cuelgan del detalle de una reserva y todas reciben su id: ninguna

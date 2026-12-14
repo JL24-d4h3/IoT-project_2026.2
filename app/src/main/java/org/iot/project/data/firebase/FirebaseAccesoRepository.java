@@ -103,8 +103,8 @@ public final class FirebaseAccesoRepository implements AccesoRepository {
         final Map<String, Object> perfil;
         String correo = normalizar(borrador.getEmail());
         try {
-            if (correo.isEmpty() || contrasena.length() < 8) {
-                throw new IllegalArgumentException("Completa el correo y una contraseña de al menos ocho caracteres.");
+            if (correo.isEmpty() || !org.iot.project.core.PasswordPolicy.valida(contrasena)) {
+                throw new IllegalArgumentException(org.iot.project.core.PasswordPolicy.requisitos());
             }
             perfil = PerfilFirebase.nuevoCliente(borrador, correo);
         } catch (IllegalArgumentException error) {
@@ -157,10 +157,12 @@ public final class FirebaseAccesoRepository implements AccesoRepository {
         final Map<String, Object> perfil;
         String correo = normalizar(borrador.getEmail());
         try {
-            if (contrasena == null || contrasena.length() < 8 || foto == null || !"content".equals(foto.getScheme())
+            if (!org.iot.project.core.PasswordPolicy.valida(contrasena) || foto == null
+                    || !"content".equals(foto.getScheme())
                     || foto.getAuthority() == null || solicitudId == null
                     || !UUID.fromString(solicitudId).toString().equals(solicitudId)) {
-                throw new IllegalArgumentException("Completa una contraseña de al menos ocho caracteres y selecciona tu fotografía.");
+                throw new IllegalArgumentException(org.iot.project.core.PasswordPolicy.requisitos()
+                        + " Selecciona además tu fotografía.");
             }
             perfil = PerfilFirebase.nuevoClienteRegistro(borrador, correo, solicitudId);
         } catch (IllegalArgumentException error) {

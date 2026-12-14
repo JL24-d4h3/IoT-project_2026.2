@@ -11,6 +11,7 @@
     <string name="taxi_real_precio_cargando">Consultando la tarifa del hotel…</string>
     <string name="taxi_real_precio_gratis">Traslado incluido: tu reserva cumple el monto mínimo del hotel.</string>
     <string name="taxi_real_precio_fijo">Tarifa fija del servicio: %1$s. El pago se coordina con el proveedor del traslado.</string>
+    <string name="taxi_real_precio_no_incluido">Tu reserva no alcanza el monto mínimo del hotel. El traslado no está incluido.</string>
     <string name="taxi_real_retorno">Si eliges ida y vuelta, el horario de retorno se coordina con el conductor. La tarifa es única para el servicio.</string>
     <string name="taxi_real_guardando">Enviando solicitud…</string>
     <string name="taxi_real_solicitud_enviada">Solicitud registrada. Te avisaremos cuando se asigne un conductor.</string>
@@ -20,4 +21,5 @@
     <string name="taxi_api_pendiente_reintentable">El sistema web aún no confirmó este traslado. Puedes volver a enviar la misma solicitud.</string>
     <string name="taxi_api_pendiente_incierto">El envío anterior no está confirmado. Revisa el servicio con el administrador en la web antes de solicitar otro para evitar duplicados.</string>
     <string name="taxi_api_reintentar_solicitud">Reintentar solicitud</string>
+    <string name="taxi_api_descartar_solicitud">Descartar solicitud</string>
 </resources>

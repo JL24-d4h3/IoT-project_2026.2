@@ -88,7 +88,12 @@ public class TaxiRequestCardView extends MaterialCardView {
     }
 
     private void pintar(@NonNull TaxiService servicio, double distanciaM) {
-        codigo.setText(servicio.getCodigo());
+        // El código QR es el token de cierre: solo se muestra al abrir el QR,
+        // nunca en la tarjeta del historial.
+        String referencia = servicio.getCodigo();
+        boolean visible = referencia != null && !referencia.startsWith("QR-");
+        codigo.setText(visible ? referencia : "");
+        codigo.setVisibility(visible ? View.VISIBLE : View.GONE);
         origen.setText(servicio.getOrigen());
         destino.setText(servicio.getDestino());
 

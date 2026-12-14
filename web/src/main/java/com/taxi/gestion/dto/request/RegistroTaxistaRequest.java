@@ -57,6 +57,8 @@ public class RegistroTaxistaRequest {
 
     @NotBlank(message = "La contrasena es obligatoria")
     @Size(min = 8, max = 72, message = "La contrasena debe tener entre 8 y 72 caracteres")
+    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,72}$",
+            message = "La contrasena debe incluir mayuscula, minuscula y numero")
     @Schema(example = "MiClaveSegura1")
     private String password;
 

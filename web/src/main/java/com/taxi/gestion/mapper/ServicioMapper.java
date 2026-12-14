@@ -32,8 +32,6 @@ public class ServicioMapper {
                 t != null ? t.getId() : null,
                 t != null ? t.getNombreCompleto() : null,
                 t != null ? t.getPlacaVehiculo() : null,
-                s.getNombreCliente(),
-                s.getTelefonoCliente(),
                 s.getDireccionOrigen(),
                 s.getLatitudOrigen(),
                 s.getLongitudOrigen(),

@@ -33,8 +33,10 @@ public class RegistroAdministradoresService {
         String telefono = limpio(request.getTelefono());
         String contrasena = request.getContrasena();
         if (email.length() > 254 || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+") || telefono.length() > 30
-                || contrasena == null || contrasena.length() < 8 || contrasena.length() > 128)
-            throw new ReglaNegocioException("Completa un correo valido y una contrasena de 8 a 128 caracteres");
+                || contrasena == null
+                || !contrasena.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,128}$"))
+            throw new ReglaNegocioException("Completa un correo valido y una contrasena de 8 a 128 caracteres "
+                    + "con mayuscula, minuscula y numero");
 
         Map<String, Object> identidad = Map.of("uid", uid, "solicitudId", solicitud,
                 "creadoPor", actor, "nombres", nombres, "apellidos", apellidos,

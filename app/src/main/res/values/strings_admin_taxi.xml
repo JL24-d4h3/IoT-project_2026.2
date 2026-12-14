@@ -16,7 +16,7 @@
     <string name="admin_taxi_reserva_selector">Traslado de la reserva</string>
     <string name="admin_taxi_reserva_opcion">%1$s · %2$s</string>
     <string name="admin_taxi_reserva_origen">Recojo</string>
-    <string name="admin_taxi_reserva_destino">Destino</string>
+    <string name="admin_taxi_reserva_destino">Lugar</string>
     <string name="admin_taxi_reserva_programacion">Programación</string>
     <string name="admin_taxi_reserva_fecha_hora">%1$s a las %2$s</string>
     <string name="admin_taxi_reserva_sin_programacion">Sin programación disponible</string>

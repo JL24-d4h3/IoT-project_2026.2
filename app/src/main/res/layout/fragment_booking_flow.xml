@@ -11,7 +11,7 @@
         android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/colorSurface" />
+        android:background="@color/colorBackground" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -89,6 +89,13 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_lg"
                         android:text="@string/reserva_fechas_titulo" />
+
+                    <TextView
+                        style="@style/TextAppearance.App.Caption"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:text="@string/reserva_fechas_ayuda" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -365,6 +372,7 @@
                     style="@style/Widget.App.Button.Primary"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/button_height"
+                    android:enabled="false"
                     android:text="@string/reserva_confirmar" />
             </LinearLayout>
         </LinearLayout>

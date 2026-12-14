@@ -371,7 +371,9 @@ public final class FirebaseSuperadminRepository implements SuperadminRepository 
             Cuenta autor = exigirSuperadmin(acceso.uid, acceso.email, transaccion.get(actorRef));
             User usuario = usuarioAdministrativo(transaccion.get(usuarioRef));
             if (!activo && !usuario.esDesactivable()) {
-                throw new IllegalArgumentException("La cuenta de un superadministrador no se puede desactivar.");
+                throw new IllegalArgumentException(usuario.getRol() == Role.SUPERADMIN
+                        ? "La cuenta de un superadministrador no se puede desactivar."
+                        : "Reasigna el hotel de este administrador antes de desactivar su cuenta.");
             }
             // El estado ya confirmado es un reintento correcto y no genera otra auditoría.
             if (usuario.isActivo() == activo) return usuario;

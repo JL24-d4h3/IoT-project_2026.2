@@ -154,6 +154,15 @@ public class HotelDatosViewModel extends ViewModel {
                 latitud, longitud, respuesta(id, guardado));
     }
 
+    public void guardarDatos(@NonNull String nombre, @NonNull String descripcion,
+                             @NonNull String direccion, @NonNull String ciudad, @NonNull String distrito,
+                             double montoMinimoTaxi, double latitud, double longitud) {
+        String id = iniciar(guardado);
+        if (id == null) return;
+        ServiceLocator.gestion().actualizarDatos(id, nombre, descripcion, direccion, ciudad, distrito,
+                montoMinimoTaxi, latitud, longitud, respuesta(id, guardado));
+    }
+
     public void agregarFoto(@NonNull String url) {
         String id = iniciar(foto);
         if (id == null) return;

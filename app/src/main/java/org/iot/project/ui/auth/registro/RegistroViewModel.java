@@ -67,6 +67,10 @@ public class RegistroViewModel extends ViewModel {
         }
         try { RegistroCliente.validar(borrador); }
         catch (IllegalArgumentException error) { alta.setValue(UiState.error(error.getMessage())); return; }
+        if (!org.iot.project.core.PasswordPolicy.valida(contrasena)) {
+            alta.setValue(UiState.error(org.iot.project.core.PasswordPolicy.requisitos()));
+            return;
+        }
         String foto = foto();
         String solicitud = guardado.get("solicitudFotoRegistro");
         if (foto == null || solicitud == null) {

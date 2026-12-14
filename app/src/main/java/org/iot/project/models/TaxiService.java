@@ -344,7 +344,7 @@ public class TaxiService {
                 > umbralSegundos;
     }
 
-    /** RF-101: el QR solo se muestra cuando el conductor ya esta en camino. */
+    /** RF-101: el QR se muestra desde que hay conductor asignado. */
     public boolean debeMostrarQr() {
         return estado.allowsQrDisplay() && driver != null;
     }

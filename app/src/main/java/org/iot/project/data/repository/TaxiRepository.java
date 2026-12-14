@@ -61,6 +61,12 @@ public interface TaxiRepository {
         callback.onError("La cancelación no está disponible en este proveedor de taxis.");
     }
 
+    /** Borra una solicitud local que nunca llegó a confirmarse en el servidor. */
+    default void descartarSolicitudLocal(@NonNull String taxiId,
+                                         @NonNull ResultCallback<TaxiService> callback) {
+        callback.onError("No se puede descartar esta solicitud.");
+    }
+
     /** Solo tras finalizar. Escala 1 a 10. */
     void calificar(@NonNull String taxiId, float rating, @NonNull ResultCallback<TaxiService> callback);
 
@@ -92,6 +98,12 @@ public interface TaxiRepository {
     /** RF-108, RF-109: avanzar el servicio. Nunca a FINALIZADO (RF-110). */
     void avanzarComoConductor(@NonNull String taxiId, @NonNull String conductorId,
                               @NonNull ResultCallback<TaxiService> callback);
+
+    /** El conductor asignado libera el servicio antes de iniciar el recorrido. */
+    default void cancelarComoConductor(@NonNull String taxiId, @NonNull String conductorId,
+                                       @NonNull ResultCallback<TaxiService> callback) {
+        callback.onError("La cancelación del conductor no está disponible en este proveedor de taxis.");
+    }
 
     /** RF-102, RF-103, RF-104, RF-110: cerrar el servicio validando el codigo. */
     void validarCodigo(@NonNull String taxiId, @NonNull String conductorId,
