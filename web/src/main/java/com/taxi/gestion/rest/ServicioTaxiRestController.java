@@ -84,9 +84,10 @@ public class ServicioTaxiRestController {
 
     @PutMapping("/{id}/cancelar")
     @SecurityRequirement(name = "firebaseClienteAuth")
-    @Operation(summary = "Cancelar la propia solicitud antes de asignarla",
-            description = "Requiere el ID token Firebase del cliente propietario. Solo SOLICITADO; "
-                    + "devuelve CANCELADO. Si otro taxista ya acepto, responde 409 sin cancelar.")
+    @Operation(summary = "Cancelar la propia solicitud antes de iniciar el traslado",
+            description = "Requiere el ID token Firebase del cliente propietario. "
+                    + "Admite SOLICITADO, ASIGNADO o EN_CAMINO y devuelve CANCELADO. "
+                    + "Una vez EN_TRASLADO responde 409 sin cancelar.")
     public ServicioResponse cancelar(@PathVariable Long id) {
         return mapper.aDetalle(servicioService.cancelar(id, seguridadUtils.clienteFirebaseAutenticadoUid()));
     }
@@ -95,7 +96,7 @@ public class ServicioTaxiRestController {
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Cancelar un servicio ya aceptado antes de iniciar el traslado",
             description = "El conductor asignado libera el viaje y vuelve a quedar disponible. "
-                    + "Solo se permite en ASIGNADO; una vez iniciado el traslado, no.")
+                    + "Se permite en ASIGNADO o EN_CAMINO; una vez iniciado el traslado, no.")
     public ServicioResponse cancelarConductor(@PathVariable Long id) {
         return mapper.aDetalle(servicioService.cancelarPorConductor(
                 id, seguridadUtils.taxistaAutenticadoId()));

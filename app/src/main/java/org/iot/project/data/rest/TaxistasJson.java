@@ -29,7 +29,8 @@ public final class TaxistasJson {
             apellidos = ""; // El resumen no separa nombres y apellidos.
         }
         Driver conductor = new Driver(id(datos, "id"), nombres, apellidos == null ? "" : apellidos)
-                .withContacto(null, texto(datos, "telefono"), null)
+                .withContacto(texto(datos, "correo"), texto(datos, "telefono"),
+                        texto(datos, "domicilio"))
                 .withFoto(foto(texto(datos, "fotoUrl"), baseUrl));
         String tipo = texto(datos, "tipoDocumento");
         String documento = texto(datos, "documentoEnmascarado");
@@ -124,9 +125,16 @@ public final class TaxistasJson {
                 if (placa != null) conductor.withVehiculo(new Vehicle(placa));
             }
         }
-        boolean sinAsignar = estado == TaxiStatus.SOLICITADO || estado == TaxiStatus.CANCELADO;
-        if (!sinAsignar && conductor == null) throw invalido("taxistaId");
-        if (sinAsignar && conductor != null) throw invalido("estado/taxistaId");
+        // CANCELADO puede conservar al conductor que alcanzó a ser asignado:
+        // es el historial real del viaje. Solo SOLICITADO exige que no haya
+        // conductor, y los estados activos/finalizado exigen que sí lo haya.
+        if (estado == TaxiStatus.SOLICITADO && conductor != null) {
+            throw invalido("estado/taxistaId");
+        }
+        if (estado != TaxiStatus.SOLICITADO && estado != TaxiStatus.CANCELADO
+                && conductor == null) {
+            throw invalido("taxistaId");
+        }
         float rating = contexto == null ? 0f : contexto.getRatingCliente();
         servicio.withEstadoPersistido(estado, conductor, rating);
         // ServicioResponse no contiene posición del conductor. Solo se conserva un reporte real

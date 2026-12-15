@@ -329,7 +329,8 @@ public class TaxiFragment extends Fragment {
         binding.taxiQr.setVisibility(servicio.getApiId() != null && servicio.debeMostrarQr() ? View.VISIBLE : View.GONE);
         binding.taxiCancelarSolicitud.setVisibility(servicio.getApiId() != null
                 && (servicio.getEstado() == TaxiStatus.SOLICITADO
-                || servicio.getEstado() == TaxiStatus.ASIGNADO)
+                || servicio.getEstado() == TaxiStatus.ASIGNADO
+                || servicio.getEstado() == TaxiStatus.EN_CAMINO)
                 ? View.VISIBLE : View.GONE);
         binding.taxiCancelarSolicitud.setEnabled(!viewModel.isCancelando());
 
@@ -751,7 +752,8 @@ public class TaxiFragment extends Fragment {
         TaxiService principal = estado == null || estado.getData() == null ? null : estado.getData().principal;
         if (principal == null || principal.getApiId() == null
                 || (principal.getEstado() != TaxiStatus.SOLICITADO
-                && principal.getEstado() != TaxiStatus.ASIGNADO)
+                && principal.getEstado() != TaxiStatus.ASIGNADO
+                && principal.getEstado() != TaxiStatus.EN_CAMINO)
                 || viewModel.isCancelando()) return;
         String taxiId = principal.getId();
         new MaterialAlertDialogBuilder(requireContext())

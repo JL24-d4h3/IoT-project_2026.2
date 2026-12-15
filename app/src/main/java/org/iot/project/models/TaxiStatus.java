@@ -26,11 +26,13 @@ public enum TaxiStatus {
     /**
      * Un estado solo puede avanzar al inmediatamente siguiente: el flujo es
      * SOLICITADO -> ASIGNADO -> EN CAMINO -> EN TRASLADO -> FINALIZADO.
-     * SOLICITADO y ASIGNADO permiten cancelar antes de que el traslado
-     * comience. Cualquier otro salto se rechaza.
+     * SOLICITADO, ASIGNADO y EN CAMINO permiten cancelar antes de que el
+     * traslado comience. Cualquier otro salto se rechaza.
      */
     public boolean canTransitionTo(TaxiStatus next) {
-        if (next == CANCELADO) return this == SOLICITADO || this == ASIGNADO;
+        if (next == CANCELADO) {
+            return this == SOLICITADO || this == ASIGNADO || this == EN_CAMINO;
+        }
         return isActive() && next != null && next != CANCELADO
                 && next.ordinal() == this.ordinal() + 1;
     }

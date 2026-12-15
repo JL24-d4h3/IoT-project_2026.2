@@ -60,7 +60,8 @@ explícita; no toma por defecto la dirección local de desarrollo.
 | Ubicación reportada | `GET /api/taxistas/{id}/ubicacion` |
 | Reportar ubicación del conductor | `PUT /api/taxistas/{id}/ubicacion` |
 | Crear viaje | `POST /api/servicios` |
-| Cancelar solicitud propia sin asignar | `PUT /api/servicios/{id}/cancelar` |
+| Cancelar solicitud propia antes del traslado | `PUT /api/servicios/{id}/cancelar` |
+| Cancelar servicio como conductor asignado | `PUT /api/servicios/{id}/cancelar-conductor` |
 | Consultar viaje | `GET /api/servicios/{id}` |
 | Estado del viaje desde el hotel | `GET /api/servicios/{id}/estado` |
 | Solicitudes disponibles | `GET /api/servicios/pendientes` |
@@ -75,12 +76,16 @@ como Bearer. La cancelación del cliente usa su ID token de Firebase: el servido
 verifica que el UID sea el propietario del servicio. Firebase Admin debe estar
 configurado también para esta operación.
 
-El botón **Cancelar solicitud de taxi** aparece en un viaje confirmado en estado
-`SOLICITADO`. La app pide confirmación, espera la respuesta del servidor y guarda
-`CANCELADO` en el historial. Si un taxista lo aceptó antes, el servidor rechaza la
-cancelación con 409 y la app actualiza el estado. Repetir una cancelación ya
-confirmada devuelve el mismo resultado. No se cancela la reserva de hotel ni se
-habilita un nuevo traslado de esa misma reserva: el contrato conserva uno por reserva.
+El botón **Cancelar solicitud de taxi** aparece mientras el traslado no haya
+comenzado: `SOLICITADO`, `ASIGNADO` o `EN_CAMINO`. La app pide confirmación,
+espera la respuesta del servidor y guarda `CANCELADO` en el historial. Cuando ya
+hay un taxista asignado, el conductor se libera y la respuesta conserva su
+identidad para el historial. El conductor asignado también puede cancelar desde
+su panel en `ASIGNADO` o `EN_CAMINO` con `PUT /api/servicios/{id}/cancelar-conductor`.
+Una vez `EN_TRASLADO` o `FINALIZADO`, el servidor rechaza la cancelación con 409.
+Repetir una cancelación ya confirmada devuelve el mismo resultado. No se cancela
+la reserva de hotel ni se habilita un nuevo traslado de esa misma reserva: el
+contrato conserva uno por reserva.
 
 ## Límites del contrato actual
 

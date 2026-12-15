@@ -31,7 +31,7 @@ public enum EstadoServicio {
     static {
         TRANSICIONES.put(SOLICITADO, EnumSet.of(ASIGNADO, CANCELADO));
         TRANSICIONES.put(ASIGNADO, EnumSet.of(EN_CAMINO, CANCELADO));
-        TRANSICIONES.put(EN_CAMINO, EnumSet.of(EN_TRASLADO));
+        TRANSICIONES.put(EN_CAMINO, EnumSet.of(EN_TRASLADO, CANCELADO));
         TRANSICIONES.put(EN_TRASLADO, EnumSet.of(FINALIZADO));
         TRANSICIONES.put(FINALIZADO, EnumSet.noneOf(EstadoServicio.class));
         TRANSICIONES.put(CANCELADO, EnumSet.noneOf(EstadoServicio.class));

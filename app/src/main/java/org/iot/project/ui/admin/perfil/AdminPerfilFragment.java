@@ -18,6 +18,7 @@ import org.iot.project.core.UiState;
 import org.iot.project.databinding.FragmentAdminPerfilBinding;
 import org.iot.project.models.Hotel;
 import org.iot.project.models.User;
+import org.iot.project.ui.common.PerfilEditor;
 import org.iot.project.utils.FormatoDeDatos;
 import org.iot.project.utils.InsetUtils;
 import org.iot.project.utils.VersionDeLaApp;
@@ -32,14 +33,14 @@ import org.iot.project.utils.VersionDeLaApp;
  * es lo que hace que este perfil sea el de un administrador y no una copia del
  * del cliente.
  *
- * <p>Es de consulta, como el del cliente y por la misma razon: no hay a donde
- * mandar los cambios desde aqui. Lo que si hace es llevar a donde se cambian
- * —los datos del hotel— y a cerrar la sesion.
+ * <p>Los datos personales se editan con el mismo diálogo del cliente; los datos
+ * del hotel siguen llevando a su pantalla de edición y la sesión a cerrarse.
  */
 public class AdminPerfilFragment extends Fragment {
 
     private FragmentAdminPerfilBinding binding;
     private AdminPerfilViewModel viewModel;
+    @Nullable private User usuarioActual;
 
     @Nullable
     @Override
@@ -58,6 +59,11 @@ public class AdminPerfilFragment extends Fragment {
         binding.adminPerfilCerrarSesion.setOnClickListener(v -> confirmarCierre());
         binding.adminPerfilEditarHotel.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.adminHotelFragment));
+        binding.adminPerfilEditarDatos.setOnClickListener(v -> {
+            if (usuarioActual != null) {
+                PerfilEditor.mostrar(this, usuarioActual, this::pintarUsuario);
+            }
+        });
 
         binding.adminPerfilVersion.setText(getString(R.string.perfil_version,
                 VersionDeLaApp.nombre(requireContext())));
@@ -106,6 +112,7 @@ public class AdminPerfilFragment extends Fragment {
     }
 
     private void pintarUsuario(@NonNull User usuario) {
+        usuarioActual = usuario;
         binding.adminPerfilIniciales.setText(usuario.getIniciales());
         binding.adminPerfilNombre.setText(usuario.getNombreCompleto());
         binding.adminPerfilCorreoCabecera.setText(usuario.getEmail());

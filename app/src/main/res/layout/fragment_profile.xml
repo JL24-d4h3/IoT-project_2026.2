@@ -2,9 +2,9 @@
 <!-- Perfil del cliente (§40).
 
      Es una pantalla de consulta, no de edicion: enseña lo que el sistema sabe
-     del usuario y desde donde llegar a lo que se puede cambiar. Por eso todo va
-     en filas de dato leidas de arriba abajo, sin campos de formulario — un
-     campo editable invita a escribir, y aqui no hay donde guardar. -->
+     del usuario y desde donde llegar a lo que se puede cambiar. Las filas son
+     de lectura; los datos personales se editan en un diálogo, nunca escribiendo
+     directamente sobre la fila. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -149,6 +149,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_sm" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/perfil_editar_datos"
+                            style="@style/Widget.App.Button.Secondary"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/button_height"
+                            android:layout_marginTop="@dimen/space_base"
+                            android:text="@string/perfil_editar" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

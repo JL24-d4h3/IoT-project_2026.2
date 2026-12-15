@@ -241,6 +241,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_sm" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/sa_perfil_editar_datos"
+                            style="@style/Widget.App.Button.Secondary"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/button_height"
+                            android:layout_marginTop="@dimen/space_base"
+                            android:text="@string/perfil_editar" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

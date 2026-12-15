@@ -93,9 +93,34 @@ class ServicioCancelacionTest {
     }
 
     @Test
-    void ningunEstadoPosteriorSeCancela() {
+    void clienteYConductorPuedenCancelarMientrasElTaxiVaEnCamino() {
+        ServicioTaxi solicitud = solicitud(EstadoServicio.SOLICITADO);
+        Taxista conductor = Taxista.builder().id(8L).cuentaActiva(true)
+                .estadoHabilitacion(EstadoHabilitacion.HABILITADO)
+                .disponibilidad(Disponibilidad.DISPONIBLE).build();
+        when(repositorio.findByIdParaActualizar(12L)).thenReturn(Optional.of(solicitud));
+        when(taxistas.findByIdParaActualizar(8L)).thenReturn(Optional.of(conductor));
+        servicio.aceptar(12L, 8L);
+        servicio.cambiarEstado(12L, EstadoServicio.EN_CAMINO, 8L);
+        assertEquals(EstadoServicio.CANCELADO,
+                servicio.cancelarPorConductor(12L, 8L).getEstado());
+        assertEquals(Disponibilidad.DISPONIBLE, conductor.getDisponibilidad());
+    }
+
+    @Test
+    void clienteTambienPuedeCancelarEnCaminoYDespuesDelTrasladoNo() {
+        ServicioTaxi enCamino = solicitud(EstadoServicio.EN_CAMINO);
+        Taxista conductor = Taxista.builder().id(8L).cuentaActiva(true)
+                .estadoHabilitacion(EstadoHabilitacion.HABILITADO)
+                .disponibilidad(Disponibilidad.OCUPADO).build();
+        enCamino.setTaxista(conductor);
+        when(repositorio.findByIdParaActualizar(12L)).thenReturn(Optional.of(enCamino));
+        assertEquals(EstadoServicio.CANCELADO,
+                servicio.cancelar(12L, "cliente-1").getEstado());
+        assertEquals(Disponibilidad.DISPONIBLE, conductor.getDisponibilidad());
+
         for (EstadoServicio estado : new EstadoServicio[]{
-                EstadoServicio.EN_CAMINO, EstadoServicio.EN_TRASLADO, EstadoServicio.FINALIZADO}) {
+                EstadoServicio.EN_TRASLADO, EstadoServicio.FINALIZADO}) {
             ServicioTaxi solicitud = solicitud(estado);
             when(repositorio.findByIdParaActualizar(12L)).thenReturn(Optional.of(solicitud));
             assertThrows(ConflictoEstadoException.class, () -> servicio.cancelar(12L, "cliente-1"));

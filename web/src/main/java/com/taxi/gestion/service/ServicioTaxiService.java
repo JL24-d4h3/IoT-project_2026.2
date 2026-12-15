@@ -115,7 +115,8 @@ public class ServicioTaxiService {
         }
         if (servicio.getEstado() == EstadoServicio.CANCELADO) return servicio;
         if (servicio.getEstado() != EstadoServicio.SOLICITADO
-                && servicio.getEstado() != EstadoServicio.ASIGNADO) {
+                && servicio.getEstado() != EstadoServicio.ASIGNADO
+                && servicio.getEstado() != EstadoServicio.EN_CAMINO) {
             throw new ConflictoEstadoException(
                     "El traslado ya comenzó o terminó y no se puede cancelar");
         }
@@ -138,7 +139,8 @@ public class ServicioTaxiService {
         ServicioTaxi servicio = servicioRepository.findByIdParaActualizar(servicioId)
                 .orElseThrow(() -> RecursoNoEncontradoException.servicio(servicioId));
         exigirTaxistaAsignado(servicio, taxistaId);
-        if (servicio.getEstado() != EstadoServicio.ASIGNADO) {
+        if (servicio.getEstado() != EstadoServicio.ASIGNADO
+                && servicio.getEstado() != EstadoServicio.EN_CAMINO) {
             throw new ConflictoEstadoException(
                     "Solo puedes cancelar el servicio antes de iniciar el traslado");
         }

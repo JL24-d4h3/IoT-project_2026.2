@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import org.iot.project.core.ResultCallback;
 import org.iot.project.models.Driver;
 import org.iot.project.models.OfertaDeTaxi;
+import org.iot.project.models.PerfilTaxista;
 import org.iot.project.models.TaxiService;
 
 import java.util.List;
@@ -81,6 +82,13 @@ public interface TaxiRepository {
     default void actualizarUbicacion(@NonNull String conductorId, double latitud, double longitud,
                                       @NonNull ResultCallback<Driver> callback) {
         callback.onError("El reporte de ubicación no está disponible en este proveedor de taxis.");
+    }
+
+    /** Edita nombres, contacto, domicilio, placa y, opcionalmente, la contraseña propia. */
+    default void actualizarPerfilConductor(@NonNull String conductorId,
+                                            @NonNull PerfilTaxista datos,
+                                            @NonNull ResultCallback<Driver> callback) {
+        callback.onError("La edición del perfil del conductor no está disponible en este proveedor de taxis.");
     }
 
     /** RF-088, RF-089: solicitudes que este conductor puede atender, por cercania. */

@@ -18,6 +18,8 @@ public record TaxistaResponse(
         @Schema(description = "Documento enmascarado", example = "****1236") String documentoEnmascarado,
         String tipoDocumento,
         String telefono,
+        String correo,
+        String domicilio,
         String fotoUrl,
         String placaVehiculo,
         String fotoVehiculoUrl,

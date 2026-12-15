@@ -35,4 +35,15 @@
     <string name="api_driver_cancelar_mensaje">Liberarás el viaje y volverás a estar disponible. Solo se puede antes de iniciar el traslado.</string>
     <string name="api_driver_cancelar_conservar">Conservar servicio</string>
     <string name="api_driver_cancelar_guardando">Cancelando…</string>
+    <string name="api_driver_editar_perfil">Editar datos</string>
+    <string name="api_driver_editar_titulo">Editar datos del taxista</string>
+    <string name="api_driver_domicilio">Domicilio</string>
+    <string name="api_driver_placa">Placa del vehículo</string>
+    <string name="api_driver_nueva_password">Nueva contraseña (opcional)</string>
+    <string name="api_driver_editar_ayuda_password">Déjala vacía para conservar la contraseña actual.</string>
+    <string name="api_driver_error_correo">Escribe un correo válido.</string>
+    <string name="api_driver_error_telefono">Escribe un teléfono válido de 6 a 20 caracteres.</string>
+    <string name="api_driver_error_placa">La placa debe tener de 5 a 10 letras, números o guiones.</string>
+    <string name="api_driver_error_password">Usa al menos 8 caracteres, con mayúscula, minúscula y número.</string>
+    <string name="api_driver_actualizado">Datos del taxista actualizados.</string>
 </resources>

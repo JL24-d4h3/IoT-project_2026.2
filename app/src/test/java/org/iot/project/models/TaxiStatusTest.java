@@ -75,8 +75,10 @@ public class TaxiStatusTest {
     public void cancelacionAntesDeQueElTrasladoComienceYEsTerminalSinQrNiValoracion() {
         assertTrue(TaxiStatus.SOLICITADO.canTransitionTo(TaxiStatus.CANCELADO));
         assertTrue(TaxiStatus.ASIGNADO.canTransitionTo(TaxiStatus.CANCELADO));
+        assertTrue(TaxiStatus.EN_CAMINO.canTransitionTo(TaxiStatus.CANCELADO));
         for (TaxiStatus estado : TaxiStatus.values()) {
-            if (estado != TaxiStatus.SOLICITADO && estado != TaxiStatus.ASIGNADO) {
+            if (estado != TaxiStatus.SOLICITADO && estado != TaxiStatus.ASIGNADO
+                    && estado != TaxiStatus.EN_CAMINO) {
                 assertFalse(estado.canTransitionTo(TaxiStatus.CANCELADO));
             }
             assertFalse(TaxiStatus.CANCELADO.canTransitionTo(estado));

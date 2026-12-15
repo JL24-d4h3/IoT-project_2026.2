@@ -50,6 +50,8 @@ public class TaxistaMapper {
                 enmascarar(t.getNumeroDocumento()),
                 t.getTipoDocumento().name(),
                 t.getTelefono(),
+                t.getCorreo(),
+                t.getDomicilio(),
                 t.getFotoUrl(),
                 t.getPlacaVehiculo(),
                 t.getFotoVehiculoUrl(),

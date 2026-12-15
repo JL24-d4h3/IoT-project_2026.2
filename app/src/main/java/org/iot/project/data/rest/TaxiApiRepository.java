@@ -19,6 +19,7 @@ import org.iot.project.data.repository.TaxiRepository;
 import org.iot.project.models.Cuenta;
 import org.iot.project.models.Driver;
 import org.iot.project.models.OfertaDeTaxi;
+import org.iot.project.models.PerfilTaxista;
 import org.iot.project.models.Role;
 import org.iot.project.models.TaxiService;
 import org.iot.project.models.TaxiStatus;
@@ -621,7 +622,8 @@ public final class TaxiApiRepository implements TaxiRepository {
                 }
                 if (taxi.getApiId() == null
                         || (taxi.getEstado() != TaxiStatus.SOLICITADO
-                        && taxi.getEstado() != TaxiStatus.ASIGNADO)) {
+                        && taxi.getEstado() != TaxiStatus.ASIGNADO
+                        && taxi.getEstado() != TaxiStatus.EN_CAMINO)) {
                     callback.onError("Solo puedes cancelar antes de que el traslado comience.");
                     return;
                 }
@@ -767,6 +769,33 @@ public final class TaxiApiRepository implements TaxiRepository {
     }
 
     @Override
+    public void actualizarPerfilConductor(@NonNull String conductorId,
+                                           @NonNull PerfilTaxista datos,
+                                           @NonNull ResultCallback<Driver> callback) {
+        AccesoConductor acceso = conductor(conductorId, callback);
+        if (acceso == null) return;
+        ejecutarConductor(acceso, () -> {
+            JsonObject cuerpo = new JsonObject();
+            cuerpo.addProperty("nombres", datos.getNombres().trim());
+            cuerpo.addProperty("apellidos", datos.getApellidos().trim());
+            cuerpo.addProperty("correo", datos.getCorreo().trim().toLowerCase(java.util.Locale.ROOT));
+            cuerpo.addProperty("telefono", datos.getTelefono().trim());
+            cuerpo.addProperty("domicilio", datos.getDomicilio().trim());
+            cuerpo.addProperty("placaVehiculo", datos.getPlaca().trim().toUpperCase(java.util.Locale.ROOT));
+            if (datos.getNuevaPassword() != null && !datos.getNuevaPassword().isBlank()) {
+                cuerpo.addProperty("nuevaPassword", datos.getNuevaPassword());
+            }
+            JsonObject respuesta = api().objeto("PUT", "/api/taxistas/" + acceso.id, cuerpo, acceso.token);
+            exigirConductor(acceso);
+            Driver actualizado = perfil(respuesta);
+            if (!acceso.id.equals(actualizado.getId())) {
+                throw new IllegalArgumentException("El perfil actualizado no corresponde a tu cuenta de taxista.");
+            }
+            return actualizado;
+        }, callback);
+    }
+
+    @Override
     public void disponibles(@NonNull String conductorId,
                             @NonNull ResultCallback<List<OfertaDeTaxi>> callback) {
         AccesoConductor acceso = conductor(conductorId, callback);
@@ -865,7 +894,8 @@ public final class TaxiApiRepository implements TaxiRepository {
             JsonObject detalle = api().objeto("GET", "/api/servicios/" + taxiId, null, acceso.token);
             exigirAsignado(detalle, acceso);
             TaxiService antes = TaxistasJson.servicio(detalle, null);
-            if (antes.getEstado() != TaxiStatus.ASIGNADO) {
+            if (antes.getEstado() != TaxiStatus.ASIGNADO
+                    && antes.getEstado() != TaxiStatus.EN_CAMINO) {
                 throw new IllegalArgumentException(
                         "Solo puedes cancelar el servicio antes de iniciar el traslado.");
             }

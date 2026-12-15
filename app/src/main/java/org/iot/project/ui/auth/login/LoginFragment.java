@@ -6,6 +6,7 @@ import android.animation.ValueAnimator;
 import android.content.MutableContextWrapper;
 import android.content.res.Configuration;
 import android.graphics.Rect;
+import android.util.Log;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
@@ -305,6 +306,8 @@ public class LoginFragment extends Fragment {
                 requireContext().getPackageName());
         String clienteWeb = recursoCliente == 0 ? "" : getString(recursoCliente).trim();
         if (clienteWeb.isEmpty() || !clienteWeb.endsWith(".apps.googleusercontent.com")) {
+            Log.w("AccesoGoogle", "default_web_client_id ausente o inválido: "
+                    + "revisa el cliente OAuth web en app/google-services.json");
             viewModel.fallarGoogle(getString(R.string.acceso_google_configuracion));
             return;
         }

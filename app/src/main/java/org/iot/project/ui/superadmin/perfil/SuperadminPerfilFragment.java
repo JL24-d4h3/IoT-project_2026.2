@@ -18,6 +18,7 @@ import org.iot.project.core.UiState;
 import org.iot.project.databinding.FragmentSuperadminPerfilBinding;
 import org.iot.project.models.ResumenSuperadmin;
 import org.iot.project.models.User;
+import org.iot.project.ui.common.PerfilEditor;
 import org.iot.project.utils.FormatoDeDatos;
 import org.iot.project.utils.InsetUtils;
 import org.iot.project.utils.VersionDeLaApp;
@@ -37,14 +38,14 @@ import org.iot.project.utils.VersionDeLaApp;
  * administra ninguno— sino las cifras de la plataforma entera y la puerta a la
  * auditoria, que es la seccion que dejo de caber en la barra al entrar Perfil.
  *
- * <p>Es de consulta, como los otros dos y por la misma razon: no hay a donde
- * mandar los cambios desde aqui. Lo que si hace es llevar a donde se consultan
- * —la bitacora— y a cerrar la sesion.
+ * <p>Los datos personales se editan con el diálogo compartido de perfil; la
+ * bitácora sigue siendo de consulta y la sesión se cierra desde aquí.
  */
 public class SuperadminPerfilFragment extends Fragment {
 
     private FragmentSuperadminPerfilBinding binding;
     private SuperadminPerfilViewModel viewModel;
+    @Nullable private User usuarioActual;
 
     @Nullable
     @Override
@@ -63,6 +64,11 @@ public class SuperadminPerfilFragment extends Fragment {
         binding.saPerfilCerrarSesion.setOnClickListener(v -> confirmarCierre());
         binding.saPerfilVerAuditoria.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.superadminBitacoraFragment));
+        binding.saPerfilEditarDatos.setOnClickListener(v -> {
+            if (usuarioActual != null) {
+                PerfilEditor.mostrar(this, usuarioActual, this::pintarUsuario);
+            }
+        });
 
         binding.saPerfilVersion.setText(getString(R.string.perfil_version,
                 VersionDeLaApp.nombre(requireContext())));
@@ -123,6 +129,7 @@ public class SuperadminPerfilFragment extends Fragment {
     }
 
     private void pintarUsuario(@NonNull User usuario) {
+        usuarioActual = usuario;
         binding.saPerfilIniciales.setText(usuario.getIniciales());
         binding.saPerfilNombre.setText(usuario.getNombreCompleto());
         binding.saPerfilCorreoCabecera.setText(usuario.getEmail());

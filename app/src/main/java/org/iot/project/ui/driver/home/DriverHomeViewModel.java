@@ -19,6 +19,7 @@ import org.iot.project.core.ubicacion.SeguimientoTaxista;
 import org.iot.project.models.Cuenta;
 import org.iot.project.models.Driver;
 import org.iot.project.models.OfertaDeTaxi;
+import org.iot.project.models.PerfilTaxista;
 import org.iot.project.models.Role;
 import org.iot.project.models.TaxiService;
 import org.iot.project.data.rest.SesionTaxistaRest;
@@ -276,6 +277,39 @@ public class DriverHomeViewModel extends ViewModel {
         if (!iniciarAccion()) return;
         ServiceLocator.taxis().cancelarComoConductor(taxiId,
                 SessionManager.getConductorId(), terminarAccion(null));
+    }
+
+    /** Edita el perfil propio y actualiza la ficha visible sin esperar a otro refresco. */
+    public void actualizarPerfil(@NonNull PerfilTaxista datos,
+                                 @NonNull ResultCallback<Driver> callback) {
+        if (!iniciarAccion()) {
+            callback.onError("Espera a que termine la operación actual o vuelve a iniciar sesión.");
+            return;
+        }
+        String conductorId = SessionManager.getConductorId();
+        if (conductorId == null) {
+            operando.setValue(false);
+            callback.onError("Inicia sesión como taxista para editar tu perfil.");
+            return;
+        }
+        long version = generacion;
+        ServiceLocator.taxis().actualizarPerfilConductor(conductorId, datos,
+                new ResultCallback<Driver>() {
+                    @Override public void onExito(@NonNull Driver actualizado) {
+                        if (!sesionValida() || version != generacion) return;
+                        operando.setValue(false);
+                        perfil.setValue(UiState.success(actualizado));
+                        callback.onExito(actualizado);
+                        refrescar();
+                    }
+
+                    @Override public void onError(@NonNull String mensaje) {
+                        if (!sesionValida() || version != generacion) return;
+                        operando.setValue(false);
+                        callback.onError(mensaje);
+                        refrescar();
+                    }
+                });
     }
 
     /** Envía únicamente la posición real obtenida tras una acción explícita del conductor. */

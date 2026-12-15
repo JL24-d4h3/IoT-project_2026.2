@@ -21,6 +21,13 @@ El archivo local actual no contiene un cliente OAuth web. Hasta completar estos 
 
 Estos pasos siguen la [integración oficial de Google con Firebase](https://firebase.google.com/docs/auth/android/google-signin) y el [flujo de botón de Credential Manager](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation).
 
+## Diagnóstico rápido
+
+- **El botón muestra de inmediato “El acceso con Google todavía no está disponible”:** falta `default_web_client_id` en el APK. El `google-services.json` descargado no incluye un cliente OAuth de tipo **Web** (`client_type: 3`). Vuelve a registrar la app Android con sus SHA-1/SHA-256, descarga de nuevo el JSON y recompila; en Logcat aparece `AccesoGoogle: default_web_client_id ausente`.
+- **Se abre el selector de cuentas y luego falla la validación:** la huella SHA-1 del certificado que firma ese APK no está registrada en Firebase, el paquete no coincide con `org.iot.project` o el proveedor Google está deshabilitado en Authentication. En debug y release las huellas suelen ser distintas; registra la que corresponda.
+- **“El acceso con Google no está disponible en este dispositivo”:** faltan o están desactualizados Google Play Services, o el emulador no tiene Play Store.
+- **Un taxista no puede entrar con Google:** es intencional. La pantalla oculta el botón en modo taxista porque su sesión sale del backend Spring Boot con usuario y contraseña, no de Firebase. Para habilitarlo habría que vincular la identidad Google con un taxista aprobado en el backend.
+
 ## Perfiles y roles
 
 - Una cuenta Google sin perfil estrena un perfil **CLIENTE**, con el nombre y la foto disponibles de Google. No se asigna un hotel ni un rol administrativo a partir de su correo.

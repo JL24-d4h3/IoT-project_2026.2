@@ -18,8 +18,10 @@ import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -31,9 +33,12 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.TextInputLayout;
 
 import org.iot.project.R;
+import org.iot.project.core.ResultCallback;
 import org.iot.project.core.SessionManager;
 import org.iot.project.core.UiState;
 import org.iot.project.core.ubicacion.EstadoSeguimiento;
@@ -44,6 +49,7 @@ import org.iot.project.databinding.ItemDriverApiServicioBinding;
 import org.iot.project.models.Cuenta;
 import org.iot.project.models.Driver;
 import org.iot.project.models.OfertaDeTaxi;
+import org.iot.project.models.PerfilTaxista;
 import org.iot.project.models.TaxiService;
 import org.iot.project.models.TaxiStatus;
 import org.iot.project.ui.driver.qr.ValidarCodigoSheet;
@@ -52,12 +58,20 @@ import org.iot.project.utils.InsetUtils;
 import org.iot.project.utils.PriceFormatter;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 /** Servicios reales del taxista autenticado en el sistema web. */
 public class DriverHomeFragment extends Fragment {
 
+    private static final Pattern CORREO = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+    private static final Pattern TELEFONO = Pattern.compile("^[0-9+\\- ]{6,20}$");
+    private static final Pattern PLACA = Pattern.compile("^[A-Za-z0-9\\-]{5,10}$");
+    private static final Pattern PASSWORD = Pattern.compile(
+            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,72}$");
+
     private FragmentDriverHomeBinding binding;
     private DriverHomeViewModel viewModel;
+    @Nullable private Driver conductorActual;
     private CancellationSignal cancelacionUbicacion;
     private Runnable esperaUbicacion;
     private boolean buscandoUbicacion;
@@ -115,6 +129,7 @@ public class DriverHomeFragment extends Fragment {
         InsetUtils.applyBottomPadding(binding.driverAcciones);
         binding.driverHeader.setTitulo(R.string.titulo_inicio_conductor);
         binding.driverCerrarSesion.setOnClickListener(v -> confirmarCierre());
+        binding.driverEditarPerfil.setOnClickListener(v -> editarPerfil());
 
         viewModel = new ViewModelProvider(this).get(DriverHomeViewModel.class);
         viewModel.getContenido().observe(getViewLifecycleOwner(), this::pintar);
@@ -176,9 +191,11 @@ public class DriverHomeFragment extends Fragment {
 
     private void pintarPerfil(@Nullable UiState<Driver> estado) {
         if (binding == null) return;
+        binding.driverEditarPerfil.setEnabled(false);
         binding.driverPerfilAviso.setVisibility(View.GONE);
         binding.driverVehiculo.setText(null);
         if (estado == null) {
+            conductorActual = null;
             pintarOfertas();
             return;
         }
@@ -195,6 +212,8 @@ public class DriverHomeFragment extends Fragment {
             return;
         }
         Driver conductor = estado.requireData();
+        conductorActual = conductor;
+        binding.driverEditarPerfil.setEnabled(true);
         binding.driverIniciales.setText(conductor.getIniciales());
         binding.driverNombre.setText(conductor.getNombreCompleto());
         Cuenta cuenta = SessionManager.getCuenta();
@@ -235,7 +254,7 @@ public class DriverHomeFragment extends Fragment {
                     else viewModel.avanzar(servicio.getId());
                 });
                 tarjeta.servicioCancelar.setVisibility(status == TaxiStatus.ASIGNADO
-                        ? View.VISIBLE : View.GONE);
+                        || status == TaxiStatus.EN_CAMINO ? View.VISIBLE : View.GONE);
                 tarjeta.servicioCancelar.setEnabled(
                         !Boolean.TRUE.equals(viewModel.getOperando().getValue()));
                 tarjeta.servicioCancelar.setOnClickListener(v ->
@@ -590,6 +609,112 @@ public class DriverHomeFragment extends Fragment {
                 }
             }
         }
+    }
+
+    private void editarPerfil() {
+        Driver conductor = conductorActual;
+        if (conductor == null) return;
+        View vista = getLayoutInflater().inflate(R.layout.dialog_editar_taxista, null);
+        TextInputLayout nombresCampo = vista.findViewById(R.id.editar_taxista_nombres_campo);
+        TextInputLayout apellidosCampo = vista.findViewById(R.id.editar_taxista_apellidos_campo);
+        TextInputLayout correoCampo = vista.findViewById(R.id.editar_taxista_correo_campo);
+        TextInputLayout telefonoCampo = vista.findViewById(R.id.editar_taxista_telefono_campo);
+        TextInputLayout domicilioCampo = vista.findViewById(R.id.editar_taxista_domicilio_campo);
+        TextInputLayout placaCampo = vista.findViewById(R.id.editar_taxista_placa_campo);
+        TextInputLayout passwordCampo = vista.findViewById(R.id.editar_taxista_password_campo);
+        EditText nombres = vista.findViewById(R.id.editar_taxista_nombres);
+        EditText apellidos = vista.findViewById(R.id.editar_taxista_apellidos);
+        EditText correo = vista.findViewById(R.id.editar_taxista_correo);
+        EditText telefono = vista.findViewById(R.id.editar_taxista_telefono);
+        EditText domicilio = vista.findViewById(R.id.editar_taxista_domicilio);
+        EditText placa = vista.findViewById(R.id.editar_taxista_placa);
+        EditText password = vista.findViewById(R.id.editar_taxista_password);
+
+        nombres.setText(conductor.getNombres());
+        apellidos.setText(conductor.getApellidos());
+        String correoInicial = conductor.getEmail();
+        if (correoInicial == null || correoInicial.isEmpty()) {
+            Cuenta cuenta = SessionManager.getCuenta();
+            correoInicial = cuenta == null ? "" : cuenta.getEmail();
+        }
+        correo.setText(correoInicial);
+        telefono.setText(conductor.getTelefono());
+        domicilio.setText(conductor.getDireccion());
+        placa.setText(conductor.getVehiculo() == null ? "" : conductor.getVehiculo().getPlaca());
+
+        AlertDialog dialogo = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.api_driver_editar_titulo)
+                .setView(vista)
+                .setNegativeButton(R.string.accion_cancelar, null)
+                .setPositiveButton(R.string.accion_guardar, null)
+                .create();
+
+        dialogo.setOnShowListener(ignorado -> dialogo.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String textoNombres = texto(nombres).trim();
+                    String textoApellidos = texto(apellidos).trim();
+                    String textoCorreo = texto(correo).trim();
+                    String textoTelefono = texto(telefono).trim();
+                    String textoDomicilio = texto(domicilio).trim();
+                    String textoPlaca = texto(placa).trim().toUpperCase(java.util.Locale.ROOT);
+                    String textoPassword = texto(password);
+
+                    boolean nombresOk = !textoNombres.isEmpty() && textoNombres.length() <= 80;
+                    boolean apellidosOk = !textoApellidos.isEmpty() && textoApellidos.length() <= 80;
+                    boolean correoOk = CORREO.matcher(textoCorreo).matches()
+                            && textoCorreo.length() <= 120;
+                    boolean telefonoOk = TELEFONO.matcher(textoTelefono).matches();
+                    boolean domicilioOk = !textoDomicilio.isEmpty() && textoDomicilio.length() <= 200;
+                    boolean placaOk = PLACA.matcher(textoPlaca).matches();
+                    boolean passwordOk = textoPassword.isEmpty()
+                            || PASSWORD.matcher(textoPassword).matches();
+
+                    nombresCampo.setError(nombresOk
+                            ? null : getString(R.string.perfil_error_nombres));
+                    apellidosCampo.setError(apellidosOk
+                            ? null : getString(R.string.perfil_error_apellidos));
+                    correoCampo.setError(correoOk
+                            ? null : getString(R.string.api_driver_error_correo));
+                    telefonoCampo.setError(telefonoOk
+                            ? null : getString(R.string.api_driver_error_telefono));
+                    domicilioCampo.setError(domicilioOk
+                            ? null : getString(R.string.perfil_error_direccion));
+                    placaCampo.setError(placaOk
+                            ? null : getString(R.string.api_driver_error_placa));
+                    passwordCampo.setError(passwordOk
+                            ? null : getString(R.string.api_driver_error_password));
+                    if (!nombresOk || !apellidosOk || !correoOk || !telefonoOk
+                            || !domicilioOk || !placaOk || !passwordOk) return;
+
+                    PerfilTaxista datos = new PerfilTaxista(textoNombres, textoApellidos,
+                            textoCorreo, textoTelefono, textoDomicilio, textoPlaca,
+                            textoPassword.isEmpty() ? null : textoPassword);
+                    dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+                    dialogo.getButton(AlertDialog.BUTTON_POSITIVE)
+                            .setText(R.string.perfil_guardando);
+                    viewModel.actualizarPerfil(datos, new ResultCallback<Driver>() {
+                        @Override public void onExito(@NonNull Driver actualizado) {
+                            if (dialogo.isShowing()) dialogo.dismiss();
+                            if (!isAdded()) return;
+                            Toast.makeText(requireContext(), R.string.api_driver_actualizado,
+                                    Toast.LENGTH_SHORT).show();
+                        }
+
+                        @Override public void onError(@NonNull String mensaje) {
+                            if (!isAdded()) return;
+                            dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                            dialogo.getButton(AlertDialog.BUTTON_POSITIVE)
+                                    .setText(R.string.accion_guardar);
+                            Toast.makeText(requireContext(), mensaje, Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }));
+        dialogo.show();
+    }
+
+    @NonNull
+    private static String texto(@Nullable EditText campo) {
+        return campo == null || campo.getText() == null ? "" : campo.getText().toString();
     }
 
     private void confirmarCancelacion(@NonNull String taxiId) {

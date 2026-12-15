@@ -855,6 +855,15 @@
     <string name="perfil_sesion">Sesión</string>
     <string name="perfil_cerrar">Cerrar sesión</string>
     <string name="perfil_version">Versión %1$s</string>
+    <string name="perfil_editar">Editar datos</string>
+    <string name="perfil_editar_titulo">Editar datos personales</string>
+    <string name="perfil_editar_correo_ayuda">El correo electrónico no se cambia desde aquí.</string>
+    <string name="perfil_error_nombres">Escribe tu nombre.</string>
+    <string name="perfil_error_apellidos">Escribe tus apellidos.</string>
+    <string name="perfil_error_telefono">Escribe un teléfono válido de 6 a 20 caracteres.</string>
+    <string name="perfil_error_direccion">La dirección no puede superar los 200 caracteres.</string>
+    <string name="perfil_guardando">Guardando…</string>
+    <string name="perfil_actualizado">Datos actualizados.</string>
     <string name="tarjeta_vence">vence %1$s</string>
     <string name="cd_editar_perfil">Editar mis datos</string>
 

@@ -29,7 +29,8 @@ public class OpenApiConfig {
                                 SOLICITADO -> ASIGNADO -> EN_CAMINO -> EN_TRASLADO -> FINALIZADO
 
                                 El paso a FINALIZADO exige el codigo QR entregado al crear el servicio.
-                                El cliente puede cancelar SOLICITADO con su ID token Firebase.
+                                El cliente puede cancelar SOLICITADO, ASIGNADO o EN_CAMINO con su ID token Firebase;
+                                el conductor asignado puede hacerlo en ASIGNADO o EN_CAMINO con su JWT.
                                 Ninguna respuesta incluye la contrasena ni el documento completo del taxista.
 
                                 Autenticacion: POST /api/auth/login devuelve un token que se envia

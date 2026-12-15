@@ -120,6 +120,14 @@
                             android:layout_marginTop="@dimen/space_sm"
                             android:accessibilityLiveRegion="polite"
                             android:visibility="gone" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/driver_editar_perfil"
+                            style="@style/Widget.App.Button.Secondary"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/button_height"
+                            android:layout_marginTop="@dimen/space_base"
+                            android:text="@string/api_driver_editar_perfil" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

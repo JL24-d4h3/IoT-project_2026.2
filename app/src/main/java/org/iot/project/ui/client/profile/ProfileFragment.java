@@ -30,6 +30,7 @@ import org.iot.project.databinding.FragmentProfileBinding;
 import org.iot.project.models.Card;
 import org.iot.project.models.User;
 import org.iot.project.ui.client.payment.TarjetaSimulada;
+import org.iot.project.ui.common.PerfilEditor;
 import org.iot.project.utils.DateFormatter;
 import org.iot.project.utils.InsetUtils;
 import org.iot.project.utils.VersionDeLaApp;
@@ -43,18 +44,19 @@ import java.util.UUID;
 /**
  * Perfil del cliente (§40). Prioridad 8 de §79.
  *
- * <p>Es una pantalla de consulta. No hay campos editables porque no hay a donde
- * mandar los cambios todavia, y un campo que se puede escribir pero no guardar
- * es peor que uno que solo se lee: el usuario escribe, sale, y descubre que no
- * quedo nada.
+ * <p>Los datos personales se leen de Firestore y se editan desde el mismo
+ * perfil con {@link PerfilEditor}. El correo queda fuera del formulario porque
+ * identifica a la cuenta de Authentication; los cambios se guardan en
+ * {@code usuarios/{uid}} y la sesión se actualiza al volver a leer el perfil.
  *
- * <p>Lo que si hace es llevar a donde se cambia cada cosa: las notificaciones a
- * su pantalla, y la sesion a cerrarse.
+ * <p>Lo demás sigue siendo una pantalla de consulta que lleva a donde se cambia
+ * cada cosa: las notificaciones a su pantalla y la sesión a cerrarse.
  */
 public class ProfileFragment extends Fragment {
 
     private FragmentProfileBinding binding;
     private ProfileViewModel viewModel;
+    @Nullable private User usuarioActual;
 
     @Nullable
     @Override
@@ -75,6 +77,11 @@ public class ProfileFragment extends Fragment {
                 Navigation.findNavController(v).navigate(R.id.notificationsFragment));
         binding.perfilAgregarTarjeta.setOnClickListener(v -> agregarTarjeta());
         binding.perfilCerrarSesion.setOnClickListener(v -> confirmarCierre());
+        binding.perfilEditarDatos.setOnClickListener(v -> {
+            if (usuarioActual != null) {
+                PerfilEditor.mostrar(this, usuarioActual, this::pintarUsuario);
+            }
+        });
 
         // Idioma y moneda no dependen del usuario: la aplicacion tiene uno solo
         // de cada, y por eso se escriben aqui y no en el modelo.
@@ -133,6 +140,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void pintarUsuario(@NonNull User usuario) {
+        usuarioActual = usuario;
         binding.perfilIniciales.setText(usuario.getIniciales());
         binding.perfilNombre.setText(usuario.getNombreCompleto());
         binding.perfilCorreoCabecera.setText(usuario.getEmail());

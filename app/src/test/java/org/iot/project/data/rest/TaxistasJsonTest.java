@@ -2,6 +2,7 @@ package org.iot.project.data.rest;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -141,7 +142,27 @@ public class TaxistasJsonTest {
         rechaza(() -> TaxistasJson.servicio(servicio("ESTADO_INVALIDO"), null));
         rechaza(() -> TaxistasJson.servicio(servicio("ASIGNADO"), null));
         rechaza(() -> TaxistasJson.servicio(asignado("SOLICITADO", 7), null));
-        rechaza(() -> TaxistasJson.servicio(asignado("CANCELADO", 7), null));
+    }
+
+    @Test
+    public void detalleIncluyeCorreoYDomicilioParaEditarElPerfil() {
+        JsonObject datos = perfil();
+        datos.addProperty("correo", "ana@example.com");
+        datos.addProperty("domicilio", "Av. Los Álamos 120");
+        Driver conductor = TaxistasJson.conductor(datos);
+        assertEquals("ana@example.com", conductor.getEmail());
+        assertEquals("Av. Los Álamos 120", conductor.getDireccion());
+    }
+
+    @Test
+    public void cancelacionDeUnServicioAsignadoConservaAlConductor() {
+        TaxiService taxi = TaxistasJson.cancelacion(
+                asignado("CANCELADO", 7), contexto().withApiId("31"));
+        assertEquals(TaxiStatus.CANCELADO, taxi.getEstado());
+        assertNotNull(taxi.getDriver());
+        assertEquals("7", taxi.getDriver().getId());
+        assertFalse(taxi.getEstado().isActive());
+        assertFalse(taxi.debeMostrarQr());
     }
 
     @Test
